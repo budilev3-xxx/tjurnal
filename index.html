@@ -146,32 +146,38 @@
       <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-4 sm:gap-6">
           <div>
-            <span class="text-xs text-slate-400 block">Modal Awal ($)</span>
+            <span id="stat-start-bal-label" class="text-xs text-slate-400 block">Modal Awal Periode</span>
             <div class="flex items-center gap-1.5 mt-0.5">
               <span class="text-slate-400 font-mono text-sm">$</span>
               <input id="initial-balance-input" type="number" step="100" value="10000" onchange="updateInitialBalance(this.value)"
-                class="w-28 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-1 text-sm font-mono font-bold text-white focus:outline-none focus:border-emerald-500" />
+                class="w-32 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-1 text-sm font-mono font-bold text-white focus:outline-none focus:border-emerald-500" />
             </div>
+            <span id="stat-start-bal-hint" class="text-[10px] text-slate-500 block mt-0.5">Otomatis dikalkulasi dari saldo &amp; histori</span>
           </div>
           <div class="h-9 w-px bg-slate-800 hidden sm:block"></div>
           <div>
             <span class="text-xs text-slate-400 block">Saldo Saat Ini</span>
             <span id="stat-current-balance" class="text-xl sm:text-2xl font-mono font-bold text-white mt-0.5 block">$10,000.00</span>
+            <span id="stat-balance-source" class="text-[10px] text-cyan-400 block mt-0.5">Modal Awal + Total Net PnL</span>
           </div>
           <div class="h-9 w-px bg-slate-800 hidden sm:block"></div>
           <div>
-            <span class="text-xs text-slate-400 block">Pertumbuhan Akun</span>
+            <span id="stat-growth-label" class="text-xs text-slate-400 block">Pertumbuhan Periode</span>
             <span id="stat-growth-pct" class="text-base sm:text-lg font-mono font-bold text-emerald-400 mt-0.5 block">+0.00%</span>
+            <span id="stat-growth-hint" class="text-[10px] text-slate-500 block mt-0.5">ROI berdasarkan rentang terpilih</span>
           </div>
         </div>
 
         <!-- Quick Filter Period & Category -->
         <div class="flex flex-wrap items-center gap-2">
           <select id="dash-period-filter" onchange="renderAll()" class="bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
-            <option value="all">Semua Waktu</option>
-            <option value="7d">7 Hari Terakhir</option>
-            <option value="30d">30 Hari Terakhir</option>
-            <option value="month">Bulan Ini</option>
+            <option value="all">Semua Waktu (All Time)</option>
+            <option value="today">Hari Ini (Today)</option>
+            <option value="week">Minggu Ini (This Week)</option>
+            <option value="month">Bulan Ini (This Month)</option>
+            <option value="2m">2 Bulan Terakhir (Last 2M)</option>
+            <option value="3m">3 Bulan Terakhir (Last 3M)</option>
+            <option value="6m">6 Bulan Terakhir (Last 6M)</option>
           </select>
           <select id="dash-market-filter" onchange="renderAll()" class="bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
             <option value="all">Semua Market</option>
@@ -909,6 +915,7 @@
     // ==================== STATE & STORAGE ====================
     const STORAGE_KEY_TRADES = 'tradevault_pro_trades_v2';
     const STORAGE_KEY_BALANCE = 'tradevault_pro_init_bal_v2';
+    const STORAGE_KEY_MT5_BAL = 'tradevault_pro_mt5_bal_v2';
     const STORAGE_KEY_SB_URL = 'tradevault_sb_url';
     const STORAGE_KEY_SB_KEY = 'tradevault_sb_key';
 
@@ -922,6 +929,7 @@
 
     let trades = [];
     let initialBalance = 10000;
+    let mt5ActualBalance = null;
     let supabaseClient = null;
     let currentUser = null;
 
@@ -965,6 +973,11 @@
         const balInput = document.getElementById('initial-balance-input');
         if (balInput) balInput.value = initialBalance;
 
+        const savedMt5Bal = localStorage.getItem(STORAGE_KEY_MT5_BAL);
+        if (savedMt5Bal !== null && savedMt5Bal !== '' && !isNaN(parseFloat(savedMt5Bal))) {
+          mt5ActualBalance = parseFloat(savedMt5Bal);
+        }
+
         const savedTrades = localStorage.getItem(STORAGE_KEY_TRADES);
         if (savedTrades) {
           const parsed = JSON.parse(savedTrades);
@@ -980,6 +993,11 @@
       try {
         localStorage.setItem(STORAGE_KEY_TRADES, JSON.stringify(trades));
         localStorage.setItem(STORAGE_KEY_BALANCE, String(initialBalance));
+        if (mt5ActualBalance !== null && !isNaN(mt5ActualBalance)) {
+          localStorage.setItem(STORAGE_KEY_MT5_BAL, String(mt5ActualBalance));
+        } else {
+          localStorage.removeItem(STORAGE_KEY_MT5_BAL);
+        }
       } catch (err) {
         console.error('Gagal menyimpan state lokal:', err);
       }
@@ -1115,19 +1133,35 @@
     }
 
     // ==================== FILTERED TRADES ====================
+    function getPeriodCutoffDate(period) {
+      const now = new Date();
+      if (period === 'today') {
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      }
+      if (period === 'week') {
+        const day = now.getDay(); // 0 = Minggu, 1 = Senin ...
+        const diffToMonday = day === 0 ? 6 : day - 1;
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday, 0, 0, 0, 0);
+      }
+      if (period === 'month') {
+        return new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+      }
+      if (period === '2m') {
+        return new Date(now.getFullYear(), now.getMonth() - 2, now.getDate(), 0, 0, 0, 0);
+      }
+      if (period === '3m') {
+        return new Date(now.getFullYear(), now.getMonth() - 3, now.getDate(), 0, 0, 0, 0);
+      }
+      if (period === '6m') {
+        return new Date(now.getFullYear(), now.getMonth() - 6, now.getDate(), 0, 0, 0, 0);
+      }
+      return null;
+    }
+
     function getFilteredDashboardTrades() {
       const period = document.getElementById('dash-period-filter')?.value || 'all';
       const market = document.getElementById('dash-market-filter')?.value || 'all';
-
-      const now = new Date();
-      let cutoff = null;
-      if (period === '7d') {
-        cutoff = new Date(now.getTime() - 7 * 86400000);
-      } else if (period === '30d') {
-        cutoff = new Date(now.getTime() - 30 * 86400000);
-      } else if (period === 'month') {
-        cutoff = new Date(now.getFullYear(), now.getMonth(), 1);
-      }
+      const cutoff = getPeriodCutoffDate(period);
 
       return trades
         .filter(t => {
@@ -1148,19 +1182,87 @@
       const countBadge = document.getElementById('nav-trade-count');
       if (countBadge) countBadge.textContent = String(trades.length);
 
+      const period = document.getElementById('dash-period-filter')?.value || 'all';
       const filtered = getFilteredDashboardTrades();
-      const metrics = calculateMetrics(filtered, initialBalance);
+      const allMetrics = calculateMetrics(trades, initialBalance);
+
+      // Tentukan Saldo Aktual Saat Ini (dari MT5 jika tersedia, atau akumulasi manual)
+      const hasMt5Bal = (mt5ActualBalance !== null && !isNaN(mt5ActualBalance));
+      const displayBalance = hasMt5Bal ? mt5ActualBalance : allMetrics.currentBalance;
+
+      // Kalkulasi Modal Awal tepat pada awal rentang filter terpilih:
+      // Modal Awal Periode = Saldo Saat Ini - Total Net PnL seluruh transaksi sejak awal periode tsb
+      const cutoff = getPeriodCutoffDate(period);
+      let effectiveStartBalance = initialBalance;
+      const balInput = document.getElementById('initial-balance-input');
+      const startLabelEl = document.getElementById('stat-start-bal-label');
+      const startHintEl = document.getElementById('stat-start-bal-hint');
+
+      if (hasMt5Bal || trades.length > 0) {
+        const periodAllMarketsPnl = trades
+          .filter(t => {
+            if (!cutoff) return true;
+            const dt = new Date(t.closeTime || t.openTime);
+            return isNaN(dt.getTime()) || dt >= cutoff;
+          })
+          .reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
+
+        effectiveStartBalance = Number((displayBalance - periodAllMarketsPnl).toFixed(2));
+        if (balInput) {
+          balInput.value = effectiveStartBalance.toFixed(2);
+          balInput.readOnly = hasMt5Bal;
+        }
+        if (startLabelEl) {
+          startLabelEl.textContent = period === 'all' ? 'Modal Awal Akun' : 'Modal Awal Periode';
+        }
+        if (startHintEl) {
+          startHintEl.textContent = hasMt5Bal
+            ? 'Terkalkulasi otomatis dari saldo MT5'
+            : 'Terkalkulasi otomatis dari histori';
+        }
+      } else {
+        if (balInput) {
+          balInput.value = initialBalance;
+          balInput.readOnly = false;
+        }
+        if (startLabelEl) startLabelEl.textContent = 'Modal Awal Manual ($)';
+        if (startHintEl) startHintEl.textContent = 'Isi modal awal jika belum sync MT5';
+      }
+
+      const metrics = calculateMetrics(filtered, effectiveStartBalance);
+      const periodGrowthPct = effectiveStartBalance > 0
+        ? (metrics.netPnl / effectiveStartBalance) * 100
+        : 0;
 
       // Balance & Growth
       const curBalEl = document.getElementById('stat-current-balance');
+      const sourceEl = document.getElementById('stat-balance-source');
       const growthEl = document.getElementById('stat-growth-pct');
-      if (curBalEl) curBalEl.textContent = formatMoney(metrics.currentBalance);
+      const growthLabelEl = document.getElementById('stat-growth-label');
+      const growthHintEl = document.getElementById('stat-growth-hint');
+
+      if (curBalEl) curBalEl.textContent = formatMoney(displayBalance);
+      if (sourceEl) {
+        if (hasMt5Bal) {
+          sourceEl.textContent = 'Saldo Aktual MT5 (Tersinkron)';
+          sourceEl.className = 'text-[10px] text-emerald-400 block mt-0.5';
+        } else {
+          sourceEl.textContent = 'Modal Awal + Total Net PnL';
+          sourceEl.className = 'text-[10px] text-cyan-400 block mt-0.5';
+        }
+      }
+      if (growthLabelEl) {
+        growthLabelEl.textContent = period === 'all' ? 'Pertumbuhan Total' : 'Pertumbuhan Periode';
+      }
+      if (growthHintEl) {
+        growthHintEl.textContent = `Net PnL: ${formatSignedMoney(metrics.netPnl)}`;
+      }
       if (growthEl) {
-        growthEl.textContent = `${metrics.growthPct >= 0 ? '+' : ''}${metrics.growthPct.toFixed(2)}%`;
-        growthEl.className = `text-base sm:text-lg font-mono font-bold mt-0.5 block ${metrics.growthPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        growthEl.textContent = `${periodGrowthPct >= 0 ? '+' : ''}${periodGrowthPct.toFixed(2)}%`;
+        growthEl.className = `text-base sm:text-lg font-mono font-bold mt-0.5 block ${periodGrowthPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
       }
 
-      // KPIs
+      // KPIs (mengikuti filter aktif di dashboard)
       const netPnlEl = document.getElementById('kpi-net-pnl');
       if (netPnlEl) {
         netPnlEl.textContent = formatSignedMoney(metrics.netPnl);
@@ -1198,8 +1300,8 @@
         }
       }
 
-      // Charts & Calendar & Insights
-      renderEquityChart(filtered, initialBalance);
+      // Charts & Calendar & Insights (menggunakan effectiveStartBalance sesuai periode)
+      renderEquityChart(filtered, effectiveStartBalance);
       renderOutcomeChart(metrics);
       renderCalendarHeatmap();
       renderRadarChart(scoreObj.pillars);
@@ -2031,6 +2133,7 @@
     function clearAllTradesConfirm() {
       openConfirmModal('Reset Data Lokal', 'Hapus seluruh transaksi yang tersimpan di browser perangkat ini?', () => {
         trades = [];
+        mt5ActualBalance = null;
         saveLocalState();
         renderAll();
         renderHistoryTable();
@@ -2152,7 +2255,6 @@
       let addedCount = 0;
       const newlyAdded = [];
 
-      // Parse HTML table rows if HTML
       if (raw.includes('<tr') || raw.includes('<td')) {
         const doc = new DOMParser().parseFromString(raw, 'text/html');
         const rows = Array.from(doc.querySelectorAll('tr'));
@@ -2206,7 +2308,6 @@
         });
       }
 
-      // Fallback line/CSV parser
       if (addedCount === 0) {
         const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         lines.forEach((line, idx) => {
@@ -2574,7 +2675,6 @@
         parsedTrades.push(mapCloudRowToTrade(r));
       });
 
-      // Deduplicate by externalTicket or id
       const mergedMap = new Map();
       trades.forEach(t => {
         const key = t.externalTicket || t.id;
@@ -2588,10 +2688,7 @@
       trades = Array.from(mergedMap.values());
 
       if (mt5BalanceMeta !== null && mt5BalanceMeta > 0) {
-        const totalPnlAll = trades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
-        initialBalance = Number((mt5BalanceMeta - totalPnlAll).toFixed(2));
-        const balInp = document.getElementById('initial-balance-input');
-        if (balInp) balInp.value = initialBalance;
+        mt5ActualBalance = Number(mt5BalanceMeta.toFixed(2));
       }
 
       calendarAutoJumped = false;
@@ -2622,6 +2719,7 @@
             return;
           }
           trades = [];
+          mt5ActualBalance = null;
           saveLocalState();
           renderAll();
           renderHistoryTable();
