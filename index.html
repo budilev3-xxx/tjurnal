@@ -1,8 +1,17 @@
+```html
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d17" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TradeVault Pro" />
+  <link id="pwa-manifest-link" rel="manifest" />
+  <link id="pwa-icon-link" rel="icon" type="image/svg+xml" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" />
   <title>TradeVault Pro — Jurnal Trading, Analitik Edge & Cloud Sync</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -2912,7 +2921,52 @@
         .replace(/"/g, '&quot;');
     }
 
+    function setupPwaSupport() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#080d17"/><rect x="36" y="36" width="440" height="440" rx="92" fill="url(#g)" fill-opacity="0.16" stroke="#10b981" stroke-width="14"/><path d="M164 144v224M140 192h48v104h-48zM256 112v288M232 168h48v144h-48zM348 160v208M324 208h48v96h-48z" stroke="#34d399" stroke-width="20" stroke-linecap="round" fill="#10b981"/></svg>`;
+        const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+        const iconEl = document.getElementById('pwa-icon-link');
+        const appleIconEl = document.getElementById('pwa-apple-icon');
+        if (iconEl) iconEl.href = iconDataUrl;
+        if (appleIconEl) appleIconEl.href = iconDataUrl;
+
+        const manifestObj = {
+          name: 'TradeVault Pro — Jurnal Trading',
+          short_name: 'TradeVault Pro',
+          description: 'Jurnal Trading, Edge Lab & Cloud Sync Multi-Perangkat',
+          start_url: window.location.href.split('#')[0],
+          scope: window.location.origin + '/',
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#080d17',
+          theme_color: '#080d17',
+          icons: [
+            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+          const swCode = `
+            self.addEventListener('install', (e) => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', () => {});
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (_e) {}
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      setupPwaSupport();
       loadLocalState();
       enforceDefaultPeriodFilter();
       initSupabaseClient();
