@@ -889,9 +889,10 @@
             <input id="sb-email" type="email" placeholder="email@anda.com" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
             <input id="sb-password" type="password" placeholder="Password (min. 6 karakter)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
           </div>
+          <div id="sb-auth-status" class="hidden rounded-lg px-3 py-2 text-[11px] font-medium border"></div>
           <div class="flex gap-2">
-            <button type="button" onclick="supabaseSignIn()" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">Masuk (Login)</button>
-            <button type="button" onclick="supabaseSignUp()" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold border border-slate-700">Daftar Baru (Sign Up)</button>
+            <button type="button" id="btn-sb-signin" onclick="supabaseSignIn()" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">Masuk (Login)</button>
+            <button type="button" id="btn-sb-signup" onclick="supabaseSignUp()" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold border border-slate-700">Daftar Baru (Sign Up)</button>
           </div>
         </div>
 
@@ -2504,30 +2505,132 @@
       }
     }
 
-    async function supabaseSignIn() {
-      const client = supabaseClient || initSupabaseClient();
-      if (!client) {
-        showToast('SDK Supabase belum termuat. Coba refresh halaman.', 'error');
-        return;
+    function setAuthStatusMessage(message, type = 'info') {
+      const box = document.getElementById('sb-auth-status');
+      if (!box) return;
+      const styles = {
+        info: 'bg-cyan-500/10 border-cyan-500/40 text-cyan-200',
+        success: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200',
+        warning: 'bg-amber-500/15 border-amber-500/40 text-amber-200',
+        error: 'bg-rose-500/15 border-rose-500/40 text-rose-200'
+      };
+      box.className = `rounded-lg px-3 py-2 text-[11px] font-medium border ${styles[type] || styles.info}`;
+      box.textContent = message;
+      box.classList.remove('hidden');
+      showToast(message, type);
+    }
+
+    async function signInViaRestFallback(url, key, email, password) {
+      const cleanUrl = url.replace(/\/+$/, '');
+      const res = await fetch(`${cleanUrl}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': key,
+          'Authorization': `Bearer ${key}`
+        },
+        body: JSON.stringify({ email, password })
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(payload.error_description || payload.msg || payload.message || `HTTP ${res.status}`);
       }
+      if (supabaseClient && payload.access_token && payload.refresh_token) {
+        await supabaseClient.auth.setSession({
+          access_token: payload.access_token,
+          refresh_token: payload.refresh_token
+        }).catch(() => {});
+      }
+      return payload.user || null;
+    }
+
+    async function supabaseSignIn() {
+      const { url, key } = getSupabaseConfigValues();
+      const client = supabaseClient || initSupabaseClient();
       const email = (document.getElementById('sb-email')?.value || '').trim();
       const password = document.getElementById('sb-password')?.value || '';
+      const btn = document.getElementById('btn-sb-signin');
+
       if (!email || !password) {
-        showToast('Masukkan email dan password', 'warning');
+        setAuthStatusMessage('Masukkan email dan password terlebih dahulu.', 'warning');
         return;
       }
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Memproses...'; }
+      setAuthStatusMessage('Menghubungkan ke server Supabase...', 'info');
+
       try {
-        const { data, error } = await client.auth.signInWithPassword({ email, password });
-        if (error) {
-          showToast(`Gagal login: ${error.message}`, 'error');
-          return;
+        if (client && client.auth && typeof client.auth.signInWithPassword === 'function') {
+          const { data, error } = await client.auth.signInWithPassword({ email, password });
+          if (error) {
+            setAuthStatusMessage(`Gagal login: ${error.message}`, 'error');
+            return;
+          }
+          currentUser = data?.user || null;
+        } else {
+          currentUser = await signInViaRestFallback(url, key, email, password);
         }
-        currentUser = data?.user || null;
+
         updateCloudUI();
-        showToast('Berhasil masuk ke Cloud! Menarik data...', 'success');
+        setAuthStatusMessage('Berhasil masuk ke Cloud! Menarik data...', 'success');
         await pullTradesFromCloud(true);
       } catch (err) {
-        showToast(`Kesalahan jaringan saat login: ${err?.message || 'Cek koneksi / proyek Supabase'}`, 'error');
+        try {
+          currentUser = await signInViaRestFallback(url, key, email, password);
+          updateCloudUI();
+          setAuthStatusMessage('Berhasil masuk ke Cloud! Menarik data...', 'success');
+          await pullTradesFromCloud(true);
+        } catch (fallbackErr) {
+          setAuthStatusMessage(`Gagal login: ${fallbackErr?.message || err?.message || 'Cek koneksi / proyek Supabase'}`, 'error');
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Masuk (Login)'; }
+      }
+    }
+
+    async function supabaseSignUp() {
+      const { url, key } = getSupabaseConfigValues();
+      const client = supabaseClient || initSupabaseClient();
+      const email = (document.getElementById('sb-email')?.value || '').trim();
+      const password = document.getElementById('sb-password')?.value || '';
+      const btn = document.getElementById('btn-sb-signup');
+
+      if (!email || password.length < 6) {
+        setAuthStatusMessage('Masukkan email valid dan password minimal 6 karakter.', 'warning');
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Mendaftar...'; }
+      setAuthStatusMessage('Mendaftarkan akun ke Supabase...', 'info');
+
+      try {
+        if (client && client.auth && typeof client.auth.signUp === 'function') {
+          const { error } = await client.auth.signUp({ email, password });
+          if (error) {
+            setAuthStatusMessage(`Gagal daftar: ${error.message}`, 'error');
+            return;
+          }
+        } else {
+          const cleanUrl = url.replace(/\/+$/, '');
+          const res = await fetch(`${cleanUrl}/auth/v1/signup`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': key,
+              'Authorization': `Bearer ${key}`
+            },
+            body: JSON.stringify({ email, password })
+          });
+          const payload = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(payload.error_description || payload.msg || payload.message || `HTTP ${res.status}`);
+          }
+        }
+        setAuthStatusMessage('Pendaftaran berhasil! Cek inbox/spam email untuk verifikasi atau langsung klik Masuk.', 'success');
+      } catch (err) {
+        setAuthStatusMessage(`Gagal daftar: ${err?.message || 'Cek koneksi internet'}`, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Daftar Baru (Sign Up)'; }
       }
     }
 
