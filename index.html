@@ -2401,19 +2401,36 @@
       showToast('File CSV berhasil diunduh', 'success');
     }
 
+    function getSupabaseConfigValues() {
+      const savedUrl = (localStorage.getItem(STORAGE_KEY_SB_URL) || DEFAULT_SB_URL).trim();
+      const savedKey = (localStorage.getItem(STORAGE_KEY_SB_KEY) || DEFAULT_SB_KEY).trim();
+      return {
+        url: savedUrl || DEFAULT_SB_URL,
+        key: savedKey || DEFAULT_SB_KEY
+      };
+    }
+
     function initSupabaseClient() {
-      const savedUrl = localStorage.getItem(STORAGE_KEY_SB_URL) || DEFAULT_SB_URL;
-      const savedKey = localStorage.getItem(STORAGE_KEY_SB_KEY) || DEFAULT_SB_KEY;
+      const { url: savedUrl, key: savedKey } = getSupabaseConfigValues();
 
       const urlInput = document.getElementById('sb-url-input');
       const keyInput = document.getElementById('sb-key-input');
       if (urlInput) urlInput.value = savedUrl;
       if (keyInput) keyInput.value = savedKey;
 
-      if (!window.supabase || !savedUrl || !savedKey) return;
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        return null;
+      }
 
       try {
-        supabaseClient = window.supabase.createClient(savedUrl, savedKey);
+        supabaseClient = window.supabase.createClient(savedUrl, savedKey, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: false
+          }
+        });
+
         supabaseClient.auth.onAuthStateChange(async (_event, session) => {
           currentUser = session?.user || null;
           updateCloudUI();
@@ -2424,8 +2441,12 @@
           currentUser = data?.session?.user || null;
           updateCloudUI();
           if (currentUser) await pullTradesFromCloud(true);
-        });
-      } catch (_err) {}
+        }).catch(() => {});
+
+        return supabaseClient;
+      } catch (_err) {
+        return null;
+      }
     }
 
     function saveSupabaseConfig() {
@@ -2437,7 +2458,11 @@
       }
       localStorage.setItem(STORAGE_KEY_SB_URL, u);
       localStorage.setItem(STORAGE_KEY_SB_KEY, k);
-      initSupabaseClient();
+      const client = initSupabaseClient();
+      if (!client) {
+        showToast('Gagal menginisialisasi SDK Supabase. Periksa koneksi internet.', 'error');
+        return;
+      }
       showToast('Konfigurasi server Supabase diperbarui', 'success');
     }
 
@@ -2445,6 +2470,7 @@
       const modal = document.getElementById('cloud-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      if (!supabaseClient) initSupabaseClient();
       updateCloudUI();
       refreshIcons();
     }
@@ -2479,43 +2505,59 @@
     }
 
     async function supabaseSignIn() {
-      if (!supabaseClient) initSupabaseClient();
+      const client = supabaseClient || initSupabaseClient();
+      if (!client) {
+        showToast('SDK Supabase belum termuat. Coba refresh halaman.', 'error');
+        return;
+      }
       const email = (document.getElementById('sb-email')?.value || '').trim();
       const password = document.getElementById('sb-password')?.value || '';
       if (!email || !password) {
         showToast('Masukkan email dan password', 'warning');
         return;
       }
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        showToast(`Gagal login: ${error.message}`, 'error');
-        return;
+      try {
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        if (error) {
+          showToast(`Gagal login: ${error.message}`, 'error');
+          return;
+        }
+        currentUser = data?.user || null;
+        updateCloudUI();
+        showToast('Berhasil masuk ke Cloud! Menarik data...', 'success');
+        await pullTradesFromCloud(true);
+      } catch (err) {
+        showToast(`Kesalahan jaringan saat login: ${err?.message || 'Cek koneksi / proyek Supabase'}`, 'error');
       }
-      currentUser = data.user;
-      updateCloudUI();
-      showToast('Berhasil masuk ke Cloud! Menarik data...', 'success');
-      await pullTradesFromCloud(true);
     }
 
     async function supabaseSignUp() {
-      if (!supabaseClient) initSupabaseClient();
+      const client = supabaseClient || initSupabaseClient();
+      if (!client) {
+        showToast('SDK Supabase belum termuat. Coba refresh halaman.', 'error');
+        return;
+      }
       const email = (document.getElementById('sb-email')?.value || '').trim();
       const password = document.getElementById('sb-password')?.value || '';
       if (!email || password.length < 6) {
         showToast('Email valid & password minimal 6 karakter', 'warning');
         return;
       }
-      const { error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) {
-        showToast(`Gagal daftar: ${error.message}`, 'error');
-        return;
+      try {
+        const { error } = await client.auth.signUp({ email, password });
+        if (error) {
+          showToast(`Gagal daftar: ${error.message}`, 'error');
+          return;
+        }
+        showToast('Pendaftaran berhasil! Cek email atau langsung login.', 'success');
+      } catch (err) {
+        showToast(`Kesalahan jaringan saat daftar: ${err?.message || 'Cek koneksi'}`, 'error');
       }
-      showToast('Pendaftaran berhasil! Cek email atau langsung login.', 'success');
     }
 
     async function supabaseSignOut() {
       if (!supabaseClient) return;
-      await supabaseClient.auth.signOut();
+      await supabaseClient.auth.signOut().catch(() => {});
       currentUser = null;
       updateCloudUI();
       showToast('Anda telah logout dari Cloud', 'info');
