@@ -946,27 +946,132 @@
       const labelEl = document.getElementById('calendar-month-label');
       if (!grid || !labelEl) return;
 
-      const dailyMap = {};
-      let latestDateKey = '';
-      trades.forEach(t => {
-        const dateKey = normalizeDateKey(t.closeTime || t.openTime);
-        if (!dateKey || dateKey.length < 10) return;
-        if (dateKey > latestDateKey) latestDateKey = dateKey;
-        if (!dailyMap[dateKey]) dailyMap[dateKey] = { pnl: 0, count: 0, wins: 0 };
-        dailyMap[dateKey].pnl += Number(t.pnl) || 0;
-        dailyMap[dateKey].count += 1;
-        if ((Number(t.pnl) || 0) > 0) dailyMap[dateKey].wins += 1;
-      });
+      try {
+        const fallbackMonths = [
+          'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+          'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+        const monthList = (typeof MONTH_NAMES !== 'undefined' && Array.isArray(MONTH_NAMES) && MONTH_NAMES.length === 12)
+          ? MONTH_NAMES
+          : fallbackMonths;
 
-      const base = new Date();
-      if (!calendarAutoJumped && latestDateKey) {
-        const parts = latestDateKey.split('-');
-        if (parts.length === 3) {
-          const lYear = parseInt(parts[0], 10);
-          const lMonth = parseInt(parts[1], 10) - 1;
-          if (!isNaN(lYear) && !isNaN(lMonth)) {
-            calendarMonthOffset = (lYear - base.getFullYear()) * 12 + (lMonth - base.getMonth());
+        const dailyMap = {};
+        let latestDateKey = '';
+        (Array.isArray(trades) ? trades : []).forEach(t => {
+          const dateKey = normalizeDateKey(t.closeTime || t.openTime);
+          if (!dateKey || dateKey.length < 10) return;
+          if (dateKey > latestDateKey) latestDateKey = dateKey;
+          if (!dailyMap[dateKey]) dailyMap[dateKey] = { pnl: 0, count: 0, wins: 0 };
+          dailyMap[dateKey].pnl += Number(t.pnl) || 0;
+          dailyMap[dateKey].count += 1;
+          if ((Number(t.pnl) || 0) > 0) dailyMap[dateKey].wins += 1;
+        });
+
+        const base = new Date();
+        if (!calendarAutoJumped && latestDateKey) {
+          const parts = latestDateKey.split('-');
+          if (parts.length === 3) {
+            const lYear = parseInt(parts[0], 10);
+            const lMonth = parseInt(parts[1], 10) - 1;
+            if (!isNaN(lYear) && !isNaN(lMonth)) {
+              calendarMonthOffset = (lYear - base.getFullYear()) * 12 + (lMonth - base.getMonth());
+            }
           }
+        }
+
+        const target = new Date(base.getFullYear(), base.getMonth() + calendarMonthOffset, 1);
+        const year = target.getFullYear();
+        const month = target.getMonth();
+        labelEl.textContent = `${monthList[month]} ${year}`;
+
+        const firstDayOfWeek = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        let cellsHtml = '';
+        for (let i = 0; i < firstDayOfWeek; i++) {
+          cellsHtml += `<div class="h-16 sm:h-20 rounded-xl bg-slate-900/25 border border-slate-800/30"></div>`;
+        }
+
+        let monthPnl = 0;
+        let greenDays = 0;
+        let redDays = 0;
+        let bestDay = null;
+        let worstDay = null;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const mm = String(month + 1).padStart(2, '0');
+          const dd = String(day).padStart(2, '0');
+          const key = `${year}-${mm}-${dd}`;
+          const info = dailyMap[key];
+
+          let boxClass = 'bg-slate-900/60 border-slate-800/70 text-slate-400 hover:border-slate-600';
+          let pnlText = '';
+          let subText = '';
+
+          if (info && info.count > 0) {
+            const dayPnl = Number(info.pnl) || 0;
+            monthPnl += dayPnl;
+            const wr = Math.round((info.wins / info.count) * 100);
+
+            if (dayPnl > 0) {
+              greenDays++;
+              boxClass = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200 hover:bg-emerald-500/25 cursor-pointer';
+              pnlText = `+$${dayPnl.toFixed(0)}`;
+              subText = `${info.count}x · ${wr}%`;
+            } else if (dayPnl < 0) {
+              redDays++;
+              boxClass = 'bg-rose-500/15 border-rose-500/40 text-rose-200 hover:bg-rose-500/25 cursor-pointer';
+              pnlText = `-$${Math.abs(dayPnl).toFixed(0)}`;
+              subText = `${info.count}x · ${wr}%`;
+            } else {
+              boxClass = 'bg-slate-800/80 border-slate-600 text-slate-200 hover:bg-slate-700/80 cursor-pointer';
+              pnlText = '$0';
+              subText = `${info.count}x · BE`;
+            }
+
+            if (bestDay === null || dayPnl > bestDay) bestDay = dayPnl;
+            if (worstDay === null || dayPnl < worstDay) worstDay = dayPnl;
+          }
+
+          const clickAttr = info && info.count > 0 ? `onclick="filterHistoryByDate('${key}')"` : '';
+          cellsHtml += `
+            <div ${clickAttr} class="h-16 sm:h-20 rounded-xl border p-1.5 sm:p-2 flex flex-col justify-between transition-all ${boxClass}">
+              <span class="text-[11px] font-mono font-semibold">${day}</span>
+              ${info && info.count > 0 ? `
+                <div class="text-right leading-tight">
+                  <div class="text-[11px] sm:text-xs font-mono font-bold">${pnlText}</div>
+                  <div class="text-[9px] sm:text-[10px] opacity-80">${subText}</div>
+                </div>
+              ` : `<span class="text-[10px] opacity-30 self-end">-</span>`}
+            </div>
+          `;
+        }
+
+        grid.innerHTML = cellsHtml;
+
+        const monthPnlEl = document.getElementById('cal-month-pnl');
+        const greenRedEl = document.getElementById('cal-green-red');
+        const bestDayEl = document.getElementById('cal-best-day-pnl');
+        const worstDayEl = document.getElementById('cal-worst-day-pnl');
+
+        if (monthPnlEl) {
+          monthPnlEl.textContent = `${monthPnl >= 0 ? '+' : '-'}$${Math.abs(monthPnl).toFixed(2)}`;
+          monthPnlEl.className = `font-mono font-bold ${monthPnl > 0 ? 'text-emerald-400' : monthPnl < 0 ? 'text-rose-400' : 'text-white'}`;
+        }
+        if (greenRedEl) {
+          greenRedEl.textContent = `${greenDays}G / ${redDays}R`;
+        }
+        if (bestDayEl) {
+          bestDayEl.textContent = bestDay !== null ? `+$${Math.max(0, bestDay).toFixed(2)}` : '$0.00';
+        }
+        if (worstDayEl) {
+          worstDayEl.textContent = worstDay !== null ? `-$${Math.abs(Math.min(0, worstDay)).toFixed(2)}` : '$0.00';
+        }
+      } catch (err) {
+        console.error('Render calendar error:', err);
+        grid.innerHTML = `<div class="col-span-7 py-6 text-center text-xs text-rose-400">Gagal memuat kalender: ${err.message}</div>`;
+      }
+    }
         }
       }
 
