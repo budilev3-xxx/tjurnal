@@ -2458,16 +2458,15 @@
 
       const pageSize = 500;
       let allRows = [];
-      let lastId = 0;
+      let from = 0;
 
       while (true) {
         const { data, error } = await supabaseClient
           .from('trades')
           .select('*')
           .eq('user_id', currentUser.id)
-          .gt('id', lastId)
           .order('id', { ascending: true })
-          .limit(pageSize);
+          .range(from, from + pageSize - 1);
 
         if (error) {
           if (!silent) showToast(`Gagal Pull: ${error.message}`, 'error');
@@ -2477,8 +2476,8 @@
         const batch = Array.isArray(data) ? data : [];
         if (batch.length === 0) break;
         allRows = allRows.concat(batch);
-        lastId = batch[batch.length - 1].id;
         if (batch.length < pageSize) break;
+        from += pageSize;
       }
 
       let mt5BalanceMeta = null;
