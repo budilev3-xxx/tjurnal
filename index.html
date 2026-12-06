@@ -2456,17 +2456,33 @@
         return;
       }
 
-      const { data, error } = await supabaseClient.from('trades').select('*').eq('user_id', currentUser.id);
-      if (error) {
-        if (!silent) showToast(`Gagal Pull: ${error.message}`, 'error');
-        return;
+      const pageSize = 1000;
+      let allRows = [];
+      let from = 0;
+
+      while (true) {
+        const { data, error } = await supabaseClient
+          .from('trades')
+          .select('*')
+          .eq('user_id', currentUser.id)
+          .order('closed_at', { ascending: false })
+          .range(from, from + pageSize - 1);
+
+        if (error) {
+          if (!silent) showToast(`Gagal Pull: ${error.message}`, 'error');
+          return;
+        }
+
+        const batch = Array.isArray(data) ? data : [];
+        allRows = allRows.concat(batch);
+        if (batch.length < pageSize) break;
+        from += pageSize;
       }
 
-      const rows = Array.isArray(data) ? data : [];
       let mt5BalanceMeta = null;
-      const parsedTrades = [];
+      const cloudMap = new Map();
 
-      rows.forEach(r => {
+      allRows.forEach(r => {
         if (r.external_ticket === 'MT5_ACCOUNT_META' || r.symbol === 'ACCOUNT_BALANCE') {
           let bVal = Number(r.entry_price) || 0;
           if (r.notes) {
@@ -2478,16 +2494,16 @@
           mt5BalanceMeta = bVal;
           return;
         }
-        parsedTrades.push(mapCloudRowToTrade(r));
+        const mapped = mapCloudRowToTrade(r);
+        cloudMap.set(mapped.externalTicket || mapped.id, mapped);
       });
 
-      const mergedMap = new Map();
-      trades.forEach(t => mergedMap.set(t.externalTicket || t.id, t));
-      parsedTrades.forEach(t => mergedMap.set(t.externalTicket || t.id, t));
-
-      trades = Array.from(mergedMap.values());
+      // Cloud dijadikan Single Source of Truth agar HP & Laptop selalu 100% identik
+      trades = Array.from(cloudMap.values());
       if (mt5BalanceMeta !== null && mt5BalanceMeta > 0) {
         mt5ActualBalance = Number(mt5BalanceMeta.toFixed(2));
+      } else {
+        mt5ActualBalance = null;
       }
 
       calendarAutoJumped = false;
@@ -2495,7 +2511,7 @@
       renderAll();
       renderHistoryTable();
 
-      if (!silent) showToast(`Berhasil menarik ${parsedTrades.length} transaksi dari Cloud`, 'success');
+      if (!silent) showToast(`Berhasil menarik ${trades.length} transaksi dari Cloud`, 'success');
     }
 
     function clearCloudTradesConfirm() {
