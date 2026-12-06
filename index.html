@@ -321,6 +321,7 @@
             <button onclick="switchEdgeTab('day')" id="edge-tab-day" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white border border-transparent transition-all">Hari Trading</button>
             <button onclick="switchEdgeTab('setup')" id="edge-tab-setup" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white border border-transparent transition-all">Setup / Confluence</button>
             <button onclick="switchEdgeTab('pair')" id="edge-tab-pair" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white border border-transparent transition-all">Pair / Aset</button>
+            <button onclick="switchEdgeTab('emotion')" id="edge-tab-emotion" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white border border-transparent transition-all">Psikologi</button>
           </div>
         </div>
 
@@ -408,7 +409,7 @@
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                  <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i> Golden Time & Best Pair
+                  <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i> Golden Time & Hold Duration
                 </span>
                 <span class="text-[10px] text-emerald-400 font-medium">A+ Edge</span>
               </div>
@@ -422,8 +423,12 @@
                   <span id="stat-best-day" class="font-semibold text-emerald-300">-</span>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-slate-400">Setup Paling Profit:</span>
-                  <span id="stat-best-setup" class="font-semibold text-amber-300">-</span>
+                  <span class="text-slate-400">Avg Hold (Win / Loss):</span>
+                  <span id="stat-hold-duration" class="font-mono font-semibold text-slate-200">-</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-400">Best Win / Worst Loss:</span>
+                  <span id="stat-extreme-pnl" class="font-mono font-semibold text-amber-300">-</span>
                 </div>
               </div>
             </div>
@@ -1066,6 +1071,7 @@
         if (data?.session?.user) {
           currentUser = data.session.user;
           updateCloudUI(true);
+          pullTradesFromCloud();
         } else {
           currentUser = null;
           updateCloudUI(false);
@@ -1116,6 +1122,7 @@
         currentUser = data.user;
         updateCloudUI(true);
         showToast('Akun berhasil dibuat & langsung masuk!', 'success');
+        pullTradesFromCloud();
       } else {
         showToast('Pendaftaran berhasil! Cek email verifikasi atau matikan Confirm Email di Supabase lalu Login.', 'info');
       }
@@ -1139,7 +1146,8 @@
       }
       currentUser = data.user;
       updateCloudUI(true);
-      showToast('Berhasil login ke Supabase Cloud!', 'success');
+      showToast('Berhasil login! Menarik data terbaru dari Cloud...', 'success');
+      pullTradesFromCloud();
     }
 
     async function handleSupabaseLogout() {
@@ -1335,7 +1343,7 @@
 
     function switchEdgeTab(tab) {
       activeEdgeTab = tab;
-      ['session', 'day', 'setup', 'pair'].forEach(t => {
+      ['session', 'day', 'setup', 'pair', 'emotion'].forEach(t => {
         const btn = document.getElementById(`edge-tab-${t}`);
         if (t === tab) {
           btn.classList.add('subtab-active');
@@ -1947,8 +1955,10 @@
         else if (activeEdgeTab === 'day') {
           const d = new Date(t.openTime || t.closeTime);
           key = !isNaN(d.getTime()) ? DAY_NAMES[d.getDay()] : 'Senin';
-        } else if (activeEdgeTab === 'setup') key = t.setup || 'Standard Setup';
+        }
+        else if (activeEdgeTab === 'setup') key = t.setup || 'Standard Setup';
         else if (activeEdgeTab === 'pair') key = t.pair || 'Unknown';
+        else if (activeEdgeTab === 'emotion') key = t.emotion || 'Tenang & Disiplin';
 
         if (!grouped[key]) grouped[key] = { pnl: 0, wins: 0, total: 0 };
         grouped[key].pnl += t.pnl;
@@ -2039,7 +2049,21 @@
         const d = new Date(t.openTime || t.closeTime);
         return !isNaN(d.getTime()) ? DAY_NAMES[d.getDay()] : 'Senin';
       });
-      document.getElementById('stat-best-setup').textContent = bestByGroup(t => t.setup || 'Standard');
+
+      // Rata-rata durasi hold Win vs Loss
+      const calcAvgHoldMins = (arr) => {
+        const valid = arr.map(t => (new Date(t.closeTime) - new Date(t.openTime)) / 60000).filter(m => !isNaN(m) && m >= 0);
+        if (!valid.length) return '-';
+        const avgM = valid.reduce((a, b) => a + b, 0) / valid.length;
+        return avgM >= 60 ? `${(avgM / 60).toFixed(1)}j` : `${Math.round(avgM)}m`;
+      };
+      const winList = filtered.filter(t => t.pnl > 0);
+      const lossList = filtered.filter(t => t.pnl < 0);
+      document.getElementById('stat-hold-duration').textContent = `${calcAvgHoldMins(winList)} / ${calcAvgHoldMins(lossList)}`;
+
+      const bestWin = winList.length ? Math.max(...winList.map(t => t.pnl)) : 0;
+      const worstLoss = lossList.length ? Math.min(...lossList.map(t => t.pnl)) : 0;
+      document.getElementById('stat-extreme-pnl').textContent = `+$${bestWin.toFixed(0)} / -$${Math.abs(worstLoss).toFixed(0)}`;
     }
 
     function renderInsights(filtered, metrics) {
