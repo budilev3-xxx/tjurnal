@@ -745,17 +745,22 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-slate-400 mb-1">Setup Strategi</label>
-            <input id="f-setup" type="text" list="setup-suggestions" placeholder="Breakout & Retest" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
-            <datalist id="setup-suggestions">
-              <option value="Breakout & Retest">
-              <option value="Support & Resistance Bounce">
-              <option value="Trendline Bounce">
-              <option value="Pinbar / Engulfing Rejection">
-              <option value="EMA Crossover">
-              <option value="Session Breakout">
-              <option value="News / Fundamental">
-            </datalist>
+            <label class="block text-slate-400 mb-1">Metode / Setup Strategi</label>
+            <select id="f-setup" onchange="handleSetupSelectChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+              <option value="Breakout & Retest">Breakout &amp; Retest</option>
+              <option value="Support & Resistance Bounce">Support &amp; Resistance Bounce</option>
+              <option value="Trendline Bounce">Trendline Bounce</option>
+              <option value="Pinbar / Engulfing Rejection">Pinbar / Engulfing Rejection</option>
+              <option value="EMA / Moving Average Crossover">EMA / Moving Average Crossover</option>
+              <option value="RSI / MACD Divergence">RSI / MACD Divergence</option>
+              <option value="Fibonacci Retracement">Fibonacci Retracement</option>
+              <option value="Session Range Breakout">Session Range Breakout</option>
+              <option value="High Impact News">High Impact News</option>
+              <option value="Scalping Momentum">Scalping Momentum</option>
+              <option value="Manual Setup">Manual Setup</option>
+              <option value="__CUSTOM__">+ Metode Lainnya (Ketik Manual)...</option>
+            </select>
+            <input id="f-setup-custom" type="text" placeholder="Ketik nama metode custom..." class="hidden mt-1.5 w-full bg-slate-950 border border-cyan-500/50 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-cyan-400" />
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Arah Tren HTF</label>
@@ -952,46 +957,46 @@
 
     let trades = [];
     let initialBalance = 10000;
-    let mt5ActualBalance = null;
-    let supabaseClient = null;
-    let currentUser = null;
-
-    let equityChartInstance = null;
-    let outcomeChartInstance = null;
-    let edgeChartInstance = null;
-    let radarChartInstance = null;
-    let dailyBarChartInstance = null;
-    let hourlyChartInstance = null;
-
-    let calendarMonthOffset = 0;
-    let calendarAutoJumped = false;
-    let equityMode = 'balance';
-    let activeEdgeTab = 'session';
-    let confirmCallback = null;
-
-    function enforceDefaultPeriodFilter() {
-      const periodSel = document.getElementById('dash-period-filter');
-      if (periodSel) {
-        periodSel.value = 'month';
-        if (periodSel.selectedIndex === -1) {
-          const monthOpt = Array.from(periodSel.options).find(o => o.value === 'month');
-          if (monthOpt) monthOpt.selected = true;
-        }
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      loadLocalState();
-      enforceDefaultPeriodFilter();
-      initSupabaseClient();
-      renderAll();
-      refreshIcons();
-    });
-
-    function refreshIcons() {
+      function refreshIcons() {
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         try { window.lucide.createIcons(); } catch (_e) {}
       }
+    }
+
+    function handleSetupSelectChange() {
+      const sel = document.getElementById('f-setup');
+      const customInp = document.getElementById('f-setup-custom');
+      if (!sel || !customInp) return;
+      const isCustom = sel.value === '__CUSTOM__';
+      customInp.classList.toggle('hidden', !isCustom);
+      if (isCustom) customInp.focus();
+    }
+
+    function setSetupInputValue(setupVal) {
+      const sel = document.getElementById('f-setup');
+      const customInp = document.getElementById('f-setup-custom');
+      if (!sel || !customInp) return;
+      const cleanVal = (setupVal || 'Breakout & Retest').trim();
+      const hasOption = Array.from(sel.options).some(opt => opt.value !== '__CUSTOM__' && opt.value === cleanVal);
+      if (hasOption) {
+        sel.value = cleanVal;
+        customInp.value = '';
+        customInp.classList.add('hidden');
+      } else {
+        sel.value = '__CUSTOM__';
+        customInp.value = cleanVal;
+        customInp.classList.remove('hidden');
+      }
+    }
+
+    function getSetupInputValue() {
+      const sel = document.getElementById('f-setup');
+      const customInp = document.getElementById('f-setup-custom');
+      if (!sel) return 'Manual Setup';
+      if (sel.value === '__CUSTOM__') {
+        return (customInp?.value || '').trim() || 'Custom Method';
+      }
+      return sel.value;
     }
 
     function loadLocalState() {
@@ -1940,7 +1945,7 @@
         document.getElementById('f-open-time').value = toDatetimeLocalValue(found.openTime);
         document.getElementById('f-close-time').value = toDatetimeLocalValue(found.closeTime);
         document.getElementById('f-session').value = found.session || 'Auto';
-        document.getElementById('f-setup').value = found.setup || '';
+        setSetupInputValue(found.setup);
         document.getElementById('f-trend').value = found.trendAlign || 'With Trend';
         document.getElementById('f-emotion').value = found.emotion || 'Tenang & Disiplin';
         document.getElementById('f-discipline').value = String(found.discipline || 4);
@@ -1952,6 +1957,7 @@
         const nowLocal = toDatetimeLocalValue(new Date().toISOString());
         document.getElementById('f-open-time').value = nowLocal;
         document.getElementById('f-close-time').value = nowLocal;
+        setSetupInputValue('Breakout & Retest');
       }
 
       modal.classList.remove('hidden');
@@ -1990,7 +1996,7 @@
       let session = document.getElementById('f-session').value;
       if (session === 'Auto') session = detectSessionFromDateStr(openIso);
 
-      const setup = document.getElementById('f-setup').value.trim() || 'Manual Setup';
+      const setup = getSetupInputValue();
       const trendAlign = document.getElementById('f-trend').value;
       const emotion = document.getElementById('f-emotion').value;
       const discipline = parseInt(document.getElementById('f-discipline').value, 10) || 4;
