@@ -61,8 +61,8 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <!-- Toast Notification Container (z-[100] agar selalu muncul di atas semua modal) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 max-w-md w-full pointer-events-none px-4"></div>
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
@@ -1230,9 +1230,14 @@
 
         const existingKeys = new Set(trades.map(t => String(t.ticket || t.id)));
         let added = 0;
+        let syncedMt5Balance = null;
 
         data.forEach(row => {
           const key = String(row.external_ticket || row.id);
+          if (key === 'MT5_ACCOUNT_META' || row.symbol === 'ACCOUNT_BALANCE') {
+            syncedMt5Balance = Number(row.exit_price || row.entry_price);
+            return;
+          }
           let meta = {};
           try {
             meta = row.notes ? JSON.parse(row.notes) : {};
@@ -1275,11 +1280,22 @@
           }
         });
 
+        // Jika MT5 mengirim saldo aktual, hitung otomatis Modal Awal agar Saldo Saat Ini persis sama dengan MT5
+        if (syncedMt5Balance !== null && !isNaN(syncedMt5Balance)) {
+          const totalHistoryPnl = trades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
+          const computedInitial = Number((syncedMt5Balance - totalHistoryPnl).toFixed(2));
+          if (computedInitial > 0) {
+            settings.initialBalance = computedInitial;
+            document.getElementById('initial-balance-input').value = computedInitial;
+          }
+        }
+
         saveToStorage();
         renderAll();
         const nowStr = new Date().toLocaleTimeString('id-ID');
-        document.getElementById('sb-last-sync').textContent = `Terakhir Pull: ${nowStr} (${data.length} data di Cloud)`;
-        showToast(`Sinkronisasi selesai! ${added} transaksi baru ditarik dari Cloud.`, 'success');
+        const balInfo = syncedMt5Balance !== null ? ` | Saldo MT5: $${syncedMt5Balance.toFixed(2)}` : '';
+        document.getElementById('sb-last-sync').textContent = `Terakhir Pull: ${nowStr}${balInfo}`;
+        showToast(`Sinkronisasi selesai! ${added} transaksi baru ditarik.${balInfo}`, 'success');
       } catch (err) {
         showToast('Gagal menarik data: ' + err.message, 'error');
       } finally {
