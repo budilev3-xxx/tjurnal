@@ -913,11 +913,16 @@
               <span>Tarik dari Cloud (Pull)</span>
             </button>
           </div>
-          <div class="pt-2 border-t border-emerald-500/20 flex items-center justify-between">
-            <span class="text-[11px] text-slate-300">Ingin membersihkan seluruh database akun Anda di Cloud?</span>
-            <button type="button" onclick="clearCloudTradesConfirm()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[11px] font-semibold">
-              Hapus Semua Data Cloud
-            </button>
+          <div class="pt-2 border-t border-emerald-500/20 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-300">Bersihkan data lama (> 1 tahun) atau seluruh data Cloud:</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="purgeOldTradesConfirm()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-[11px] font-semibold">
+                Hapus Data &gt; 1 Tahun
+              </button>
+              <button type="button" onclick="clearCloudTradesConfirm()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[11px] font-semibold">
+                Hapus Semua Data Cloud
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -957,7 +962,29 @@
 
     let trades = [];
     let initialBalance = 10000;
-      function refreshIcons() {
+    let mt5ActualBalance = null;
+    let supabaseClient = null;
+    let currentUser = null;
+    let confirmCallback = null;
+    let equityMode = 'balance';
+    let activeEdgeTab = 'session';
+    let calendarMonthOffset = 0;
+    let calendarAutoJumped = false;
+    let equityChartInstance = null;
+    let outcomeChartInstance = null;
+    let radarChartInstance = null;
+    let dailyBarChartInstance = null;
+    let hourlyChartInstance = null;
+    let edgeChartInstance = null;
+
+    function enforceDefaultPeriodFilter() {
+      const sel = document.getElementById('dash-period-filter');
+      if (sel && (!sel.value || sel.value === 'all')) {
+        sel.value = 'month';
+      }
+    }
+
+    function refreshIcons() {
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         try { window.lucide.createIcons(); } catch (_e) {}
       }
@@ -2082,7 +2109,6 @@
       document.getElementById('lab-side-stats').innerHTML = buildGroupRows(t => t.side || 'BUY');
       document.getElementById('lab-emotion-stats').innerHTML = buildGroupRows(t => t.emotion || 'Tenang & Disiplin');
 
-      // Analisa Urutan Trade ke-N dalam Satu Hari (Deteksi Overtrading)
       const sortedChrono = [...list].sort((a, b) => new Date(a.openTime || a.closeTime) - new Date(b.openTime || b.closeTime));
       const dayCounter = {};
       const seqMap = {};
@@ -2111,7 +2137,6 @@
             `;
           }).join('');
 
-      // Matriks Performa Per Sesi
       const sessionOrder = ['Asia', 'London', 'London-NY Overlap', 'New York'];
       const sessMap = {};
       sessionOrder.forEach(s => { sessMap[s] = { count: 0, wins: 0, losses: 0, gp: 0, gl: 0, pnl: 0 }; });
@@ -2660,6 +2685,50 @@
       if (!silent) showToast(`Berhasil menarik ${trades.length} transaksi dari Cloud`, 'success');
     }
 
+    function purgeOldTradesConfirm() {
+      const cutoffDate = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
+      const cutoffIso = cutoffDate.toISOString();
+      const oldCount = trades.filter(t => {
+        const dt = new Date(t.closeTime || t.openTime);
+        return !isNaN(dt.getTime()) && dt < cutoffDate;
+      }).length;
+
+      if (oldCount === 0) {
+        showToast('Tidak ada transaksi yang berusia lebih dari 1 tahun', 'info');
+        return;
+      }
+
+      openConfirmModal(
+        'Hapus Data Lebih dari 1 Tahun',
+        `Ditemukan ${oldCount} transaksi sebelum ${cutoffIso.slice(0, 10)}. Pastikan Anda sudah melakukan Export CSV jika perlu arsip. Lanjutkan penghapusan?`,
+        async () => {
+          if (supabaseClient && currentUser) {
+            const { error } = await supabaseClient
+              .from('trades')
+              .delete()
+              .eq('user_id', currentUser.id)
+              .neq('external_ticket', 'MT5_ACCOUNT_META')
+              .lt('closed_at', cutoffIso);
+
+            if (error) {
+              showToast(`Gagal menghapus data lama di Cloud: ${error.message}`, 'error');
+              return;
+            }
+          }
+
+          trades = trades.filter(t => {
+            const dt = new Date(t.closeTime || t.openTime);
+            return isNaN(dt.getTime()) || dt >= cutoffDate;
+          });
+
+          saveLocalState();
+          renderAll();
+          renderHistoryTable();
+          showToast(`${oldCount} transaksi berusia > 1 tahun berhasil dihapus`, 'success');
+        }
+      );
+    }
+
     function clearCloudTradesConfirm() {
       if (!supabaseClient || !currentUser) {
         showToast('Silakan login Cloud terlebih dahulu', 'warning');
@@ -2697,6 +2766,15 @@
         .replace(/'/g, '&#39;')
         .replace(/"/g, '&quot;');
     }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalState();
+      enforceDefaultPeriodFilter();
+      initSupabaseClient();
+      renderAll();
+      renderHistoryTable();
+      refreshIcons();
+    });
   </script>
 </body>
 </html>
