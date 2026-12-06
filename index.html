@@ -969,8 +969,20 @@
     let activeEdgeTab = 'session';
     let confirmCallback = null;
 
+    function enforceDefaultPeriodFilter() {
+      const periodSel = document.getElementById('dash-period-filter');
+      if (periodSel) {
+        periodSel.value = 'month';
+        if (periodSel.selectedIndex === -1) {
+          const monthOpt = Array.from(periodSel.options).find(o => o.value === 'month');
+          if (monthOpt) monthOpt.selected = true;
+        }
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       loadLocalState();
+      enforceDefaultPeriodFilter();
       initSupabaseClient();
       renderAll();
       refreshIcons();
@@ -2634,6 +2646,7 @@
       }
 
       calendarAutoJumped = false;
+      enforceDefaultPeriodFilter();
       saveLocalState();
       renderAll();
       renderHistoryTable();
