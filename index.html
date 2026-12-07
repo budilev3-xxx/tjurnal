@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
@@ -5,16 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TradeVault Pro — Jurnal Trading, Analitik Edge &amp; Cloud Sync</title>
 
-  <!-- PWA & Mobile App Meta Tags (Android Chrome & iOS Safari) -->
   <meta name="theme-color" content="#080d17" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TradeVault Pro" />
-  <link id="pwa-manifest-link" rel="manifest" href="" />
-  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -30,12 +27,10 @@
     };
   </script>
 
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Chart.js, TradingView Lightweight Charts, Lucide Icons & Supabase JS -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
   <script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js"></script>
@@ -93,7 +88,6 @@
   <!-- ==================== TOP NAVBAR ==================== -->
   <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Brand -->
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold shadow-lg shadow-emerald-500/20">
           <i data-lucide="candlestick-chart" class="w-5 h-5"></i>
@@ -110,7 +104,6 @@
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
       <nav class="hidden md:flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800">
         <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab active px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
           <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
@@ -126,7 +119,6 @@
         </button>
       </nav>
 
-      <!-- Action Buttons -->
       <div class="flex items-center gap-2">
         <button onclick="openCloudModal()" title="Pengaturan Cloud & Login" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
           <i data-lucide="cloud" class="w-4 h-4 text-cyan-400"></i>
@@ -143,7 +135,6 @@
       </div>
     </div>
 
-    <!-- Mobile Nav -->
     <div class="flex md:hidden border-t border-slate-800/80 bg-slate-950 px-2 py-1.5 justify-around">
       <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-400 flex flex-col items-center gap-0.5">
         <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
@@ -202,7 +193,6 @@
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <div id="view-dashboard" class="space-y-6">
-      <!-- KPI CARDS -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
         <div class="glass-card rounded-2xl p-4">
           <div class="flex items-center justify-between text-slate-400 text-xs mb-1.5">
@@ -210,7 +200,7 @@
             <i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
           </div>
           <div id="kpi-net-pnl" class="text-xl sm:text-2xl font-extrabold num-mono text-emerald-400">$0.00</div>
-          <div id="kpi-balance" class="text-[11px] text-slate-400 mt-1 num-mono">Saldo: $10,000.00</div>
+          <div id="kpi-balance" class="text-sm sm:text-base font-bold text-slate-200 mt-1.5 num-mono">Saldo: $10,000.00</div>
         </div>
 
         <div class="glass-card rounded-2xl p-4">
@@ -250,7 +240,6 @@
         </div>
       </div>
 
-      <!-- EQUITY CURVE & WIN/LOSS DONUT + RADAR -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-8 flex flex-col">
           <div class="flex items-center justify-between mb-3">
@@ -290,7 +279,6 @@
         </div>
       </div>
 
-      <!-- DAILY PNL & HOURLY EDGE -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7">
           <div class="flex items-center justify-between mb-3">
@@ -317,7 +305,6 @@
         </div>
       </div>
 
-      <!-- EDGE INSIGHTS SUMMARY -->
       <div class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-bold text-white flex items-center gap-2">
@@ -336,7 +323,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base font-bold text-white">Log Riwayat Transaksi</h2>
-            <p class="text-xs text-slate-400">Klik baris atau tombol edit untuk menambah alasan entry, metode, psikologi, serta visualisasi chart</p>
+            <p class="text-xs text-slate-400">Klik tombol edit untuk menambah alasan entry, metode, psikologi, serta visualisasi chart</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative">
@@ -369,7 +356,6 @@
           </table>
         </div>
 
-        <!-- Bar Paginasi & Infinite Scroll Trigger -->
         <div id="history-pagination-bar" class="hidden mt-3 flex flex-col sm:flex-row items-center justify-between gap-2 bg-slate-900/70 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs">
           <span id="history-page-info" class="text-slate-400 num-mono">Menampilkan 0 dari 0 transaksi</span>
           <div class="flex items-center gap-2">
@@ -382,9 +368,8 @@
       </div>
     </div>
 
-    <!-- ==================== TAB 3: EDGE LAB (ANALITIK KUANTITATIF PROFESIONAL) ==================== -->
+    <!-- ==================== TAB 3: EDGE LAB ==================== -->
     <div id="view-analytics" class="hidden space-y-6">
-      <!-- Filter Khusus Edge Lab -->
       <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -392,7 +377,7 @@
               <i data-lucide="radar" class="w-4 h-4 text-cyan-400"></i>
               Edge Lab — Analitik Kuantitatif &amp; Statistik Profesional
             </h2>
-            <p class="text-xs text-slate-400">Evaluasi kualitas sistem (SQN, Sharpe, Sortino, Kelly, Underwater Drawdown) berdasarkan periode, pair, sesi &amp; arah posisi</p>
+            <p class="text-xs text-slate-400">Evaluasi kualitas sistem (SQN, Sharpe, Sortino, Kelly, Underwater Drawdown) berdasarkan periode, metode, pair, sesi &amp; arah posisi</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
             <button type="button" onclick="setEdgeLabPreset('7D')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition">7H</button>
@@ -460,7 +445,6 @@
         </div>
       </div>
 
-      <!-- 6 KARTU RASIO KUANTITATIF INSTITUSIONAL -->
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div class="glass-card rounded-2xl p-3.5">
           <div class="text-[11px] text-slate-400">SQN Score</div>
@@ -494,7 +478,6 @@
         </div>
       </div>
 
-      <!-- UNDERWATER DRAWDOWN & DISTRIBUSI R-MULTIPLE -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7">
           <h3 class="text-sm font-bold text-white mb-1">Underwater Equity Curve (Drawdown %)</h3>
@@ -512,7 +495,6 @@
         </div>
       </div>
 
-      <!-- 6 TABEL BREAKDOWN EDGE LAB -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
         <div class="glass-card rounded-2xl p-4">
           <h3 class="text-sm font-bold text-white mb-2.5">Performa Metode / Setup</h3>
@@ -670,7 +652,6 @@
         </div>
 
         <form id="trade-form" onsubmit="saveTradeForm(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- SISI KIRI: CHART INTERAKTIF + KOTAK ZONA + RSI(9) & STOCHASTIC(14,3,3) -->
           <div class="lg:col-span-7 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
@@ -703,7 +684,6 @@
             </div>
           </div>
 
-          <!-- SISI KANAN: INPUT KOORDINAT, SETUP & ALASAN TRADING -->
           <div class="lg:col-span-5 space-y-3">
             <input id="f-id" type="hidden" />
             <div class="grid grid-cols-3 gap-2.5">
@@ -906,7 +886,7 @@
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
-        <p class="text-slate-400">Pilih file CSV riwayat transaksi (kolom: symbol, side, lot, entry, exit, pnl, opened_at, closed_at, setup, notes) atau muat data contoh untuk menguji analitik.</p>
+        <p class="text-slate-400">Pilih file CSV riwayat transaksi atau muat data contoh untuk menguji analitik.</p>
         <input id="csv-file-input" type="file" accept=".csv" onchange="handleCsvFileUpload(event)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-slate-200" />
         <div class="flex items-center justify-between pt-2 border-t border-slate-800">
           <button type="button" onclick="loadDemoSampleTrades()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-semibold">Muat 20 Data Demo</button>
@@ -916,11 +896,9 @@
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
   <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-slate-900 border border-emerald-500/40 text-xs text-white shadow-2xl"></div>
 
   <script>
-    // ==================== KONFIGURASI & STATE GLOBAL ====================
     const SUPABASE_URL = 'https://tmttmwvhfzpmxcighjpj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_yscQ6sEimvAGJUPlNrqFcA_L9CFBaq1';
     const STORAGE_KEY_TRADES = 'tradevault_pro_trades_v2';
@@ -936,7 +914,6 @@
     let historyObserver = null;
     let calendarViewDate = new Date();
 
-    // State Chart & Indikator
     let activeChartTimeframe = 'H1';
     let showRsiIndicator = true;
     let showStochIndicator = true;
@@ -945,7 +922,6 @@
     let currentReplayTrade = null;
     let formChartDebounceTimer = null;
 
-    // Instance Chart.js
     let equityChartInst = null;
     let donutChartInst = null;
     let radarChartInst = null;
@@ -956,7 +932,6 @@
 
     const LOCAL_TZ_NAME = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local Time';
 
-    // ==================== HELPER NOTIFIKASI & FORMAT WAKTU LOKAL ====================
     function setText(id, text) {
       const el = document.getElementById(id);
       if (el) el.textContent = text;
@@ -1032,9 +1007,7 @@
     function computeTradeR(trade) {
       const meta = parseTradeMeta(trade);
       const pnl = Number(trade.pnl) || 0;
-      if (meta.riskUsd && Number(meta.riskUsd) > 0) {
-        return pnl / Number(meta.riskUsd);
-      }
+      if (meta.riskUsd && Number(meta.riskUsd) > 0) return pnl / Number(meta.riskUsd);
       const entry = Number(trade.entry_price) || 0;
       const exit = Number(trade.exit_price) || 0;
       const sl = Number(meta.sl) || 0;
@@ -1046,7 +1019,6 @@
       return pnl / avgLossUnit;
     }
 
-    // ==================== NAVIGASI TAB ====================
     function switchTab(tabName) {
       const views = ['dashboard', 'journal', 'analytics', 'calendar'];
       views.forEach((v) => {
@@ -1073,7 +1045,6 @@
       if (tabName === 'calendar') renderCalendar();
     }
 
-    // ==================== PENYIMPANAN LOKAL & FILTER GLOBAL ====================
     function loadLocalTrades() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_TRADES);
@@ -1151,7 +1122,7 @@
       const nowObj = new Date();
       const now = nowObj.getTime();
       const startOfToday = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate()).getTime();
-      const dayOfWeek = nowObj.getDay(); // 0 = Minggu
+      const dayOfWeek = nowObj.getDay();
       const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
       const startOfWeek = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate() - diffToMonday).getTime();
       const startOfMonth = new Date(nowObj.getFullYear(), nowObj.getMonth(), 1).getTime();
@@ -1186,7 +1157,6 @@
       renderCalendar();
     }
 
-    // ==================== DASHBOARD & CHARTS ====================
     function renderDashboard() {
       const trades = getFilteredTrades();
       const asc = [...trades].reverse();
@@ -1349,18 +1319,19 @@
       const radarCtx = document.getElementById('radarChart')?.getContext('2d');
       if (radarCtx) {
         if (radarChartInst) radarChartInst.destroy();
-        const scoreWR = Math.min(100, winRate * 1.4);
-        const scorePF = Math.min(100, pf * 35);
-        const scoreRR = Math.min(100, Math.max(0, (avgR + 1) * 35));
-        const scoreDD = Math.max(0, 100 - maxDdPct * 4);
-        const scoreVol = Math.min(100, (wins + losses) * 2);
         radarChartInst = new Chart(radarCtx, {
           type: 'radar',
           data: {
             labels: ['WinRate', 'ProfitFactor', 'R:R', 'RiskCtrl', 'Sample'],
             datasets: [{
               label: 'Edge Score',
-              data: [scoreWR, scorePF, scoreRR, scoreDD, scoreVol],
+              data: [
+                Math.min(100, winRate * 1.4),
+                Math.min(100, pf * 35),
+                Math.min(100, Math.max(0, (avgR + 1) * 35)),
+                Math.max(0, 100 - maxDdPct * 4),
+                Math.min(100, (wins + losses) * 2)
+              ],
               backgroundColor: 'rgba(6, 182, 212, 0.2)',
               borderColor: '#06b6d4',
               borderWidth: 2,
@@ -1469,7 +1440,6 @@
       `;
     }
 
-    // ==================== TAB 2: RIWAYAT TRANSAKSI (PAGINATION + INFINITE SCROLL) ====================
     function setupHistoryInfiniteScroll() {
       const sentinel = document.getElementById('history-scroll-sentinel');
       if (!sentinel || typeof IntersectionObserver === 'undefined') return;
@@ -1571,7 +1541,6 @@
       }
     }
 
-    // ==================== TAB 3: EDGE LAB (ANALITIK KUANTITATIF PROFESIONAL) ====================
     function setEdgeLabPreset(preset) {
       const fromEl = document.getElementById('el-date-from');
       const toEl = document.getElementById('el-date-to');
@@ -1636,7 +1605,6 @@
 
       let netPnl = 0, grossWin = 0, grossLoss = 0, wins = 0, losses = 0, totalDurationMs = 0, durCount = 0;
       const rList = [];
-      const pnlList = [];
       let peak = startingBalance, eq = startingBalance, maxDdUsd = 0;
       const ddLabels = [];
       const ddPcts = [];
@@ -1645,7 +1613,6 @@
         const pnl = Number(t.pnl) || 0;
         const r = computeTradeR(t);
         netPnl += pnl;
-        pnlList.push(pnl);
         rList.push(r);
 
         if (pnl > 0.01) { wins++; grossWin += pnl; }
@@ -1671,7 +1638,6 @@
       const avgLoss = losses > 0 ? grossLoss / losses : 0;
       const payoff = avgLoss > 0 ? avgWin / avgLoss : 0;
 
-      // Rata-rata & Standar Deviasi R-Multiple untuk SQN, Sharpe, Sortino
       const meanR = n > 0 ? rList.reduce((a, b) => a + b, 0) / n : 0;
       const varianceR = n > 1 ? rList.reduce((acc, v) => acc + Math.pow(v - meanR, 2), 0) / (n - 1) : 0;
       const stdR = Math.sqrt(varianceR);
@@ -1849,7 +1815,6 @@
       setHtml('breakdown-side-body', buildBreakdownRows(trades, (t) => (t.side || 'BUY').toUpperCase(), 'R'));
     }
 
-    // ==================== TAB 4: KALENDER PNL ====================
     function changeCalendarMonth(delta) {
       calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + delta, 1);
       renderCalendar();
@@ -1898,7 +1863,6 @@
       grid.innerHTML = cells;
     }
 
-    // ==================== MODAL TRADE, METODE DINAMIS & CHART + KOTAK ZONA + INDIKATOR ====================
     function refreshFrequentSetupSuggestions() {
       const freq = {};
       allTrades.forEach((t) => {
@@ -2049,7 +2013,6 @@
       renderTradeChartIntoContainer('tv-replay-container', trade, null, false);
     }
 
-    // ==================== GENERATOR CANDLESTICK + RSI (9) + STOCHASTIC (14,3,3) + KOTAK ZONA ====================
     function computeRsiSeries(candles, period = 9) {
       const out = [];
       let avgGain = 0, avgLoss = 0;
@@ -2110,7 +2073,6 @@
       const sl = Number(meta.sl) || 0;
       const tp = Number(meta.tp) || 0;
 
-      // Coba ambil data crypto real dari Binance jika simbol mengandung BTC/ETH/SOL
       const symUpper = (trade.symbol || '').toUpperCase();
       let binancePair = '';
       if (symUpper.includes('BTC')) binancePair = 'BTCUSDT';
@@ -2141,12 +2103,9 @@
               };
             }
           }
-        } catch (e) {
-          // Fallback ke rekonstruksi presisi
-        }
+        } catch (e) {}
       }
 
-      // Rekonstruksi candlestick presisi melewati titik Entry & Exit serta level SL/TP
       const totalBars = 90;
       const entryIdx = 48;
       const spanBars = Math.max(2, Math.min(25, Math.round((closeTs - openTs) / stepSec)));
@@ -2227,7 +2186,6 @@
 
       container.innerHTML = '';
 
-      // Formatter waktu ke zona waktu lokal perangkat user (bukan GMT)
       const localTimeFormatter = (ts) => {
         const d = new Date(ts * 1000);
         return d.toLocaleString('id-ID', {
@@ -2292,20 +2250,11 @@
       const sl = Number(meta.sl) || 0;
       const tp = Number(meta.tp) || 0;
 
-      if (entry > 0) {
-        candleSeries.createPriceLine({ price: entry, color: '#38bdf8', lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: 'ENTRY' });
-      }
-      if (exit > 0) {
-        candleSeries.createPriceLine({ price: exit, color: '#f59e0b', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: 'EXIT' });
-      }
-      if (sl > 0) {
-        candleSeries.createPriceLine({ price: sl, color: '#f43f5e', lineWidth: 2, lineStyle: 1, axisLabelVisible: true, title: 'SL' });
-      }
-      if (tp > 0) {
-        candleSeries.createPriceLine({ price: tp, color: '#10b981', lineWidth: 2, lineStyle: 1, axisLabelVisible: true, title: 'TP' });
-      }
+      if (entry > 0) candleSeries.createPriceLine({ price: entry, color: '#38bdf8', lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: 'ENTRY' });
+      if (exit > 0) candleSeries.createPriceLine({ price: exit, color: '#f59e0b', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: 'EXIT' });
+      if (sl > 0) candleSeries.createPriceLine({ price: sl, color: '#f43f5e', lineWidth: 2, lineStyle: 1, axisLabelVisible: true, title: 'SL' });
+      if (tp > 0) candleSeries.createPriceLine({ price: tp, color: '#10b981', lineWidth: 2, lineStyle: 1, axisLabelVisible: true, title: 'TP' });
 
-      // Marker panah Open & Close
       const isBuy = (trade.side || 'BUY').toUpperCase() === 'BUY';
       candleSeries.setMarkers([
         {
@@ -2324,7 +2273,6 @@
         }
       ]);
 
-      // Overlay Kotak Zona Visual (Entry->TP Hijau, Entry->SL Merah, Entry->Exit Kotak Putus-putus)
       const overlay = document.createElement('div');
       overlay.className = 'pointer-events-none absolute inset-0 overflow-hidden';
       container.appendChild(overlay);
@@ -2352,51 +2300,27 @@
           overlay.appendChild(div);
         };
 
-        if (yEntry !== null && yTp !== null) {
-          drawRect(yEntry, yTp, 'rgba(16, 185, 129, 0.14)', 'rgba(16, 185, 129, 0.7)', 'TP ZONE', '#6ee7b7');
-        }
-        if (yEntry !== null && ySl !== null) {
-          drawRect(yEntry, ySl, 'rgba(244, 63, 94, 0.14)', 'rgba(244, 63, 94, 0.7)', 'SL ZONE', '#fda4af');
-        }
-        if (yEntry !== null && yExit !== null) {
-          drawRect(yEntry, yExit, 'rgba(56, 189, 248, 0.10)', 'rgba(245, 158, 11, 0.85)', 'ENTRY→EXIT', '#fde68a');
-        }
+        if (yEntry !== null && yTp !== null) drawRect(yEntry, yTp, 'rgba(16, 185, 129, 0.14)', 'rgba(16, 185, 129, 0.7)', 'TP ZONE', '#6ee7b7');
+        if (yEntry !== null && ySl !== null) drawRect(yEntry, ySl, 'rgba(244, 63, 94, 0.14)', 'rgba(244, 63, 94, 0.7)', 'SL ZONE', '#fda4af');
+        if (yEntry !== null && yExit !== null) drawRect(yEntry, yExit, 'rgba(56, 189, 248, 0.10)', 'rgba(245, 158, 11, 0.85)', 'ENTRY→EXIT', '#fde68a');
       }
 
-      // Panel Osilator Bawah: RSI (9) & Stochastic (14, 3, 3)
       if (showRsiIndicator) {
         const rsiData = computeRsiSeries(data.candles, 9);
-        const rsiSeries = chart.addLineSeries({
-          color: '#22d3ee',
-          lineWidth: 1.5,
-          priceScaleId: 'osc',
-          title: 'RSI(9)'
-        });
+        const rsiSeries = chart.addLineSeries({ color: '#22d3ee', lineWidth: 1.5, priceScaleId: 'osc', title: 'RSI(9)' });
         rsiSeries.setData(rsiData);
       }
 
       if (showStochIndicator) {
         const { kLine, dLine } = computeStochasticSeries(data.candles, 14, 3, 3);
-        const kSeries = chart.addLineSeries({
-          color: '#c084fc',
-          lineWidth: 1.5,
-          priceScaleId: 'osc',
-          title: '%K(14)'
-        });
-        const dSeries = chart.addLineSeries({
-          color: '#f59e0b',
-          lineWidth: 1.2,
-          priceScaleId: 'osc',
-          title: '%D(3)'
-        });
+        const kSeries = chart.addLineSeries({ color: '#c084fc', lineWidth: 1.5, priceScaleId: 'osc', title: '%K(14)' });
+        const dSeries = chart.addLineSeries({ color: '#f59e0b', lineWidth: 1.2, priceScaleId: 'osc', title: '%D(3)' });
         kSeries.setData(kLine);
         dSeries.setData(dLine);
       }
 
       if (hasOsc) {
-        chart.priceScale('osc').applyOptions({
-          scaleMargins: { top: 0.72, bottom: 0.02 }
-        });
+        chart.priceScale('osc').applyOptions({ scaleMargins: { top: 0.72, bottom: 0.02 } });
       }
 
       chart.timeScale().fitContent();
@@ -2404,7 +2328,6 @@
       chart.timeScale().subscribeVisibleTimeRangeChange(updateZoneBoxes);
     }
 
-    // ==================== SIMPAN & HAPUS TRANSAKSI ====================
     async function saveTradeForm(e) {
       e.preventDefault();
       const idVal = document.getElementById('f-id').value || `local_${Date.now()}`;
@@ -2472,7 +2395,6 @@
       }
     }
 
-    // ==================== SUPABASE CLOUD SYNC ====================
     function initSupabase() {
       if (typeof window.supabase === 'undefined') return;
       try {
@@ -2580,7 +2502,6 @@
       showToast(`${rows.length} transaksi lokal berhasil dikirim ke Cloud!`);
     }
 
-    // ==================== IMPORT & EXPORT CSV + DATA DEMO ====================
     function openImportModal() {
       document.getElementById('import-modal')?.classList.remove('hidden');
     }
@@ -2696,7 +2617,6 @@
       showToast('20 data transaksi demo berhasil ditambahkan!');
     }
 
-    // ==================== INISIALISASI APLIKASI ====================
     function bootApp() {
       const balInput = document.getElementById('starting-balance-input');
       if (balInput) balInput.value = startingBalance;
@@ -2715,7 +2635,6 @@
       }
     }
 
-    // Pastikan seluruh handler tersedia di window secara eksplisit
     window.switchTab = switchTab;
     window.applyFilters = applyFilters;
     window.resetFilters = resetFilters;
