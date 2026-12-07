@@ -99,7 +99,7 @@
               <span id="cloud-status-text">Local Mode</span>
             </span>
           </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Jurnal Multi-Aset • Analitik Edge • MT5 &amp; Supabase Cloud</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Jurnal Multi-Aset • Analitik Edge • Risk Guardrail &amp; Cloud Sync</p>
         </div>
       </div>
 
@@ -186,6 +186,38 @@
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <div id="view-dashboard" class="space-y-6">
+
+      <!-- RISK GUARDRAIL ALERT & BATAS RISIKO -->
+      <div id="risk-guardrail-panel" class="glass-card rounded-2xl p-3.5 sm:p-4 border border-slate-700/70 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
+          <div class="flex items-center gap-2">
+            <span id="guardrail-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span id="guardrail-status-label">Risk Guardrail: Aman</span>
+            </span>
+            <span id="guardrail-today-summary" class="text-[11px] text-slate-400 num-mono">Hari ini: 0 trade • PnL $0.00 • Streak Loss: 0</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-[11px] num-mono">
+            <label class="inline-flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1 text-slate-400">
+              <span>Max Trade/Hari:</span>
+              <input id="gr-max-trades" type="number" min="1" max="100" value="4" onchange="updateGuardrailRules()" class="w-10 bg-transparent text-white font-bold text-right focus:outline-none" />
+            </label>
+            <label class="inline-flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1 text-slate-400">
+              <span>Max Daily DD%:</span>
+              <input id="gr-max-daily-dd" type="number" min="0.5" max="50" step="0.5" value="2" onchange="updateGuardrailRules()" class="w-12 bg-transparent text-white font-bold text-right focus:outline-none" />
+            </label>
+            <label class="inline-flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1 text-slate-400">
+              <span>Max Total DD%:</span>
+              <input id="gr-max-total-dd" type="number" min="1" max="80" step="0.5" value="6" onchange="updateGuardrailRules()" class="w-12 bg-transparent text-white font-bold text-right focus:outline-none" />
+            </label>
+          </div>
+        </div>
+
+        <div id="guardrail-alerts-list" class="hidden grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></div>
+      </div>
+
+      <!-- 5 KARTU KPI UTAMA -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
         <div class="glass-card rounded-2xl p-4">
           <div class="flex items-center justify-between text-slate-400 text-xs mb-1.5">
@@ -633,7 +665,6 @@
         </div>
 
         <form id="trade-form" onsubmit="saveTradeForm(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- CHART LEBAR DI SISI KIRI -->
           <div class="lg:col-span-7 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
@@ -666,7 +697,6 @@
             </div>
           </div>
 
-          <!-- FORM DETAIL DI SISI KANAN -->
           <div class="lg:col-span-5 space-y-2.5">
             <input id="f-id" type="hidden" />
             <div class="grid grid-cols-3 gap-2">
@@ -922,11 +952,21 @@
   <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-slate-900 border border-emerald-500/40 text-xs text-white shadow-2xl"></div>
 
   <script>
+    // ==================== GLOBAL ERROR GUARD ====================
+    window.addEventListener('error', (ev) => {
+      console.warn('Global error caught safely:', ev?.message || ev);
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      console.warn('Unhandled promise caught safely:', ev?.reason?.message || ev?.reason || ev);
+    });
+
+    // ==================== KONFIGURASI & STATE ====================
     const SUPABASE_URL = 'https://tmttmwvhfzpmxcighjpj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_yscQ6sEimvAGJUPlNrqFcA_L9CFBaq1';
     const STORAGE_KEY_TRADES = 'tradevault_pro_trades_v2';
     const STORAGE_KEY_BALANCE = 'tradevault_pro_start_balance';
     const STORAGE_KEY_MT5_BAL = 'tradevault_pro_mt5_balance';
+    const STORAGE_KEY_GUARDRAIL = 'tradevault_pro_guardrail_v1';
     const HISTORY_PAGE_SIZE = 50;
 
     let sbClient = null;
@@ -934,6 +974,7 @@
     let allTrades = [];
     let startingBalance = parseFloat(localStorage.getItem(STORAGE_KEY_BALANCE) || '10000') || 10000;
     let mt5ActualBalance = parseFloat(localStorage.getItem(STORAGE_KEY_MT5_BAL) || '0') || 0;
+    let guardrailRules = { maxTradesPerDay: 4, maxDailyDdPct: 2, maxTotalDdPct: 6 };
     let historyVisibleLimit = HISTORY_PAGE_SIZE;
     let historyObserver = null;
     let calendarViewDate = new Date();
@@ -950,6 +991,7 @@
     let useTvEmbedReplay = false;
     const marketCandleCache = new Map();
 
+    // ==================== UTILITAS AMAN ====================
     function setText(id, val) {
       const el = document.getElementById(id);
       if (el) el.textContent = val;
@@ -1051,6 +1093,7 @@
       return pnl >= 0 ? 1.0 : -1.0;
     }
 
+    // ==================== NAVIGASI TAB ====================
     function switchTab(tabName) {
       const target = tabName === 'calendar' ? 'dashboard' : tabName;
       ['dashboard', 'journal', 'analytics'].forEach((name) => {
@@ -1076,6 +1119,46 @@
       if (target === 'journal') renderHistoryTable();
     }
 
+    // ==================== PENYIMPANAN LOKAL & GUARDRAIL RULES ====================
+    function loadGuardrailRules() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_GUARDRAIL);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          guardrailRules = {
+            maxTradesPerDay: Math.max(1, Number(parsed.maxTradesPerDay) || 4),
+            maxDailyDdPct: Math.max(0.5, Number(parsed.maxDailyDdPct) || 2),
+            maxTotalDdPct: Math.max(1, Number(parsed.maxTotalDdPct) || 6)
+          };
+        }
+      } catch (e) {}
+
+      const elT = document.getElementById('gr-max-trades');
+      const elD = document.getElementById('gr-max-daily-dd');
+      const elTot = document.getElementById('gr-max-total-dd');
+      if (elT) elT.value = guardrailRules.maxTradesPerDay;
+      if (elD) elD.value = guardrailRules.maxDailyDdPct;
+      if (elTot) elTot.value = guardrailRules.maxTotalDdPct;
+    }
+
+    function updateGuardrailRules() {
+      const tVal = parseFloat(document.getElementById('gr-max-trades')?.value);
+      const dVal = parseFloat(document.getElementById('gr-max-daily-dd')?.value);
+      const totVal = parseFloat(document.getElementById('gr-max-total-dd')?.value);
+
+      guardrailRules = {
+        maxTradesPerDay: !isNaN(tVal) && tVal >= 1 ? tVal : 4,
+        maxDailyDdPct: !isNaN(dVal) && dVal > 0 ? dVal : 2,
+        maxTotalDdPct: !isNaN(totVal) && totVal > 0 ? totVal : 6
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY_GUARDRAIL, JSON.stringify(guardrailRules));
+      } catch (e) {}
+
+      renderRiskGuardrail(allTrades, 0, startingBalance);
+    }
+
     function loadLocalTrades() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_TRADES);
@@ -1096,6 +1179,7 @@
       }
     }
 
+    // ==================== FILTER & SALDO OTOMATIS ====================
     function populateDynamicFilterOptions() {
       const symbols = [...new Set(allTrades.map((t) => (t.symbol || '').toUpperCase()).filter(Boolean))].sort();
       const setups = [...new Set(allTrades.map((t) => t.setup_tag).filter(Boolean))].sort();
@@ -1225,6 +1309,120 @@
       renderEdgeLab();
     }
 
+    // ==================== RISK GUARDRAIL ENGINE ====================
+    function renderRiskGuardrail(allChronoOrList, maxTotalDdPct, refBalance) {
+      const alerts = [];
+      const now = new Date();
+      const todayKey = now.toLocaleDateString('sv-SE');
+
+      const sortedAll = [...allTrades].sort((a, b) => new Date(a.closed_at || a.opened_at) - new Date(b.closed_at || b.opened_at));
+      const todayTrades = sortedAll.filter((t) => {
+        const d = new Date(t.closed_at || t.opened_at);
+        return !isNaN(d.getTime()) && d.toLocaleDateString('sv-SE') === todayKey;
+      });
+
+      const todayCount = todayTrades.length;
+      const todayPnl = todayTrades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
+      const baseRef = Math.max(100, mt5ActualBalance > 0 ? mt5ActualBalance : refBalance || startingBalance || 10000);
+      const todayLossPct = todayPnl < 0 ? (Math.abs(todayPnl) / baseRef) * 100 : 0;
+
+      let curLossStreak = 0;
+      for (let i = sortedAll.length - 1; i >= 0; i--) {
+        const pnl = Number(sortedAll[i].pnl) || 0;
+        if (pnl < -0.005) curLossStreak++;
+        else if (pnl > 0.005) break;
+      }
+
+      const recent5 = sortedAll.slice(-5);
+      const avgRecentDisc = recent5.length
+        ? recent5.reduce((s, t) => s + getTradeDisciplineScore(t), 0) / recent5.length
+        : 4;
+
+      if (todayCount >= guardrailRules.maxTradesPerDay) {
+        alerts.push({
+          level: 'warn',
+          title: `Overtrade Hari Ini (${todayCount}/${guardrailRules.maxTradesPerDay} trade)`,
+          desc: 'Jumlah eksekusi hari ini sudah mencapai batas. Pertimbangkan berhenti agar tidak memaksakan setup.'
+        });
+      }
+
+      if (todayLossPct >= guardrailRules.maxDailyDdPct) {
+        alerts.push({
+          level: 'danger',
+          title: `Daily Drawdown Jatuh (-${todayLossPct.toFixed(2)}% | ${formatMoney(todayPnl)})`,
+          desc: `Kerugian harian melewati batas ${guardrailRules.maxDailyDdPct}%. Hentikan trading hari ini (hard stop).`
+        });
+      }
+
+      if (maxTotalDdPct >= guardrailRules.maxTotalDdPct) {
+        alerts.push({
+          level: 'danger',
+          title: `Total Drawdown Melewati Batas (${maxTotalDdPct.toFixed(2)}%)`,
+          desc: `Penurunan ekuitas melewati batas ${guardrailRules.maxTotalDdPct}%. Turunkan ukuran lot hingga ekuitas pulih.`
+        });
+      }
+
+      if (curLossStreak >= 3) {
+        alerts.push({
+          level: 'danger',
+          title: `Losing Streak Aktif (${curLossStreak}x Loss Beruntun)`,
+          desc: 'Terjadi loss beruntun. Ambil jeda cooling-down dan evaluasi ulang kondisi market sebelum entry berikutnya.'
+        });
+      }
+
+      if (recent5.length >= 3 && avgRecentDisc < 3.0) {
+        alerts.push({
+          level: 'warn',
+          title: `Skor Disiplin Menurun (${avgRecentDisc.toFixed(1)}/5)`,
+          desc: '5 trade terakhir menunjukkan kepatuhan rules rendah. Fokus pada setup A+ dan disiplin SL.'
+        });
+      }
+
+      setText(
+        'guardrail-today-summary',
+        `Hari ini: ${todayCount} trade • PnL ${todayPnl >= 0 ? '+' : ''}${formatMoney(todayPnl)} • Streak Loss: ${curLossStreak}`
+      );
+
+      const pill = document.getElementById('guardrail-status-pill');
+      const label = document.getElementById('guardrail-status-label');
+      const listEl = document.getElementById('guardrail-alerts-list');
+
+      if (!alerts.length) {
+        if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        if (label) label.textContent = 'Risk Guardrail: Aman';
+        if (listEl) {
+          listEl.classList.add('hidden');
+          listEl.innerHTML = '';
+        }
+        return;
+      }
+
+      const hasDanger = alerts.some((a) => a.level === 'danger');
+      if (pill) {
+        pill.className = hasDanger
+          ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold bg-rose-500/20 text-rose-300 border border-rose-500/50 animate-pulse'
+          : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-500/50';
+      }
+      if (label) label.textContent = `Risk Guardrail: ${alerts.length} Peringatan`;
+
+      if (listEl) {
+        listEl.classList.remove('hidden');
+        listEl.innerHTML = alerts.map((a) => {
+          const boxCls = a.level === 'danger'
+            ? 'bg-rose-950/60 border-rose-500/40 text-rose-100'
+            : 'bg-amber-950/50 border-amber-500/40 text-amber-100';
+          const titleCls = a.level === 'danger' ? 'text-rose-300' : 'text-amber-300';
+          return `
+            <div class="p-2.5 rounded-xl border ${boxCls}">
+              <div class="font-bold ${titleCls}">${escapeHtml(a.title)}</div>
+              <div class="text-[11px] opacity-90 mt-0.5">${escapeHtml(a.desc)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==================== DASHBOARD & GRAFIK ====================
     function destroyChart(key) {
       if (chartInstances[key]) {
         chartInstances[key].destroy();
@@ -1324,6 +1522,7 @@
       setText('radar-discipline-badge', `Disiplin: ${avgDisc.toFixed(1)}/5`);
       setText('equity-growth-badge', `${growthPct >= 0 ? '+' : ''}${growthPct.toFixed(2)}%`);
 
+      renderRiskGuardrail(chrono, maxDdPct, baseBal);
       renderEquityChart(eqLabels, eqValues);
       renderDailyPnlChart(dailyMap);
       renderHourlyChart(hourlyMap);
@@ -1563,6 +1762,7 @@
       `;
     }
 
+    // ==================== RIWAYAT TRANSAKSI (50 ROW AUTO-PAGING) ====================
     function setupHistoryInfiniteScroll() {
       const sentinel = document.getElementById('history-scroll-sentinel');
       if (!sentinel || typeof IntersectionObserver === 'undefined') return;
@@ -1665,6 +1865,7 @@
       }
     }
 
+    // ==================== EDGE LAB ANALITIK KUANTITATIF ====================
     function resetEdgeLabFilters() {
       ['el-period', 'el-symbol', 'el-setup', 'el-session'].forEach((id) => {
         const el = document.getElementById(id);
@@ -1881,7 +2082,7 @@
       }, 'PF'));
     }
 
-    // ==================== CHART ENGINE (REAL MARKET OHLC + RSI 9 + STOCH 14,3,3 + ZONA KOTAK) ====================
+    // ==================== CHART ENGINE (MARKET OHLC + RSI 9 + STOCH 14,3,3 + ZONA KOTAK) ====================
     function computeRsiSeries(candles, period = 9) {
       const out = [];
       if (candles.length <= period) return out;
@@ -2095,7 +2296,6 @@
       const entryTime = findNearestBarTime(candles, openSec);
       const exitTime = findNearestBarTime(candles, closeSec);
 
-      // Kalibrasi akurat ke harga Entry & Exit MT5 agar posisi menempel presisi pada struktur candle
       const entryIdx = candles.findIndex((b) => b.time === entryTime);
       const exitIdx = candles.findIndex((b) => b.time === exitTime);
       if (entry > 0 && entryIdx >= 0) {
@@ -2110,7 +2310,6 @@
             low: Number((b.low + offset).toFixed(5)),
             close: Number((b.close + offset).toFixed(5))
           }));
-          // Pastikan wick/body candle entry & exit menyentuh harga eksekusi broker
           candles[entryIdx].high = Math.max(candles[entryIdx].high, entry);
           candles[entryIdx].low = Math.min(candles[entryIdx].low, entry);
           if (exit > 0 && exitIdx >= 0) {
@@ -2481,68 +2680,72 @@
 
     async function saveTradeForm(event) {
       event.preventDefault();
-      const id = document.getElementById('f-id').value;
-      const symbol = (document.getElementById('f-symbol').value || '').trim().toUpperCase();
-      const side = document.getElementById('f-side').value || 'BUY';
-      const lot = parseFloat(document.getElementById('f-lot').value) || 0.1;
-      const entry = parseFloat(document.getElementById('f-entry').value) || 0;
-      const exit = parseFloat(document.getElementById('f-exit').value) || 0;
-      const sl = parseFloat(document.getElementById('f-sl').value) || 0;
-      const tp = parseFloat(document.getElementById('f-tp').value) || 0;
-      const pnl = parseFloat(document.getElementById('f-pnl').value) || 0;
-      const session = document.getElementById('f-session').value || 'London';
-      const discipline = parseInt(document.getElementById('f-discipline').value, 10) || 4;
-      const emotion = document.getElementById('f-emotion').value || 'Tenang & Disiplin';
-      const trendAlign = document.getElementById('f-trend').value || 'With Trend';
-      const setup = (document.getElementById('f-setup').value || 'Manual Setup').trim();
-      const noteText = (document.getElementById('f-notes').value || '').trim();
-      const openedVal = document.getElementById('f-opened').value;
-      const closedVal = document.getElementById('f-closed').value;
+      try {
+        const id = document.getElementById('f-id').value;
+        const symbol = (document.getElementById('f-symbol').value || '').trim().toUpperCase();
+        const side = document.getElementById('f-side').value || 'BUY';
+        const lot = parseFloat(document.getElementById('f-lot').value) || 0.1;
+        const entry = parseFloat(document.getElementById('f-entry').value) || 0;
+        const exit = parseFloat(document.getElementById('f-exit').value) || 0;
+        const sl = parseFloat(document.getElementById('f-sl').value) || 0;
+        const tp = parseFloat(document.getElementById('f-tp').value) || 0;
+        const pnl = parseFloat(document.getElementById('f-pnl').value) || 0;
+        const session = document.getElementById('f-session').value || 'London';
+        const discipline = parseInt(document.getElementById('f-discipline').value, 10) || 4;
+        const emotion = document.getElementById('f-emotion').value || 'Tenang & Disiplin';
+        const trendAlign = document.getElementById('f-trend').value || 'With Trend';
+        const setup = (document.getElementById('f-setup').value || 'Manual Setup').trim();
+        const noteText = (document.getElementById('f-notes').value || '').trim();
+        const openedVal = document.getElementById('f-opened').value;
+        const closedVal = document.getElementById('f-closed').value;
 
-      const existing = id ? allTrades.find((t) => String(t.id) === String(id)) : null;
-      const prevMeta = parseTradeMeta(existing);
-      const notesJson = JSON.stringify({
-        ...prevMeta,
-        text: noteText,
-        sl,
-        tp,
-        discipline,
-        trendAlign
-      });
+        const existing = id ? allTrades.find((t) => String(t.id) === String(id)) : null;
+        const prevMeta = parseTradeMeta(existing);
+        const notesJson = JSON.stringify({
+          ...prevMeta,
+          text: noteText,
+          sl,
+          tp,
+          discipline,
+          trendAlign
+        });
 
-      const payload = {
-        id: existing ? existing.id : `local_${Date.now()}`,
-        external_ticket: existing?.external_ticket || `WEB_${Date.now()}`,
-        symbol,
-        side,
-        lot_size: lot,
-        entry_price: entry,
-        exit_price: exit,
-        pnl,
-        session_name: session,
-        setup_tag: setup,
-        emotion_tag: emotion,
-        opened_at: openedVal ? new Date(openedVal).toISOString() : new Date().toISOString(),
-        closed_at: closedVal ? new Date(closedVal).toISOString() : new Date().toISOString(),
-        notes: notesJson
-      };
+        const payload = {
+          id: existing ? existing.id : `local_${Date.now()}`,
+          external_ticket: existing?.external_ticket || `WEB_${Date.now()}`,
+          symbol,
+          side,
+          lot_size: lot,
+          entry_price: entry,
+          exit_price: exit,
+          pnl,
+          session_name: session,
+          setup_tag: setup,
+          emotion_tag: emotion,
+          opened_at: openedVal ? new Date(openedVal).toISOString() : new Date().toISOString(),
+          closed_at: closedVal ? new Date(closedVal).toISOString() : new Date().toISOString(),
+          notes: notesJson
+        };
 
-      if (existing) {
-        const idx = allTrades.findIndex((t) => String(t.id) === String(id));
-        if (idx >= 0) allTrades[idx] = { ...existing, ...payload };
-      } else {
-        allTrades.unshift(payload);
-      }
+        if (existing) {
+          const idx = allTrades.findIndex((t) => String(t.id) === String(id));
+          if (idx >= 0) allTrades[idx] = { ...existing, ...payload };
+        } else {
+          allTrades.unshift(payload);
+        }
 
-      saveLocalTrades();
-      closeTradeModal();
-      applyFilters();
-      showToast('Transaksi berhasil disimpan!');
+        saveLocalTrades();
+        closeTradeModal();
+        applyFilters();
+        showToast('Transaksi berhasil disimpan!');
 
-      if (sbClient && currentUser) {
-        const cloudRow = { ...payload, user_id: currentUser.id };
-        if (String(cloudRow.id).startsWith('local_')) delete cloudRow.id;
-        await sbClient.from('trades').upsert(cloudRow, { onConflict: 'external_ticket' });
+        if (sbClient && currentUser) {
+          const cloudRow = { ...payload, user_id: currentUser.id };
+          if (String(cloudRow.id).startsWith('local_')) delete cloudRow.id;
+          await sbClient.from('trades').upsert(cloudRow, { onConflict: 'external_ticket' });
+        }
+      } catch (e) {
+        showToast(`Gagal menyimpan transaksi: ${e.message || e}`, true);
       }
     }
 
@@ -2555,7 +2758,9 @@
       showToast('Transaksi dihapus.');
 
       if (sbClient && currentUser && target.external_ticket) {
-        await sbClient.from('trades').delete().eq('user_id', currentUser.id).eq('external_ticket', target.external_ticket);
+        try {
+          await sbClient.from('trades').delete().eq('user_id', currentUser.id).eq('external_ticket', target.external_ticket);
+        } catch (e) {}
       }
     }
 
@@ -2914,6 +3119,7 @@
 
     // ==================== BOOTSTRAP APLIKASI ====================
     function bootApp() {
+      loadGuardrailRules();
       loadLocalTrades();
       const balInput = document.getElementById('starting-balance-input');
       if (balInput) balInput.value = startingBalance;
@@ -2943,6 +3149,7 @@
       applyFilters,
       resetFilters,
       updateStartingBalance,
+      updateGuardrailRules,
       changeCalendarMonth,
       loadMoreHistoryRows,
       renderHistoryTable,
