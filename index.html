@@ -104,30 +104,27 @@
       </div>
 
       <nav class="hidden md:flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab active px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+        <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab active px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
           <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
         </button>
-        <button onclick="switchTab('journal')" data-tab="journal" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
+        <button type="button" onclick="switchTab('journal')" data-tab="journal" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
           <i data-lucide="table-2" class="w-3.5 h-3.5"></i> Riwayat
         </button>
-        <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
+        <button type="button" onclick="switchTab('analytics')" data-tab="analytics" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
           <i data-lucide="radar" class="w-3.5 h-3.5"></i> Edge Lab
-        </button>
-        <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
-          <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Kalender
         </button>
       </nav>
 
       <div class="flex items-center gap-2">
-        <button onclick="openCloudModal()" title="Pengaturan Cloud & Login" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+        <button type="button" onclick="openCloudModal()" title="Pengaturan Cloud & Login" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
           <i data-lucide="cloud" class="w-4 h-4 text-cyan-400"></i>
           <span class="hidden lg:inline">Cloud Sync</span>
         </button>
-        <button onclick="openImportModal()" title="Import CSV / MT5 Report" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+        <button type="button" onclick="openImportModal()" title="Import CSV / MT5 Report" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
           <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i>
           <span class="hidden lg:inline">Import MT5</span>
         </button>
-        <button onclick="openTradeModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition">
+        <button type="button" onclick="openTradeModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition">
           <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
           <span>Catat Trade</span>
         </button>
@@ -135,17 +132,14 @@
     </div>
 
     <div class="flex md:hidden border-t border-slate-800/80 bg-slate-950 px-2 py-1.5 justify-around">
-      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-400 flex flex-col items-center gap-0.5">
+      <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-400 flex flex-col items-center gap-0.5">
         <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
       </button>
-      <button onclick="switchTab('journal')" data-tab="journal" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 flex flex-col items-center gap-0.5">
+      <button type="button" onclick="switchTab('journal')" data-tab="journal" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 flex flex-col items-center gap-0.5">
         <i data-lucide="table-2" class="w-4 h-4"></i> Riwayat
       </button>
-      <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 flex flex-col items-center gap-0.5">
+      <button type="button" onclick="switchTab('analytics')" data-tab="analytics" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 flex flex-col items-center gap-0.5">
         <i data-lucide="radar" class="w-4 h-4"></i> Edge Lab
-      </button>
-      <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 flex flex-col items-center gap-0.5">
-        <i data-lucide="calendar-days" class="w-4 h-4"></i> Kalender
       </button>
     </div>
   </header>
@@ -175,12 +169,12 @@
       <div class="flex items-center gap-2 text-xs">
         <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-lg px-2.5 py-1">
           <span class="text-slate-400">Modal Awal ($):</span>
-          <input id="starting-balance-input" type="number" step="100" value="10000" onchange="updateStartingBalance(this.value)" class="w-20 bg-transparent text-white font-semibold num-mono focus:outline-none text-right" />
+          <input id="starting-balance-input" type="number" step="100" value="10000" onchange="updateStartingBalance(this.value)" class="w-24 bg-transparent text-white font-semibold num-mono focus:outline-none text-right" />
         </div>
         <span id="mt5-live-balance-pill" class="hidden sm:inline-flex items-center gap-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-2.5 py-1 rounded-lg font-semibold num-mono" title="Saldo aktual terbaru dari MT5">
           MT5: <strong id="mt5-live-balance-val">$0.00</strong>
         </span>
-        <button onclick="resetFilters()" class="text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 transition" title="Reset Filter">
+        <button type="button" onclick="resetFilters()" class="text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 transition" title="Reset Filter">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
       </div>
@@ -239,8 +233,9 @@
         </div>
       </div>
 
+      <!-- BARIS ATAS: EQUITY CURVE + KALENDER PNL HARIAN -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-8 flex flex-col">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7 flex flex-col justify-between">
           <div class="flex items-center justify-between mb-3">
             <div>
               <h2 class="text-sm font-bold text-white flex items-center gap-2">
@@ -251,59 +246,84 @@
             </div>
             <span id="equity-growth-badge" class="text-xs font-bold num-mono px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">+0.00%</span>
           </div>
-          <div class="relative h-64 sm:h-72 w-full">
+          <div class="relative h-72 sm:h-80 w-full">
             <canvas id="equityChart"></canvas>
           </div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-4 flex flex-col justify-between space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-5 flex flex-col justify-between">
           <div>
-            <h2 class="text-sm font-bold text-white flex items-center gap-2 mb-1">
-              <i data-lucide="pie-chart" class="w-4 h-4 text-cyan-400"></i>
-              Proporsi Win / Loss / BE
-            </h2>
-            <div class="relative h-40 w-full flex items-center justify-center">
-              <canvas id="winLossDonut"></canvas>
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                  <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-400"></i>
+                  Kalender PnL Harian
+                </h2>
+                <p class="text-[11px] text-slate-400">Profit &amp; loss harian</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200">
+                  <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                </button>
+                <span id="calendar-month-label" class="text-xs font-bold text-white min-w-28 text-center">-</span>
+                <button type="button" onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200">
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
-          </div>
-          <div class="border-t border-slate-800 pt-3">
-            <h3 class="text-xs font-bold text-slate-300 mb-2 flex items-center gap-1.5">
-              <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i>
-              Trader Edge Score Radar
-            </h3>
-            <div class="relative h-44 w-full">
-              <canvas id="radarChart"></canvas>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400 mb-1.5">
+              <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
             </div>
+            <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
           </div>
         </div>
       </div>
 
+      <!-- BARIS TENGAH: NET PNL HARIAN, JAM EKSEKUSI & DONUT/RADAR -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h2 class="text-sm font-bold text-white">Net PnL Harian ($)</h2>
-              <p class="text-xs text-slate-400">Performa profit &amp; loss bersih per tanggal penutupan</p>
-            </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-5">
+          <div class="mb-3">
+            <h2 class="text-sm font-bold text-white">Net PnL Harian ($)</h2>
+            <p class="text-xs text-slate-400">Performa profit &amp; loss bersih per tanggal</p>
           </div>
           <div class="relative h-56 w-full">
             <canvas id="dailyPnlChart"></canvas>
           </div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-5">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h2 class="text-sm font-bold text-white">Performa Jam Eksekusi (Hourly Edge)</h2>
-              <p class="text-xs text-slate-400">Jam paling menguntungkan vs jam rawan loss</p>
-            </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-4">
+          <div class="mb-3">
+            <h2 class="text-sm font-bold text-white">Performa Jam Eksekusi</h2>
+            <p class="text-xs text-slate-400">Jam profit vs rawan loss</p>
           </div>
           <div class="relative h-56 w-full">
             <canvas id="hourlyChart"></canvas>
           </div>
         </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-3 flex flex-col justify-between space-y-3">
+          <div>
+            <h2 class="text-xs font-bold text-white flex items-center gap-1.5 mb-1">
+              <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-cyan-400"></i>
+              Win / Loss / BE
+            </h2>
+            <div class="relative h-24 w-full flex items-center justify-center">
+              <canvas id="winLossDonut"></canvas>
+            </div>
+          </div>
+          <div class="border-t border-slate-800 pt-2">
+            <h3 class="text-xs font-bold text-slate-300 mb-1 flex items-center gap-1.5">
+              <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i>
+              Edge Score Radar
+            </h3>
+            <div class="relative h-28 w-full">
+              <canvas id="radarChart"></canvas>
+            </div>
+          </div>
+        </div>
       </div>
 
+      <!-- ANALISA EDGE OTOMATIS -->
       <div class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-bold text-white flex items-center gap-2">
@@ -329,7 +349,7 @@
               <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
               <input id="search-trades" type="text" oninput="renderHistoryTable()" placeholder="Cari pair, setup, catatan..." class="bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 w-48 sm:w-56" />
             </div>
-            <button onclick="exportCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5">
+            <button type="button" onclick="exportCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5">
               <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i> Export CSV
             </button>
           </div>
@@ -357,11 +377,9 @@
 
         <div id="history-pagination-bar" class="hidden mt-3 flex flex-col sm:flex-row items-center justify-between gap-2 bg-slate-900/70 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs">
           <span id="history-page-info" class="text-slate-400 num-mono">Menampilkan 0 dari 0 transaksi</span>
-          <div class="flex items-center gap-2">
-            <button id="btn-load-more-history" type="button" onclick="loadMoreHistoryRows()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-semibold transition">
-              Muat 50 Lagi
-            </button>
-          </div>
+          <button id="btn-load-more-history" type="button" onclick="loadMoreHistoryRows()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-semibold transition">
+            Muat 50 Lagi
+          </button>
         </div>
         <div id="history-scroll-sentinel" class="h-2 w-full"></div>
       </div>
@@ -376,41 +394,37 @@
               <i data-lucide="radar" class="w-4 h-4 text-cyan-400"></i>
               Edge Lab — Analitik Kuantitatif &amp; Statistik Profesional
             </h2>
-            <p class="text-xs text-slate-400">Evaluasi kualitas sistem (SQN, Sharpe, Sortino, Kelly, Underwater Drawdown) berdasarkan periode, metode, pair, sesi &amp; arah posisi</p>
+            <p class="text-xs text-slate-400">Filter ringkas untuk mengevaluasi SQN, Sharpe, Sortino, Kelly &amp; performa per strategi</p>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <button type="button" onclick="setEdgeLabPreset('7D')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition">7H</button>
-            <button type="button" onclick="setEdgeLabPreset('30D')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition">30H</button>
-            <button type="button" onclick="setEdgeLabPreset('90D')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition">90H</button>
-            <button type="button" onclick="setEdgeLabPreset('YTD')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition">YTD</button>
-            <button type="button" onclick="setEdgeLabPreset('ALL')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-semibold transition">Semua</button>
-          </div>
+          <span id="el-sample-info" class="text-xs text-slate-400 num-mono">Sampel Analisis: 0 transaksi</span>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs pt-1">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs pt-1">
           <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Dari Tanggal</label>
-            <input id="el-date-from" type="date" onchange="renderEdgeLab()" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-cyan-500" />
+            <label class="block text-[11px] text-slate-400 mb-1">Periode</label>
+            <select id="el-period" onchange="renderEdgeLab()" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-2 text-slate-200 focus:outline-none focus:border-cyan-500">
+              <option value="ALL">Semua Waktu</option>
+              <option value="7D">7 Hari</option>
+              <option value="30D">30 Hari</option>
+              <option value="90D">3 Bulan</option>
+              <option value="YTD">Tahun Ini (YTD)</option>
+            </select>
           </div>
           <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Sampai Tanggal</label>
-            <input id="el-date-to" type="date" onchange="renderEdgeLab()" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-cyan-500" />
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Pair / Instrumen</label>
-            <select id="el-symbol" onchange="renderEdgeLab()" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-cyan-500">
+            <label class="block text-[11px] text-slate-400 mb-1">Pair / Aset</label>
+            <select id="el-symbol" onchange="renderEdgeLab()" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-2 text-slate-200 focus:outline-none focus:border-cyan-500">
               <option value="ALL">Semua Pair</option>
             </select>
           </div>
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Metode / Setup</label>
-            <select id="el-setup" onchange="renderEdgeLab()" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-cyan-500">
+            <select id="el-setup" onchange="renderEdgeLab()" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-2 text-slate-200 focus:outline-none focus:border-cyan-500">
               <option value="ALL">Semua Metode</option>
             </select>
           </div>
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Sesi Market</label>
-            <select id="el-session" onchange="renderEdgeLab()" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-cyan-500">
+            <select id="el-session" onchange="renderEdgeLab()" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-2 text-slate-200 focus:outline-none focus:border-cyan-500">
               <option value="ALL">Semua Sesi</option>
               <option value="Asia">Asia</option>
               <option value="London">London</option>
@@ -418,29 +432,18 @@
               <option value="New York">New York</option>
             </select>
           </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Arah Posisi</label>
-            <select id="el-side" onchange="renderEdgeLab()" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-cyan-500">
-              <option value="ALL">BUY &amp; SELL</option>
-              <option value="BUY">BUY (Long)</option>
-              <option value="SELL">SELL (Short)</option>
-            </select>
-          </div>
-          <div class="col-span-2 sm:col-span-3 lg:col-span-6 flex justify-end">
-            <button type="button" onclick="resetEdgeLabFilters()" class="py-1.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium inline-flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-cyan-400"></i> Reset Filter Edge Lab
+          <div class="col-span-2 sm:col-span-1 flex items-end">
+            <button type="button" onclick="resetEdgeLabFilters()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium inline-flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-cyan-400"></i> Reset
             </button>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs">
-          <span id="el-sample-info" class="text-slate-400 num-mono">Sampel Analisis: 0 transaksi</span>
-          <div class="flex flex-wrap items-center gap-4 num-mono">
-            <span>Net PnL: <strong id="el-kpi-pnl" class="text-emerald-400">$0.00</strong></span>
-            <span>Win Rate: <strong id="el-kpi-wr" class="text-white">0.0%</strong></span>
-            <span>PF: <strong id="el-kpi-pf" class="text-amber-300">0.00</strong></span>
-            <span>Avg Hold: <strong id="el-kpi-duration" class="text-cyan-300">-</strong></span>
-          </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs num-mono">
+          <span>Net PnL: <strong id="el-kpi-pnl" class="text-emerald-400">$0.00</strong></span>
+          <span>Win Rate: <strong id="el-kpi-wr" class="text-white">0.0%</strong></span>
+          <span>PF: <strong id="el-kpi-pf" class="text-amber-300">0.00</strong></span>
+          <span>Avg Hold: <strong id="el-kpi-duration" class="text-cyan-300">-</strong></span>
         </div>
       </div>
 
@@ -604,31 +607,6 @@
         </div>
       </div>
     </div>
-
-    <!-- ==================== TAB 4: KALENDER PNL ==================== -->
-    <div id="view-calendar" class="hidden space-y-4">
-      <div class="glass-card rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="text-base font-bold text-white">Kalender PnL Harian</h2>
-            <p class="text-xs text-slate-400">Ringkasan profit/loss dan jumlah transaksi per hari</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200">
-              <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            </button>
-            <span id="calendar-month-label" class="text-xs sm:text-sm font-bold text-white min-w-32 text-center">-</span>
-            <button type="button" onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200">
-              <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-        <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-[11px] font-semibold text-slate-400 mb-2">
-          <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
-        </div>
-        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
-      </div>
-    </div>
   </main>
 
   <!-- ==================== MODAL 1: CATAT / EDIT TRANSAKSI + CHART SISI KIRI ==================== -->
@@ -651,6 +629,7 @@
         </div>
 
         <form id="trade-form" onsubmit="saveTradeForm(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- CHART LEBAR DI SISI KIRI -->
           <div class="lg:col-span-7 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
@@ -683,6 +662,7 @@
             </div>
           </div>
 
+          <!-- FORM DETAIL DI SISI KANAN -->
           <div class="lg:col-span-5 space-y-3">
             <input id="f-id" type="hidden" />
             <div class="grid grid-cols-3 gap-2.5">
@@ -763,7 +743,6 @@
               <label class="block text-slate-400 mb-1">Metode / Setup (Ketik Bebas atau Pilih)</label>
               <input id="f-setup" type="text" list="setup-dynamic-list" placeholder="Contoh: SMC Orderblock, Breakout H1, RSI Divergence..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
               <datalist id="setup-dynamic-list"></datalist>
-              <div id="setup-frequent-chips" class="flex flex-wrap gap-1.5 mt-1.5"></div>
             </div>
 
             <div>
@@ -837,7 +816,7 @@
             <i data-lucide="cloud" class="w-4 h-4 text-cyan-400"></i>
             Supabase Cloud Sync &amp; Akun
           </h3>
-          <button onclick="closeCloudModal()" class="p-1 text-slate-400 hover:text-white">
+          <button type="button" onclick="closeCloudModal()" class="p-1 text-slate-400 hover:text-white">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
@@ -866,7 +845,27 @@
             <button type="button" onclick="pullTradesFromCloud(true)" class="py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold">Tarik dari Cloud (Pull)</button>
             <button type="button" onclick="pushAllLocalToCloud()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold border border-slate-700">Kirim Lokal ke Cloud</button>
           </div>
-          <button type="button" onclick="supabaseSignOut()" class="w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold">Logout</button>
+          <button type="button" onclick="supabaseSignOut()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold">Logout</button>
+        </div>
+
+        <!-- ZONA HAPUS DATABASE / RESET DATA -->
+        <div class="border-t border-slate-800 pt-3 space-y-2">
+          <div class="text-[11px] font-bold text-rose-400 uppercase tracking-wider">Manajemen &amp; Reset Database</div>
+          <div id="delete-db-confirm-box" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 space-y-2">
+            <p id="delete-db-confirm-text" class="text-[11px] text-rose-200">Yakin ingin menghapus data transaksi? Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" onclick="toggleDeleteDbConfirm(false)" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-semibold">Batal</button>
+              <button type="button" onclick="executeDatabaseWipe()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold">Ya, Hapus Data</button>
+            </div>
+          </div>
+          <div id="delete-db-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="toggleDeleteDbConfirm(true, 'OLD_1Y')" class="py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold flex items-center justify-center gap-1.5">
+              <i data-lucide="history" class="w-3.5 h-3.5"></i> Hapus Data &gt; 1 Tahun
+            </button>
+            <button type="button" onclick="toggleDeleteDbConfirm(true, 'ALL')" class="py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold flex items-center justify-center gap-1.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Semua Database
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -881,7 +880,7 @@
             <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i>
             Import Laporan CSV / MT5
           </h3>
-          <button onclick="closeImportModal()" class="p-1 text-slate-400 hover:text-white">
+          <button type="button" onclick="closeImportModal()" class="p-1 text-slate-400 hover:text-white">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
@@ -902,65 +901,74 @@
     const SUPABASE_KEY = 'sb_publishable_yscQ6sEimvAGJUPlNrqFcA_L9CFBaq1';
     const STORAGE_KEY_TRADES = 'tradevault_pro_trades_v2';
     const STORAGE_KEY_BALANCE = 'tradevault_pro_start_balance';
+    const STORAGE_KEY_MT5_BAL = 'tradevault_pro_mt5_balance';
     const HISTORY_PAGE_SIZE = 50;
 
     let sbClient = null;
     let currentUser = null;
     let allTrades = [];
     let startingBalance = parseFloat(localStorage.getItem(STORAGE_KEY_BALANCE) || '10000') || 10000;
-    let mt5ActualBalance = parseFloat(localStorage.getItem('tradevault_pro_mt5_balance') || '0') || 0;
+    let mt5ActualBalance = parseFloat(localStorage.getItem(STORAGE_KEY_MT5_BAL) || '0') || 0;
     let historyVisibleLimit = HISTORY_PAGE_SIZE;
     let historyObserver = null;
     let calendarViewDate = new Date();
+    let pendingDeleteMode = 'ALL';
 
-    let activeChartTimeframe = 'H1';
+    let chartInstances = {};
+    let formChartTf = 'H1';
+    let replayChartTf = 'H1';
+    let activeReplayTrade = null;
     let showRsiIndicator = true;
     let showStochIndicator = true;
-    let activeFormChartInstance = null;
-    let activeReplayChartInstance = null;
-    let currentReplayTrade = null;
-    let formChartDebounceTimer = null;
+    let formChartRefreshTimer = null;
 
-    let equityChartInst = null;
-    let donutChartInst = null;
-    let radarChartInst = null;
-    let dailyPnlChartInst = null;
-    let hourlyChartInst = null;
-    let elDrawdownChartInst = null;
-    let elDistChartInst = null;
-
-    const LOCAL_TZ_NAME = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local Time';
-
-    function setText(id, text) {
+    function setText(id, val) {
       const el = document.getElementById(id);
-      if (el) el.textContent = text;
+      if (el) el.textContent = val;
+    }
+
+    function setHtml(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = val;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function showToast(msg, isError = false) {
       const box = document.getElementById('toast-box');
       if (!box) return;
       box.textContent = msg;
-      box.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl border text-xs shadow-2xl transition ${
-        isError
-          ? 'bg-rose-950/95 border-rose-500/50 text-rose-100'
-          : 'bg-slate-900/95 border-emerald-500/40 text-emerald-100'
+      box.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl text-xs text-white shadow-2xl border ${
+        isError ? 'bg-rose-950/95 border-rose-500/60 text-rose-100' : 'bg-slate-900/95 border-emerald-500/50 text-emerald-100'
       }`;
       box.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3500);
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 3600);
+    }
+
+    function formatMoney(num) {
+      const n = Number(num) || 0;
+      const sign = n < 0 ? '-' : '';
+      return `${sign}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
 
     function formatLocalDateTime(isoStr) {
       if (!isoStr) return '-';
       const d = new Date(isoStr);
-      if (isNaN(d.getTime())) return isoStr;
+      if (isNaN(d.getTime())) return '-';
       return d.toLocaleString('id-ID', {
-        year: 'numeric',
-        month: 'short',
         day: '2-digit',
+        month: 'short',
+        year: 'numeric',
         hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
+        minute: '2-digit'
       });
     }
 
@@ -971,77 +979,58 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    function formatMoney(val) {
-      const num = Number(val) || 0;
-      const sign = num > 0 ? '+' : num < 0 ? '-' : '';
-      return `${sign}$${Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     function parseTradeMeta(trade) {
-      let meta = { text: '', sl: 0, tp: 0, riskUsd: 0, plannedRR: 0, trendAlign: 'With Trend' };
-      if (!trade || !trade.notes) return meta;
-      if (typeof trade.notes === 'object') return { ...meta, ...trade.notes };
+      const fallback = { text: '', sl: 0, tp: 0, riskUsd: 0, plannedRR: 0, currentBalance: 0 };
+      if (!trade || !trade.notes) return fallback;
+      if (typeof trade.notes === 'object') return { ...fallback, ...trade.notes };
       const raw = String(trade.notes).trim();
       if (raw.startsWith('{')) {
         try {
-          const parsed = JSON.parse(raw);
-          return { ...meta, ...parsed };
+          return { ...fallback, ...JSON.parse(raw) };
         } catch (e) {
-          meta.text = raw;
+          return { ...fallback, text: raw };
         }
-      } else {
-        meta.text = raw;
       }
-      return meta;
+      return { ...fallback, text: raw };
     }
 
-    function computeTradeR(trade) {
-      const meta = parseTradeMeta(trade);
+    function getTradeRMultiple(trade) {
       const pnl = Number(trade.pnl) || 0;
-      if (meta.riskUsd && Number(meta.riskUsd) > 0) return pnl / Number(meta.riskUsd);
+      const meta = parseTradeMeta(trade);
+      if (meta.riskUsd > 0) return pnl / meta.riskUsd;
       const entry = Number(trade.entry_price) || 0;
       const exit = Number(trade.exit_price) || 0;
       const sl = Number(meta.sl) || 0;
-      if (entry > 0 && sl > 0 && Math.abs(entry - sl) > 0) {
-        const dir = trade.side === 'SELL' ? -1 : 1;
-        return ((exit - entry) * dir) / Math.abs(entry - sl);
+      if (entry > 0 && sl > 0 && Math.abs(entry - sl) > 0 && Math.abs(exit - entry) > 0) {
+        const sign = pnl >= 0 ? 1 : -1;
+        return sign * (Math.abs(exit - entry) / Math.abs(entry - sl));
       }
-      const avgLossUnit = Math.max(10, startingBalance * 0.01);
-      return pnl / avgLossUnit;
+      return pnl >= 0 ? 1.0 : -1.0;
     }
 
     function switchTab(tabName) {
-      const views = ['dashboard', 'journal', 'analytics', 'calendar'];
-      views.forEach((v) => {
-        const el = document.getElementById(`view-${v}`);
-        if (el) el.classList.toggle('hidden', v !== tabName);
+      const target = tabName === 'calendar' ? 'dashboard' : tabName;
+      ['dashboard', 'journal', 'analytics'].forEach((name) => {
+        const view = document.getElementById(`view-${name}`);
+        if (view) view.classList.toggle('hidden', name !== target);
       });
 
       document.querySelectorAll('.nav-tab').forEach((btn) => {
-        const active = btn.dataset.tab === tabName;
+        const active = btn.getAttribute('data-tab') === target;
         btn.className = active
           ? 'nav-tab active px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
           : 'nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5';
       });
 
       document.querySelectorAll('.nav-tab-mobile').forEach((btn) => {
-        const active = btn.dataset.tab === tabName;
+        const active = btn.getAttribute('data-tab') === target;
         btn.className = active
           ? 'nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-400 flex flex-col items-center gap-0.5'
           : 'nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 flex flex-col items-center gap-0.5';
       });
 
-      if (tabName === 'journal') renderHistoryTable();
-      if (tabName === 'analytics') renderEdgeLab();
-      if (tabName === 'calendar') renderCalendar();
+      if (target === 'analytics') renderEdgeLab();
+      if (target === 'journal') renderHistoryTable();
     }
 
     function loadLocalTrades() {
@@ -1049,7 +1038,7 @@
         const raw = localStorage.getItem(STORAGE_KEY_TRADES);
         const parsed = raw ? JSON.parse(raw) : [];
         allTrades = Array.isArray(parsed)
-          ? parsed.filter((t) => t && t.side !== 'META' && t.symbol !== 'ACCOUNT_BALANCE')
+          ? parsed.filter((r) => r && r.external_ticket !== 'MT5_ACCOUNT_META' && r.side !== 'META')
           : [];
       } catch (e) {
         allTrades = [];
@@ -1060,243 +1049,332 @@
       try {
         localStorage.setItem(STORAGE_KEY_TRADES, JSON.stringify(allTrades));
       } catch (e) {
-        console.warn('Gagal menyimpan localStorage:', e);
+        console.warn('Gagal simpan localStorage:', e);
       }
     }
 
-    function updateStartingBalance(val) {
-      startingBalance = Math.max(1, parseFloat(val) || 10000);
-      localStorage.setItem(STORAGE_KEY_BALANCE, String(startingBalance));
-      mt5ActualBalance = 0;
-      localStorage.removeItem('tradevault_pro_mt5_balance');
-      applyFilters();
-    }
-
-    function computeEffectiveStartingBalance(filteredAscTrades) {
-      const totalFilteredPnl = filteredAscTrades.reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
-
-      if (mt5ActualBalance > 0) {
-        const impliedStart = Math.max(1, Number((mt5ActualBalance - totalFilteredPnl).toFixed(2)));
-        startingBalance = impliedStart;
-        localStorage.setItem(STORAGE_KEY_BALANCE, String(impliedStart));
-        const balInput = document.getElementById('starting-balance-input');
-        if (balInput) balInput.value = impliedStart;
-        return impliedStart;
-      }
-      return startingBalance;
-    }
-
-    function populateFilterDropdowns() {
+    function populateDynamicFilterOptions() {
       const symbols = [...new Set(allTrades.map((t) => (t.symbol || '').toUpperCase()).filter(Boolean))].sort();
       const setups = [...new Set(allTrades.map((t) => t.setup_tag).filter(Boolean))].sort();
 
       const symSelect = document.getElementById('filter-symbol');
-      const elSymSelect = document.getElementById('el-symbol');
       if (symSelect) {
-        const cur = symSelect.value;
+        const prev = symSelect.value;
         symSelect.innerHTML = '<option value="ALL">Semua Pair / Aset</option>' +
           symbols.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-        if (symbols.includes(cur)) symSelect.value = cur;
+        if (symbols.includes(prev)) symSelect.value = prev;
       }
+
+      const elSymSelect = document.getElementById('el-symbol');
       if (elSymSelect) {
-        const curEl = elSymSelect.value;
+        const prev = elSymSelect.value;
         elSymSelect.innerHTML = '<option value="ALL">Semua Pair</option>' +
           symbols.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-        if (symbols.includes(curEl)) elSymSelect.value = curEl;
+        if (symbols.includes(prev)) elSymSelect.value = prev;
       }
 
       const elSetupSelect = document.getElementById('el-setup');
       if (elSetupSelect) {
-        const curS = elSetupSelect.value;
+        const prev = elSetupSelect.value;
         elSetupSelect.innerHTML = '<option value="ALL">Semua Metode</option>' +
           setups.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-        if (setups.includes(curS)) elSetupSelect.value = curS;
+        if (setups.includes(prev)) elSetupSelect.value = prev;
       }
+
+      const dataList = document.getElementById('setup-dynamic-list');
+      if (dataList) {
+        const defaults = ['SMC Orderblock', 'Breakout H1', 'RSI Divergence', 'Pullback EMA', 'Supply & Demand'];
+        const merged = [...new Set([...defaults, ...setups])];
+        dataList.innerHTML = merged.map((s) => `<option value="${escapeHtml(s)}"></option>`).join('');
+      }
+    }
+
+    function filterTradesByPeriod(trades, period) {
+      if (!period || period === 'ALL') return trades;
+      const now = new Date();
+      let startMs = 0;
+
+      if (period === 'TODAY') {
+        startMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      } else if (period === 'WEEK') {
+        const day = now.getDay();
+        const diff = day === 0 ? 6 : day - 1;
+        startMs = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diff).getTime();
+      } else if (period === 'MONTH') {
+        startMs = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+      } else if (period === '2M') {
+        startMs = now.getTime() - 60 * 86400000;
+      } else if (period === '3M') {
+        startMs = now.getTime() - 90 * 86400000;
+      } else if (period === '6M') {
+        startMs = now.getTime() - 180 * 86400000;
+      } else if (period === '7D') {
+        startMs = now.getTime() - 7 * 86400000;
+      } else if (period === '30D') {
+        startMs = now.getTime() - 30 * 86400000;
+      } else if (period === '90D') {
+        startMs = now.getTime() - 90 * 86400000;
+      } else if (period === 'YTD') {
+        startMs = new Date(now.getFullYear(), 0, 1).getTime();
+      }
+
+      return trades.filter((t) => new Date(t.closed_at || t.opened_at).getTime() >= startMs);
     }
 
     function getFilteredTrades() {
       const period = document.getElementById('filter-period')?.value || 'ALL';
       const symbol = document.getElementById('filter-symbol')?.value || 'ALL';
 
-      const nowObj = new Date();
-      const now = nowObj.getTime();
-      const startOfToday = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate()).getTime();
-      const dayOfWeek = nowObj.getDay();
-      const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-      const startOfWeek = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate() - diffToMonday).getTime();
-      const startOfMonth = new Date(nowObj.getFullYear(), nowObj.getMonth(), 1).getTime();
+      let list = filterTradesByPeriod(allTrades, period);
+      if (symbol !== 'ALL') {
+        list = list.filter((t) => (t.symbol || '').toUpperCase() === symbol);
+      }
+      return [...list].sort((a, b) => new Date(b.closed_at || b.opened_at) - new Date(a.closed_at || a.opened_at));
+    }
 
-      return allTrades
-        .filter((t) => {
-          const ts = new Date(t.closed_at || t.opened_at).getTime();
-          if (period === 'TODAY' && ts < startOfToday) return false;
-          if (period === 'WEEK' && ts < startOfWeek) return false;
-          if (period === 'MONTH' && ts < startOfMonth) return false;
-          if (period === '2M' && now - ts > 60 * 86400000) return false;
-          if (period === '3M' && now - ts > 90 * 86400000) return false;
-          if (period === '6M' && now - ts > 180 * 86400000) return false;
-          if (symbol !== 'ALL' && (t.symbol || '').toUpperCase() !== symbol) return false;
-          return true;
-        })
-        .sort((a, b) => new Date(b.closed_at || b.opened_at) - new Date(a.closed_at || a.opened_at));
+    function computeEffectiveStartingBalance(filteredTrades) {
+      const totalPnl = filteredTrades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
+      if (mt5ActualBalance > 0) {
+        const derived = Number((mt5ActualBalance - totalPnl).toFixed(2));
+        startingBalance = derived;
+        localStorage.setItem(STORAGE_KEY_BALANCE, String(derived));
+        const balInput = document.getElementById('starting-balance-input');
+        if (balInput) balInput.value = derived;
+        return derived;
+      }
+      return startingBalance;
+    }
+
+    function updateStartingBalance(val) {
+      const num = parseFloat(val);
+      if (!isNaN(num) && num >= 0) {
+        startingBalance = num;
+        localStorage.setItem(STORAGE_KEY_BALANCE, String(num));
+        applyFilters();
+      }
     }
 
     function resetFilters() {
-      document.getElementById('filter-period').value = 'ALL';
-      document.getElementById('filter-symbol').value = 'ALL';
+      const p = document.getElementById('filter-period');
+      const s = document.getElementById('filter-symbol');
+      if (p) p.value = 'ALL';
+      if (s) s.value = 'ALL';
       applyFilters();
     }
 
     function applyFilters() {
+      populateDynamicFilterOptions();
       historyVisibleLimit = HISTORY_PAGE_SIZE;
-      populateFilterDropdowns();
-      renderDashboard();
-      renderHistoryTable();
-      renderEdgeLab();
-      renderCalendar();
-    }
-
-    function renderDashboard() {
-      const trades = getFilteredTrades();
-      const asc = [...trades].reverse();
-      const baseBalance = computeEffectiveStartingBalance(asc);
 
       const mt5Pill = document.getElementById('mt5-live-balance-pill');
-      const mt5Val = document.getElementById('mt5-live-balance-val');
-      if (mt5Pill && mt5Val) {
+      if (mt5Pill) {
         if (mt5ActualBalance > 0) {
           mt5Pill.classList.remove('hidden');
-          mt5Val.textContent = `$${mt5ActualBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          setText('mt5-live-balance-val', formatMoney(mt5ActualBalance));
         } else {
           mt5Pill.classList.add('hidden');
         }
       }
 
-      let netPnl = 0, grossWin = 0, grossLoss = 0, wins = 0, losses = 0, bes = 0;
-      let totalR = 0, curWinStreak = 0, curLossStreak = 0, maxWinStreak = 0, maxLossStreak = 0;
-      let peak = baseBalance, equity = baseBalance, maxDdPct = 0;
+      const filtered = getFilteredTrades();
+      renderDashboard(filtered);
+      renderHistoryTable();
+      renderEdgeLab();
+    }
+
+    function destroyChart(key) {
+      if (chartInstances[key]) {
+        chartInstances[key].destroy();
+        delete chartInstances[key];
+      }
+    }
+
+    function renderDashboard(trades) {
+      const chrono = [...trades].sort((a, b) => new Date(a.closed_at || a.opened_at) - new Date(b.closed_at || b.opened_at));
+      const baseBal = computeEffectiveStartingBalance(chrono);
+
+      let netPnl = 0;
+      let grossProfit = 0;
+      let grossLoss = 0;
+      let wins = 0;
+      let losses = 0;
+      let bes = 0;
+      let rSum = 0;
+      let curWinStreak = 0;
+      let curLossStreak = 0;
+      let maxWinStreak = 0;
+      let maxLossStreak = 0;
+
+      let runningBal = baseBal;
+      let peakBal = baseBal;
+      let maxDdPct = 0;
 
       const eqLabels = ['Start'];
-      const eqValues = [baseBalance];
+      const eqValues = [baseBal];
       const dailyMap = {};
       const hourlyMap = Array.from({ length: 24 }, () => 0);
 
-      asc.forEach((t, idx) => {
+      chrono.forEach((t, idx) => {
         const pnl = Number(t.pnl) || 0;
-        const rVal = computeTradeR(t);
         netPnl += pnl;
-        totalR += rVal;
+        runningBal += pnl;
+        if (runningBal > peakBal) peakBal = runningBal;
+        const ddPct = peakBal > 0 ? ((peakBal - runningBal) / peakBal) * 100 : 0;
+        if (ddPct > maxDdPct) maxDdPct = ddPct;
 
-        if (pnl > 0.01) {
+        rSum += getTradeRMultiple(t);
+
+        if (pnl > 0.005) {
           wins++;
-          grossWin += pnl;
+          grossProfit += pnl;
           curWinStreak++;
           curLossStreak = 0;
-          maxWinStreak = Math.max(maxWinStreak, curWinStreak);
-        } else if (pnl < -0.01) {
+          if (curWinStreak > maxWinStreak) maxWinStreak = curWinStreak;
+        } else if (pnl < -0.005) {
           losses++;
           grossLoss += Math.abs(pnl);
           curLossStreak++;
           curWinStreak = 0;
-          maxLossStreak = Math.max(maxLossStreak, curLossStreak);
+          if (curLossStreak > maxLossStreak) maxLossStreak = curLossStreak;
         } else {
           bes++;
         }
 
-        equity += pnl;
-        if (equity > peak) peak = equity;
-        const dd = peak > 0 ? ((peak - equity) / peak) * 100 : 0;
-        if (dd > maxDdPct) maxDdPct = dd;
-
-        eqLabels.push(`#${idx + 1}`);
-        eqValues.push(Number(equity.toFixed(2)));
-
-        const dObj = new Date(t.closed_at || t.opened_at);
-        if (!isNaN(dObj.getTime())) {
-          const dayKey = dObj.toLocaleDateString('sv-SE');
-          dailyMap[dayKey] = (dailyMap[dayKey] || 0) + pnl;
-          hourlyMap[dObj.getHours()] += pnl;
+        const dt = new Date(t.closed_at || t.opened_at);
+        const dayKey = !isNaN(dt.getTime()) ? dt.toLocaleDateString('sv-SE') : `#${idx + 1}`;
+        dailyMap[dayKey] = (dailyMap[dayKey] || 0) + pnl;
+        if (!isNaN(dt.getTime())) {
+          hourlyMap[dt.getHours()] += pnl;
         }
+
+        eqLabels.push(dayKey);
+        eqValues.push(Number(runningBal.toFixed(2)));
       });
 
-      const total = trades.length;
+      const total = chrono.length;
       const winRate = total > 0 ? (wins / total) * 100 : 0;
-      const pf = grossLoss > 0 ? grossWin / grossLoss : grossWin > 0 ? 99.9 : 0;
-      const expectancy = total > 0 ? netPnl / total : 0;
-      const avgR = total > 0 ? totalR / total : 0;
-      const avgWin = wins > 0 ? grossWin / wins : 0;
+      const pf = grossLoss > 0 ? grossProfit / grossLoss : grossProfit > 0 ? 99.99 : 0;
+      const exp = total > 0 ? netPnl / total : 0;
+      const avgWin = wins > 0 ? grossProfit / wins : 0;
       const avgLoss = losses > 0 ? grossLoss / losses : 0;
+      const avgR = total > 0 ? rSum / total : 0;
+      const endBal = mt5ActualBalance > 0 ? mt5ActualBalance : runningBal;
+      const growthPct = baseBal > 0 ? ((endBal - baseBal) / baseBal) * 100 : 0;
 
-      const pnlEl = document.getElementById('kpi-net-pnl');
-      if (pnlEl) {
-        pnlEl.textContent = formatMoney(netPnl);
-        pnlEl.className = `text-xl sm:text-2xl font-extrabold num-mono ${netPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      const netEl = document.getElementById('kpi-net-pnl');
+      if (netEl) {
+        netEl.textContent = (netPnl >= 0 ? '+' : '') + formatMoney(netPnl);
+        netEl.className = `text-xl sm:text-2xl font-extrabold num-mono ${netPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
       }
-      const displayBalance = (mt5ActualBalance > 0 && (document.getElementById('filter-period')?.value || 'ALL') === 'ALL')
-        ? mt5ActualBalance
-        : equity;
-      setText('kpi-balance', `Saldo: $${displayBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+      setText('kpi-balance', `Saldo: ${formatMoney(endBal)}`);
       setText('kpi-winrate', `${winRate.toFixed(1)}%`);
       setText('kpi-wl-count', `${wins}W / ${losses}L (${total} Trade)`);
       setText('kpi-pf', pf >= 99 ? '∞' : pf.toFixed(2));
-      setText('kpi-expectancy', `Exp: ${formatMoney(expectancy)} / trade`);
+      setText('kpi-expectancy', `Exp: ${formatMoney(exp)} / trade`);
       setText('kpi-rr', `${avgR.toFixed(2)} R`);
       setText('kpi-avg-winloss', `Avg W: $${avgWin.toFixed(0)} | L: $${avgLoss.toFixed(0)}`);
       setText('kpi-dd', `${maxDdPct.toFixed(2)}%`);
       setText('kpi-streak', `Streak: ${maxWinStreak}W / ${maxLossStreak}L`);
+      setText('equity-growth-badge', `${growthPct >= 0 ? '+' : ''}${growthPct.toFixed(2)}%`);
 
-      const growthPct = baseBalance > 0 ? (netPnl / baseBalance) * 100 : 0;
-      const badgeEl = document.getElementById('equity-growth-badge');
-      if (badgeEl) {
-        badgeEl.textContent = `${growthPct >= 0 ? '+' : ''}${growthPct.toFixed(2)}%`;
-        badgeEl.className = `text-xs font-bold num-mono px-2.5 py-1 rounded-lg border ${
-          growthPct >= 0
-            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-            : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-        }`;
-      }
-
-      renderDashboardCharts(eqLabels, eqValues, wins, losses, bes, winRate, pf, avgR, maxDdPct, dailyMap, hourlyMap);
-      renderEdgeInsights(trades, winRate, pf, avgR);
+      renderEquityChart(eqLabels, eqValues);
+      renderDailyPnlChart(dailyMap);
+      renderHourlyChart(hourlyMap);
+      renderDonutAndRadar(wins, losses, bes, winRate, pf, avgR, maxDdPct);
+      renderCalendar(trades);
+      renderEdgeInsights(chrono, winRate, pf, exp);
     }
 
-    function renderDashboardCharts(eqLabels, eqValues, wins, losses, bes, winRate, pf, avgR, maxDdPct, dailyMap, hourlyMap) {
-      if (typeof Chart === 'undefined') return;
-
-      const eqCtx = document.getElementById('equityChart')?.getContext('2d');
-      if (eqCtx) {
-        if (equityChartInst) equityChartInst.destroy();
-        equityChartInst = new Chart(eqCtx, {
-          type: 'line',
-          data: {
-            labels: eqLabels,
-            datasets: [{
-              label: 'Ekuitas ($)',
-              data: eqValues,
-              borderColor: '#10b981',
-              backgroundColor: 'rgba(16, 185, 129, 0.12)',
-              fill: true,
-              tension: 0.25,
-              pointRadius: eqValues.length > 60 ? 0 : 2.5,
-              borderWidth: 2
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { grid: { color: 'rgba(51,65,85,0.25)' }, ticks: { color: '#94a3b8', maxTicksLimit: 8 } },
-              y: { grid: { color: 'rgba(51,65,85,0.25)' }, ticks: { color: '#94a3b8' } }
-            }
+    function renderEquityChart(labels, values) {
+      const ctx = document.getElementById('equityChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      destroyChart('equity');
+      chartInstances.equity = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Saldo ($)',
+            data: values,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.14)',
+            fill: true,
+            tension: 0.25,
+            pointRadius: values.length > 60 ? 0 : 2.5,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#64748b', maxTicksLimit: 8, font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } }
           }
-        });
-      }
+        }
+      });
+    }
 
-      const donutCtx = document.getElementById('winLossDonut')?.getContext('2d');
-      if (donutCtx) {
-        if (donutChartInst) donutChartInst.destroy();
-        donutChartInst = new Chart(donutCtx, {
+    function renderDailyPnlChart(dailyMap) {
+      const ctx = document.getElementById('dailyPnlChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      destroyChart('daily');
+      const keys = Object.keys(dailyMap).slice(-25);
+      const vals = keys.map((k) => Number(dailyMap[k].toFixed(2)));
+      chartInstances.daily = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: keys.map((k) => k.slice(5)),
+          datasets: [{
+            data: vals,
+            backgroundColor: vals.map((v) => (v >= 0 ? 'rgba(16, 185, 129, 0.75)' : 'rgba(244, 63, 94, 0.75)')),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } }
+          }
+        }
+      });
+    }
+
+    function renderHourlyChart(hourlyMap) {
+      const ctx = document.getElementById('hourlyChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      destroyChart('hourly');
+      chartInstances.hourly = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: hourlyMap.map((_, h) => `${String(h).padStart(2, '0')}:00`),
+          datasets: [{
+            data: hourlyMap.map((v) => Number(v.toFixed(2))),
+            backgroundColor: hourlyMap.map((v) => (v >= 0 ? 'rgba(34, 211, 238, 0.75)' : 'rgba(244, 63, 94, 0.7)')),
+            borderRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#64748b', maxTicksLimit: 8, font: { size: 9 } }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } }
+          }
+        }
+      });
+    }
+
+    function renderDonutAndRadar(wins, losses, bes, winRate, pf, avgR, maxDdPct) {
+      const dCtx = document.getElementById('winLossDonut');
+      if (dCtx && typeof Chart !== 'undefined') {
+        destroyChart('donut');
+        chartInstances.donut = new Chart(dCtx, {
           type: 'doughnut',
           data: {
             labels: ['Win', 'Loss', 'BE'],
@@ -1310,30 +1388,26 @@
             responsive: true,
             maintainAspectRatio: false,
             cutout: '68%',
-            plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } } }
+            plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 10 } } } }
           }
         });
       }
 
-      const radarCtx = document.getElementById('radarChart')?.getContext('2d');
-      if (radarCtx) {
-        if (radarChartInst) radarChartInst.destroy();
-        radarChartInst = new Chart(radarCtx, {
+      const rCtx = document.getElementById('radarChart');
+      if (rCtx && typeof Chart !== 'undefined') {
+        destroyChart('radar');
+        const pfScore = Math.min(100, Math.max(0, (pf / 3) * 100));
+        const rrScore = Math.min(100, Math.max(0, ((avgR + 1) / 3) * 100));
+        const ddScore = Math.min(100, Math.max(0, 100 - maxDdPct * 4));
+        chartInstances.radar = new Chart(rCtx, {
           type: 'radar',
           data: {
-            labels: ['WinRate', 'ProfitFactor', 'R:R', 'RiskCtrl', 'Sample'],
+            labels: ['Win%', 'PF', 'R:R', 'Risk Ctrl'],
             datasets: [{
-              label: 'Edge Score',
-              data: [
-                Math.min(100, winRate * 1.4),
-                Math.min(100, pf * 35),
-                Math.min(100, Math.max(0, (avgR + 1) * 35)),
-                Math.max(0, 100 - maxDdPct * 4),
-                Math.min(100, (wins + losses) * 2)
-              ],
-              backgroundColor: 'rgba(6, 182, 212, 0.2)',
-              borderColor: '#06b6d4',
-              borderWidth: 2,
+              data: [winRate, pfScore, rrScore, ddScore],
+              borderColor: '#38bdf8',
+              backgroundColor: 'rgba(56, 189, 248, 0.2)',
+              borderWidth: 1.5,
               pointRadius: 2
             }]
           },
@@ -1346,492 +1420,32 @@
                 min: 0,
                 max: 100,
                 ticks: { display: false },
-                grid: { color: 'rgba(51,65,85,0.4)' },
-                angleLines: { color: 'rgba(51,65,85,0.4)' },
-                pointLabels: { color: '#94a3b8', font: { size: 10 } }
+                grid: { color: 'rgba(71,85,105,0.4)' },
+                angleLines: { color: 'rgba(71,85,105,0.4)' },
+                pointLabels: { color: '#94a3b8', font: { size: 9 } }
               }
             }
           }
         });
       }
-
-      const dailyCtx = document.getElementById('dailyPnlChart')?.getContext('2d');
-      if (dailyCtx) {
-        if (dailyPnlChartInst) dailyPnlChartInst.destroy();
-        const dKeys = Object.keys(dailyMap).sort().slice(-30);
-        const dVals = dKeys.map((k) => Number(dailyMap[k].toFixed(2)));
-        dailyPnlChartInst = new Chart(dailyCtx, {
-          type: 'bar',
-          data: {
-            labels: dKeys.map((k) => k.slice(5)),
-            datasets: [{
-              data: dVals,
-              backgroundColor: dVals.map((v) => (v >= 0 ? '#10b981' : '#f43f5e')),
-              borderRadius: 4
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
-              y: { grid: { color: 'rgba(51,65,85,0.25)' }, ticks: { color: '#94a3b8' } }
-            }
-          }
-        });
-      }
-
-      const hourlyCtx = document.getElementById('hourlyChart')?.getContext('2d');
-      if (hourlyCtx) {
-        if (hourlyChartInst) hourlyChartInst.destroy();
-        hourlyChartInst = new Chart(hourlyCtx, {
-          type: 'bar',
-          data: {
-            labels: Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`),
-            datasets: [{
-              data: hourlyMap.map((v) => Number(v.toFixed(2))),
-              backgroundColor: hourlyMap.map((v) => (v >= 0 ? '#06b6d4' : '#fb7185')),
-              borderRadius: 3
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { grid: { display: false }, ticks: { color: '#94a3b8', maxTicksLimit: 8, font: { size: 10 } } },
-              y: { grid: { color: 'rgba(51,65,85,0.25)' }, ticks: { color: '#94a3b8' } }
-            }
-          }
-        });
-      }
-    }
-
-    function renderEdgeInsights(trades, winRate, pf, avgR) {
-      const box = document.getElementById('edge-insights-container');
-      if (!box) return;
-      if (trades.length === 0) {
-        box.innerHTML = '<div class="col-span-3 text-slate-400 p-3 rounded-xl bg-slate-900/60 border border-slate-800">Belum ada data transaksi pada filter ini. Klik <strong>Catat Trade</strong> atau <strong>Import MT5</strong> untuk memulai.</div>';
-        return;
-      }
-
-      const bySetup = {};
-      trades.forEach((t) => {
-        const key = t.setup_tag || 'Tanpa Setup';
-        bySetup[key] = (bySetup[key] || 0) + (Number(t.pnl) || 0);
-      });
-      const bestSetup = Object.entries(bySetup).sort((a, b) => b[1] - a[1])[0];
-
-      box.innerHTML = `
-        <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
-          <div class="text-emerald-400 font-bold mb-1">Setup Paling Menguntungkan</div>
-          <p class="text-slate-300">Strategi <strong>${escapeHtml(bestSetup[0])}</strong> menyumbang <strong>${formatMoney(bestSetup[1])}</strong>. Pertahankan disiplin pada kriteria setup ini.</p>
-        </div>
-        <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
-          <div class="text-cyan-400 font-bold mb-1">Kualitas Probabilitas &amp; R:R</div>
-          <p class="text-slate-300">Win rate Anda <strong>${winRate.toFixed(1)}%</strong> dengan rata-rata realisasi <strong>${avgR.toFixed(2)} R</strong> dan Profit Factor <strong>${pf.toFixed(2)}</strong>.</p>
-        </div>
-        <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
-          <div class="text-amber-400 font-bold mb-1">Saran Evaluasi Chart</div>
-          <p class="text-slate-300">Buka tab <strong>Riwayat</strong> lalu klik ikon candlestick untuk meninjau kotak zona Entry–SL–TP dan indikator RSI/Stochastic setiap trade.</p>
-        </div>
-      `;
-    }
-
-    function setupHistoryInfiniteScroll() {
-      const sentinel = document.getElementById('history-scroll-sentinel');
-      if (!sentinel || typeof IntersectionObserver === 'undefined') return;
-      if (historyObserver) historyObserver.disconnect();
-
-      historyObserver = new IntersectionObserver((entries) => {
-        if (entries[0] && entries[0].isIntersecting) {
-          const journalView = document.getElementById('view-journal');
-          if (journalView && !journalView.classList.contains('hidden')) {
-            loadMoreHistoryRows(true);
-          }
-        }
-      }, { rootMargin: '220px' });
-
-      historyObserver.observe(sentinel);
-    }
-
-    function loadMoreHistoryRows(silent = false) {
-      const total = getFilteredTrades().length;
-      if (historyVisibleLimit >= total) return;
-      historyVisibleLimit += HISTORY_PAGE_SIZE;
-      renderHistoryTable();
-      if (!silent) showToast(`Memuat ${Math.min(historyVisibleLimit, total)} dari ${total} transaksi`);
-    }
-
-    function renderHistoryTable() {
-      const tbody = document.getElementById('trades-table-body');
-      const pagBar = document.getElementById('history-pagination-bar');
-      const pageInfo = document.getElementById('history-page-info');
-      const loadMoreBtn = document.getElementById('btn-load-more-history');
-      if (!tbody) return;
-
-      const query = (document.getElementById('search-trades')?.value || '').toLowerCase().trim();
-      let list = getFilteredTrades();
-
-      if (query) {
-        list = list.filter((t) => {
-          const meta = parseTradeMeta(t);
-          return (
-            (t.symbol || '').toLowerCase().includes(query) ||
-            (t.setup_tag || '').toLowerCase().includes(query) ||
-            (t.emotion_tag || '').toLowerCase().includes(query) ||
-            (meta.text || '').toLowerCase().includes(query)
-          );
-        });
-      }
-
-      if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada riwayat transaksi yang cocok.</td></tr>';
-        if (pagBar) pagBar.classList.add('hidden');
-        return;
-      }
-
-      const visibleSlice = list.slice(0, historyVisibleLimit);
-
-      tbody.innerHTML = visibleSlice.map((t) => {
-        const pnl = Number(t.pnl) || 0;
-        const rVal = computeTradeR(t);
-        const meta = parseTradeMeta(t);
-        const isBuy = (t.side || 'BUY').toUpperCase() === 'BUY';
-
-        return `
-          <tr class="hover:bg-slate-900/75 transition">
-            <td class="py-2.5 px-3 num-mono text-slate-300 whitespace-nowrap">${escapeHtml(formatLocalDateTime(t.closed_at || t.opened_at))}</td>
-            <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${escapeHtml(t.symbol)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isBuy ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${escapeHtml(t.side)}</span>
-            </td>
-            <td class="py-2.5 px-3 text-right num-mono text-slate-300">${Number(t.lot_size || 0).toFixed(2)}</td>
-            <td class="py-2.5 px-3 text-right num-mono text-slate-300 whitespace-nowrap">${Number(t.entry_price || 0)} &rarr; ${Number(t.exit_price || 0)}</td>
-            <td class="py-2.5 px-3 text-right num-mono font-semibold ${rVal >= 0 ? 'text-cyan-300' : 'text-rose-300'}">${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R</td>
-            <td class="py-2.5 px-3">
-              <div class="font-medium text-slate-200">${escapeHtml(t.setup_tag || '-')}</div>
-              <div class="text-[11px] text-slate-400">${escapeHtml(t.session_name || '-')} ${meta.text ? '• ' + escapeHtml(meta.text.slice(0, 32)) : ''}</div>
-            </td>
-            <td class="py-2.5 px-3 text-slate-300 whitespace-nowrap">${escapeHtml(t.emotion_tag || '-')}</td>
-            <td class="py-2.5 px-3 text-right num-mono font-bold whitespace-nowrap ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(pnl)}</td>
-            <td class="py-2.5 px-3 text-center whitespace-nowrap">
-              <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="openReplayModal('${escapeHtml(t.id)}')" title="Lihat Chart Replay" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5v4M9 15v4M7 9h4v6H7zM15 3v6M15 17v4M13 9h4v8h-4z"/></svg>
-                </button>
-                <button type="button" onclick="openTradeModal('${escapeHtml(t.id)}')" title="Edit Setup & Alasan" class="p-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                </button>
-                <button type="button" onclick="deleteTrade('${escapeHtml(t.id)}')" title="Hapus" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      if (pagBar && pageInfo && loadMoreBtn) {
-        pagBar.classList.remove('hidden');
-        pageInfo.textContent = `Menampilkan ${visibleSlice.length} dari ${list.length} transaksi`;
-        loadMoreBtn.classList.toggle('hidden', visibleSlice.length >= list.length);
-      }
-    }
-
-    function setEdgeLabPreset(preset) {
-      const fromEl = document.getElementById('el-date-from');
-      const toEl = document.getElementById('el-date-to');
-      if (!fromEl || !toEl) return;
-
-      const now = new Date();
-      const toStr = now.toLocaleDateString('sv-SE');
-      if (preset === 'ALL') {
-        fromEl.value = '';
-        toEl.value = '';
-      } else if (preset === 'YTD') {
-        fromEl.value = `${now.getFullYear()}-01-01`;
-        toEl.value = toStr;
-      } else {
-        const days = preset === '7D' ? 7 : preset === '30D' ? 30 : 90;
-        const dFrom = new Date(now.getTime() - days * 86400000);
-        fromEl.value = dFrom.toLocaleDateString('sv-SE');
-        toEl.value = toStr;
-      }
-      renderEdgeLab();
-    }
-
-    function resetEdgeLabFilters() {
-      document.getElementById('el-date-from').value = '';
-      document.getElementById('el-date-to').value = '';
-      document.getElementById('el-symbol').value = 'ALL';
-      if (document.getElementById('el-setup')) document.getElementById('el-setup').value = 'ALL';
-      document.getElementById('el-session').value = 'ALL';
-      document.getElementById('el-side').value = 'ALL';
-      renderEdgeLab();
-    }
-
-    function getEdgeLabFilteredTrades() {
-      const dFrom = document.getElementById('el-date-from')?.value || '';
-      const dTo = document.getElementById('el-date-to')?.value || '';
-      const sym = document.getElementById('el-symbol')?.value || 'ALL';
-      const setup = document.getElementById('el-setup')?.value || 'ALL';
-      const ses = document.getElementById('el-session')?.value || 'ALL';
-      const side = document.getElementById('el-side')?.value || 'ALL';
-
-      const fromTs = dFrom ? new Date(`${dFrom}T00:00:00`).getTime() : 0;
-      const toTs = dTo ? new Date(`${dTo}T23:59:59`).getTime() : Infinity;
-
-      return allTrades
-        .filter((t) => {
-          const ts = new Date(t.closed_at || t.opened_at).getTime();
-          if (ts < fromTs || ts > toTs) return false;
-          if (sym !== 'ALL' && (t.symbol || '').toUpperCase() !== sym) return false;
-          if (setup !== 'ALL' && (t.setup_tag || '') !== setup) return false;
-          if (ses !== 'ALL' && (t.session_name || '') !== ses) return false;
-          if (side !== 'ALL' && (t.side || '').toUpperCase() !== side) return false;
-          return true;
-        })
-        .sort((a, b) => new Date(a.closed_at || a.opened_at) - new Date(b.closed_at || b.opened_at));
-    }
-
-    function renderEdgeLab() {
-      const trades = getEdgeLabFilteredTrades();
-      const n = trades.length;
-
-      setText('el-sample-info', `Sampel Analisis: ${n} transaksi`);
-
-      let netPnl = 0, grossWin = 0, grossLoss = 0, wins = 0, losses = 0, totalDurationMs = 0, durCount = 0;
-      const rList = [];
-      let peak = startingBalance, eq = startingBalance, maxDdUsd = 0;
-      const ddLabels = [];
-      const ddPcts = [];
-
-      trades.forEach((t, i) => {
-        const pnl = Number(t.pnl) || 0;
-        const r = computeTradeR(t);
-        netPnl += pnl;
-        rList.push(r);
-
-        if (pnl > 0.01) { wins++; grossWin += pnl; }
-        else if (pnl < -0.01) { losses++; grossLoss += Math.abs(pnl); }
-
-        eq += pnl;
-        if (eq > peak) peak = eq;
-        const ddUsd = peak - eq;
-        if (ddUsd > maxDdUsd) maxDdUsd = ddUsd;
-        const ddPct = peak > 0 ? -(ddUsd / peak) * 100 : 0;
-        ddLabels.push(`#${i + 1}`);
-        ddPcts.push(Number(ddPct.toFixed(2)));
-
-        if (t.opened_at && t.closed_at) {
-          const diff = new Date(t.closed_at) - new Date(t.opened_at);
-          if (diff > 0) { totalDurationMs += diff; durCount++; }
-        }
-      });
-
-      const winRate = n > 0 ? (wins / n) * 100 : 0;
-      const pf = grossLoss > 0 ? grossWin / grossLoss : grossWin > 0 ? 99.9 : 0;
-      const avgWin = wins > 0 ? grossWin / wins : 0;
-      const avgLoss = losses > 0 ? grossLoss / losses : 0;
-      const payoff = avgLoss > 0 ? avgWin / avgLoss : 0;
-
-      const meanR = n > 0 ? rList.reduce((a, b) => a + b, 0) / n : 0;
-      const varianceR = n > 1 ? rList.reduce((acc, v) => acc + Math.pow(v - meanR, 2), 0) / (n - 1) : 0;
-      const stdR = Math.sqrt(varianceR);
-
-      const negRs = rList.filter((r) => r < 0);
-      const downVar = negRs.length > 0 ? negRs.reduce((acc, v) => acc + v * v, 0) / negRs.length : 0;
-      const downStd = Math.sqrt(downVar);
-
-      const sqn = stdR > 0 ? Math.sqrt(Math.min(100, n)) * (meanR / stdR) : 0;
-      const sharpe = stdR > 0 ? meanR / stdR : 0;
-      const sortino = downStd > 0 ? meanR / downStd : 0;
-      const recovery = maxDdUsd > 0 ? netPnl / maxDdUsd : netPnl > 0 ? 99.9 : 0;
-
-      const wProb = n > 0 ? wins / n : 0;
-      const kellyRaw = payoff > 0 ? (wProb - (1 - wProb) / payoff) * 100 : 0;
-      const kellyClamped = Math.max(0, kellyRaw);
-
-      let sqnGrade = 'Belajar';
-      if (sqn >= 5.0) sqnGrade = 'Holy Grail';
-      else if (sqn >= 3.0) sqnGrade = 'Superb';
-      else if (sqn >= 2.0) sqnGrade = 'Bagus';
-      else if (sqn >= 1.6) sqnGrade = 'Layak';
-
-      const avgMins = durCount > 0 ? Math.round(totalDurationMs / durCount / 60000) : 0;
-      const durText = durCount === 0 ? '-' : avgMins >= 60 ? `${(avgMins / 60).toFixed(1)} jam` : `${avgMins} mnt`;
-
-      setText('el-kpi-pnl', formatMoney(netPnl));
-      setText('el-kpi-wr', `${winRate.toFixed(1)}%`);
-      setText('el-kpi-pf', pf >= 99 ? '∞' : pf.toFixed(2));
-      setText('el-kpi-duration', durText);
-
-      setText('el-sqn-val', sqn.toFixed(2));
-      setText('el-sqn-grade', sqnGrade);
-      setText('el-sharpe-val', sharpe.toFixed(2));
-      setText('el-sortino-val', sortino.toFixed(2));
-      setText('el-recovery-val', recovery >= 99 ? '∞' : recovery.toFixed(2));
-      setText('el-payoff-val', payoff.toFixed(2));
-      setText('el-kelly-val', `${kellyClamped.toFixed(1)}%`);
-      setText('el-half-kelly', `Half-Kelly Aman: ${(kellyClamped / 2).toFixed(1)}%`);
-      setText('el-max-dd-usd', `Max DD: -$${maxDdUsd.toFixed(2)}`);
-
-      renderEdgeLabCharts(ddLabels, ddPcts, rList);
-      renderEdgeLabTables(trades);
-    }
-
-    function renderEdgeLabCharts(ddLabels, ddPcts, rList) {
-      if (typeof Chart === 'undefined') return;
-
-      const ddCtx = document.getElementById('elDrawdownChart')?.getContext('2d');
-      if (ddCtx) {
-        if (elDrawdownChartInst) elDrawdownChartInst.destroy();
-        elDrawdownChartInst = new Chart(ddCtx, {
-          type: 'line',
-          data: {
-            labels: ddLabels,
-            datasets: [{
-              label: 'Drawdown (%)',
-              data: ddPcts,
-              borderColor: '#f43f5e',
-              backgroundColor: 'rgba(244, 63, 94, 0.16)',
-              fill: true,
-              tension: 0.2,
-              pointRadius: 0,
-              borderWidth: 2
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { grid: { display: false }, ticks: { color: '#94a3b8', maxTicksLimit: 8 } },
-              y: { max: 0, grid: { color: 'rgba(51,65,85,0.25)' }, ticks: { color: '#94a3b8' } }
-            }
-          }
-        });
-      }
-
-      const distCtx = document.getElementById('elDistChart')?.getContext('2d');
-      if (distCtx) {
-        if (elDistChartInst) elDistChartInst.destroy();
-        const buckets = ['<-2R', '-2R..-1R', '-1R..0R', '0..1R', '1R..2R', '>2R'];
-        const counts = [0, 0, 0, 0, 0, 0];
-        rList.forEach((r) => {
-          if (r < -2) counts[0]++;
-          else if (r < -1) counts[1]++;
-          else if (r < 0) counts[2]++;
-          else if (r < 1) counts[3]++;
-          else if (r < 2) counts[4]++;
-          else counts[5]++;
-        });
-
-        elDistChartInst = new Chart(distCtx, {
-          type: 'bar',
-          data: {
-            labels: buckets,
-            datasets: [{
-              data: counts,
-              backgroundColor: ['#be123c', '#f43f5e', '#fb7185', '#38bdf8', '#10b981', '#059669'],
-              borderRadius: 5
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { grid: { display: false }, ticks: { color: '#cbd5e1', font: { size: 10 } } },
-              y: { grid: { color: 'rgba(51,65,85,0.25)' }, ticks: { color: '#94a3b8', precision: 0 } }
-            }
-          }
-        });
-      }
-    }
-
-    function buildBreakdownRows(trades, keyFn, metricMode = 'R') {
-      const groups = {};
-      trades.forEach((t) => {
-        const k = keyFn(t) || 'Lainnya';
-        if (!groups[k]) groups[k] = { count: 0, wins: 0, grossWin: 0, grossLoss: 0, pnl: 0, sumR: 0 };
-        const g = groups[k];
-        const pnl = Number(t.pnl) || 0;
-        g.count++;
-        g.pnl += pnl;
-        g.sumR += computeTradeR(t);
-        if (pnl > 0.01) { g.wins++; g.grossWin += pnl; }
-        else if (pnl < -0.01) { g.grossLoss += Math.abs(pnl); }
-      });
-
-      const entries = Object.entries(groups).sort((a, b) => b[1].pnl - a[1].pnl);
-      if (entries.length === 0) {
-        return '<tr><td colspan="5" class="py-4 text-center text-slate-400">Belum ada data pada filter ini.</td></tr>';
-      }
-
-      return entries.map(([label, g]) => {
-        const wr = g.count > 0 ? (g.wins / g.count) * 100 : 0;
-        const pf = g.grossLoss > 0 ? g.grossWin / g.grossLoss : g.grossWin > 0 ? 99 : 0;
-        const avgR = g.count > 0 ? g.sumR / g.count : 0;
-        const exp = g.count > 0 ? g.pnl / g.count : 0;
-        let col4 = `${avgR >= 0 ? '+' : ''}${avgR.toFixed(2)}R`;
-        if (metricMode === 'PF') col4 = pf >= 99 ? '∞' : pf.toFixed(2);
-        if (metricMode === 'EXP') col4 = formatMoney(exp);
-
-        return `
-          <tr>
-            <td class="py-2 font-medium text-slate-200">
-              <div>${escapeHtml(label)}</div>
-              <div class="w-24 h-1 bg-slate-800 rounded-full overflow-hidden mt-1">
-                <div class="h-full bg-emerald-400" style="width:${Math.min(100, wr)}%"></div>
-              </div>
-            </td>
-            <td class="py-2 text-right num-mono text-slate-300">${g.count}</td>
-            <td class="py-2 text-right num-mono text-slate-200">${wr.toFixed(1)}%</td>
-            <td class="py-2 text-right num-mono text-cyan-300">${col4}</td>
-            <td class="py-2 text-right num-mono font-bold ${g.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(g.pnl)}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderEdgeLabTables(trades) {
-      const daysId = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      const setHtml = (id, html) => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = html;
-      };
-      setHtml('breakdown-setup-body', buildBreakdownRows(trades, (t) => t.setup_tag || 'Tanpa Setup', 'R'));
-      setHtml('breakdown-session-body', buildBreakdownRows(trades, (t) => t.session_name || 'Unknown', 'PF'));
-      setHtml('breakdown-symbol-body', buildBreakdownRows(trades, (t) => (t.symbol || '').toUpperCase(), 'EXP'));
-      setHtml('breakdown-emotion-body', buildBreakdownRows(trades, (t) => t.emotion_tag || 'Netral', 'EXP'));
-      setHtml('breakdown-day-body', buildBreakdownRows(trades, (t) => {
-        const d = new Date(t.closed_at || t.opened_at);
-        return isNaN(d.getTime()) ? 'Unknown' : daysId[d.getDay()];
-      }, 'PF'));
-      setHtml('breakdown-side-body', buildBreakdownRows(trades, (t) => (t.side || 'BUY').toUpperCase(), 'R'));
     }
 
     function changeCalendarMonth(delta) {
       calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + delta, 1);
-      renderCalendar();
+      renderCalendar(getFilteredTrades());
     }
 
-    function renderCalendar() {
+    function renderCalendar(trades) {
       const grid = document.getElementById('calendar-grid');
-      const label = document.getElementById('calendar-month-label');
-      if (!grid || !label) return;
-
+      if (!grid) return;
       const year = calendarViewDate.getFullYear();
       const month = calendarViewDate.getMonth();
-      label.textContent = calendarViewDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      setText('calendar-month-label', calendarViewDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }));
 
       const dailyStats = {};
-      getFilteredTrades().forEach((t) => {
+      trades.forEach((t) => {
         const d = new Date(t.closed_at || t.opened_at);
-        if (d.getFullYear() === year && d.getMonth() === month) {
+        if (!isNaN(d.getTime()) && d.getFullYear() === year && d.getMonth() === month) {
           const day = d.getDate();
           if (!dailyStats[day]) dailyStats[day] = { pnl: 0, count: 0 };
           dailyStats[day].pnl += Number(t.pnl) || 0;
@@ -1844,7 +1458,7 @@
       let cells = '';
 
       for (let i = 0; i < firstDay; i++) {
-        cells += '<div class="h-16 sm:h-20 rounded-xl bg-slate-900/30 border border-slate-800/40"></div>';
+        cells += '<div class="h-12 sm:h-14 rounded-lg bg-slate-900/30 border border-slate-800/40"></div>';
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
@@ -1852,82 +1466,631 @@
         let cls = 'bg-slate-900/60 border-slate-800/70 text-slate-400';
         let info = '';
         if (st) {
-          if (st.pnl > 0) cls = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
-          else if (st.pnl < 0) cls = 'bg-rose-500/15 border-rose-500/40 text-rose-300';
-          else cls = 'bg-slate-800/80 border-slate-700 text-slate-200';
-          info = `<div class="font-bold num-mono text-[11px] sm:text-xs mt-1">${formatMoney(st.pnl)}</div><div class="text-[10px] opacity-80">${st.count} trade</div>`;
+          if (st.pnl > 0.005) {
+            cls = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200';
+            info = `<div class="text-[9px] sm:text-[10px] font-bold num-mono text-emerald-400 truncate">+${Math.round(st.pnl)}$</div>`;
+          } else if (st.pnl < -0.005) {
+            cls = 'bg-rose-500/15 border-rose-500/40 text-rose-200';
+            info = `<div class="text-[9px] sm:text-[10px] font-bold num-mono text-rose-400 truncate">${Math.round(st.pnl)}$</div>`;
+          } else {
+            cls = 'bg-slate-800/70 border-slate-700 text-slate-300';
+            info = '<div class="text-[9px] font-mono text-slate-400">$0</div>';
+          }
         }
-        cells += `<div class="heatmap-cell h-16 sm:h-20 rounded-xl border p-2 flex flex-col justify-between ${cls}"><span class="text-xs font-bold">${day}</span><div>${info}</div></div>`;
+        cells += `<div class="heatmap-cell h-12 sm:h-14 rounded-lg border p-1.5 flex flex-col justify-between ${cls}" title="${st ? formatMoney(st.pnl) + ' (' + st.count + ' trade)' : 'Tidak ada transaksi'}"><span class="text-[10px] font-bold leading-none">${day}</span><div>${info}</div></div>`;
       }
       grid.innerHTML = cells;
     }
 
-    function refreshFrequentSetupSuggestions() {
-      const freq = {};
-      allTrades.forEach((t) => {
-        const tag = (t.setup_tag || '').trim();
-        if (tag && tag !== 'MT5 Auto-Sync' && tag !== 'Account Meta') {
-          freq[tag] = (freq[tag] || 0) + 1;
+    function renderEdgeInsights(trades, winRate, pf, exp) {
+      const container = document.getElementById('edge-insights-container');
+      if (!container) return;
+      if (!trades.length) {
+        container.innerHTML = '<div class="col-span-3 text-slate-400 py-2">Belum ada transaksi pada periode ini. Catat atau sinkronkan transaksi MT5 untuk melihat rekomendasi otomatis.</div>';
+        return;
+      }
+
+      const bySetup = {};
+      trades.forEach((t) => {
+        const key = t.setup_tag || 'Tanpa Setup';
+        if (!bySetup[key]) bySetup[key] = { pnl: 0, count: 0 };
+        bySetup[key].pnl += Number(t.pnl) || 0;
+        bySetup[key].count++;
+      });
+      const bestSetup = Object.entries(bySetup).sort((a, b) => b[1].pnl - a[1].pnl)[0];
+
+      container.innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-emerald-400 font-bold mb-1">Setup Paling Menguntungkan</div>
+          <p class="text-slate-300">Strategi <strong>${escapeHtml(bestSetup[0])}</strong> menghasilkan <strong>${formatMoney(bestSetup[1].pnl)}</strong> dari ${bestSetup[1].count} trade.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-cyan-400 font-bold mb-1">Kualitas Ekspektasi</div>
+          <p class="text-slate-300">Ekspektasi bersih rata-rata <strong>${formatMoney(exp)}</strong> per transaksi dengan Win Rate <strong>${winRate.toFixed(1)}%</strong>.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-amber-400 font-bold mb-1">Konsistensi Profit Factor</div>
+          <p class="text-slate-300">Profit Factor tercatat <strong>${pf >= 99 ? '∞' : pf.toFixed(2)}</strong>. Pertahankan ukuran lot konsisten sesuai batas risiko.</p>
+        </div>
+      `;
+    }
+
+    function setupHistoryInfiniteScroll() {
+      const sentinel = document.getElementById('history-scroll-sentinel');
+      if (!sentinel || typeof IntersectionObserver === 'undefined') return;
+      if (historyObserver) historyObserver.disconnect();
+      historyObserver = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          const total = getSearchedFilteredTrades().length;
+          if (historyVisibleLimit < total) loadMoreHistoryRows();
+        }
+      }, { rootMargin: '120px' });
+      historyObserver.observe(sentinel);
+    }
+
+    function getSearchedFilteredTrades() {
+      const q = (document.getElementById('search-trades')?.value || '').trim().toLowerCase();
+      const base = getFilteredTrades();
+      if (!q) return base;
+      return base.filter((t) => {
+        const meta = parseTradeMeta(t);
+        return (
+          (t.symbol || '').toLowerCase().includes(q) ||
+          (t.setup_tag || '').toLowerCase().includes(q) ||
+          (t.session_name || '').toLowerCase().includes(q) ||
+          (t.emotion_tag || '').toLowerCase().includes(q) ||
+          (meta.text || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function loadMoreHistoryRows() {
+      historyVisibleLimit += HISTORY_PAGE_SIZE;
+      renderHistoryTable();
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('trades-table-body');
+      const pageBar = document.getElementById('history-pagination-bar');
+      if (!tbody) return;
+
+      const list = getSearchedFilteredTrades();
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada transaksi ditemukan.</td></tr>';
+        if (pageBar) pageBar.classList.add('hidden');
+        return;
+      }
+
+      const slice = list.slice(0, historyVisibleLimit);
+      tbody.innerHTML = slice.map((t) => {
+        const pnl = Number(t.pnl) || 0;
+        const rMult = getTradeRMultiple(t);
+        const sideCls = (t.side || '').toUpperCase() === 'BUY'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        const pnlCls = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const safeId = escapeHtml(String(t.id));
+
+        return `
+          <tr class="hover:bg-slate-900/70 transition">
+            <td class="py-2.5 px-3 num-mono text-slate-300 whitespace-nowrap">${formatLocalDateTime(t.closed_at || t.opened_at)}</td>
+            <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(t.symbol || '-')}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${sideCls}">${escapeHtml(t.side || '-')}</span></td>
+            <td class="py-2.5 px-3 text-right num-mono text-slate-300">${Number(t.lot_size || 0).toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right num-mono text-slate-300 whitespace-nowrap">${Number(t.entry_price || 0)} &rarr; ${Number(t.exit_price || 0)}</td>
+            <td class="py-2.5 px-3 text-right num-mono ${rMult >= 0 ? 'text-cyan-300' : 'text-rose-300'}">${rMult >= 0 ? '+' : ''}${rMult.toFixed(2)}R</td>
+            <td class="py-2.5 px-3">
+              <div class="text-slate-200 font-medium">${escapeHtml(t.setup_tag || '-')}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(t.session_name || '-')}</div>
+            </td>
+            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(t.emotion_tag || '-')}</td>
+            <td class="py-2.5 px-3 text-right font-bold num-mono ${pnlCls}">${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <button type="button" onclick="openReplayModal('${safeId}')" title="Chart Replay" class="p-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 mr-1">
+                <i data-lucide="candlestick-chart" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="openTradeModal('${safeId}')" title="Edit Trade" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 mr-1">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="deleteTrade('${safeId}')" title="Hapus" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (pageBar) {
+        pageBar.classList.remove('hidden');
+        setText('history-page-info', `Menampilkan ${slice.length} dari ${list.length} transaksi`);
+        const btnMore = document.getElementById('btn-load-more-history');
+        if (btnMore) btnMore.classList.toggle('hidden', slice.length >= list.length);
+      }
+
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        try { lucide.createIcons(); } catch (e) {}
+      }
+    }
+
+    function resetEdgeLabFilters() {
+      ['el-period', 'el-symbol', 'el-setup', 'el-session'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = 'ALL';
+      });
+      renderEdgeLab();
+    }
+
+    function renderEdgeLab() {
+      const period = document.getElementById('el-period')?.value || 'ALL';
+      const symbol = document.getElementById('el-symbol')?.value || 'ALL';
+      const setup = document.getElementById('el-setup')?.value || 'ALL';
+      const session = document.getElementById('el-session')?.value || 'ALL';
+
+      let list = filterTradesByPeriod(allTrades, period);
+      if (symbol !== 'ALL') list = list.filter((t) => (t.symbol || '').toUpperCase() === symbol);
+      if (setup !== 'ALL') list = list.filter((t) => (t.setup_tag || '') === setup);
+      if (session !== 'ALL') list = list.filter((t) => (t.session_name || '') === session);
+
+      const chrono = [...list].sort((a, b) => new Date(a.closed_at || a.opened_at) - new Date(b.closed_at || b.opened_at));
+      setText('el-sample-info', `Sampel Analisis: ${chrono.length} transaksi`);
+
+      let netPnl = 0;
+      let grossW = 0;
+      let grossL = 0;
+      let wins = 0;
+      let losses = 0;
+      let durSumMs = 0;
+      let durCount = 0;
+      const rValues = [];
+
+      let runEq = startingBalance || 10000;
+      let peakEq = runEq;
+      let maxDdUsd = 0;
+      const ddLabels = [];
+      const ddSeries = [];
+
+      chrono.forEach((t, idx) => {
+        const pnl = Number(t.pnl) || 0;
+        netPnl += pnl;
+        runEq += pnl;
+        if (runEq > peakEq) peakEq = runEq;
+        const ddUsd = peakEq - runEq;
+        if (ddUsd > maxDdUsd) maxDdUsd = ddUsd;
+        const ddPct = peakEq > 0 ? -(ddUsd / peakEq) * 100 : 0;
+        ddLabels.push(`#${idx + 1}`);
+        ddSeries.push(Number(ddPct.toFixed(2)));
+
+        rValues.push(getTradeRMultiple(t));
+        if (pnl > 0.005) { wins++; grossW += pnl; }
+        else if (pnl < -0.005) { losses++; grossL += Math.abs(pnl); }
+
+        if (t.opened_at && t.closed_at) {
+          const diff = new Date(t.closed_at) - new Date(t.opened_at);
+          if (diff > 0) { durSumMs += diff; durCount++; }
         }
       });
-      const sorted = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 8);
-      const datalist = document.getElementById('setup-dynamic-list');
-      const chips = document.getElementById('setup-frequent-chips');
-      if (datalist) {
-        datalist.innerHTML = sorted.map(([name]) => `<option value="${escapeHtml(name)}"></option>`).join('');
+
+      const n = chrono.length;
+      const wr = n > 0 ? (wins / n) * 100 : 0;
+      const pf = grossL > 0 ? grossW / grossL : grossW > 0 ? 99.9 : 0;
+      const avgWin = wins > 0 ? grossW / wins : 0;
+      const avgLoss = losses > 0 ? grossL / losses : 0;
+      const payoff = avgLoss > 0 ? avgWin / avgLoss : 0;
+      const wProb = n > 0 ? wins / n : 0;
+      const kelly = payoff > 0 ? Math.max(0, (wProb - (1 - wProb) / payoff) * 100) : 0;
+      const recovery = maxDdUsd > 0 ? netPnl / maxDdUsd : 0;
+
+      const meanR = n > 0 ? rValues.reduce((a, b) => a + b, 0) / n : 0;
+      const stdR = n > 1 ? Math.sqrt(rValues.reduce((s, r) => s + Math.pow(r - meanR, 2), 0) / (n - 1)) : 0;
+      const downR = rValues.filter((r) => r < 0);
+      const downDev = downR.length > 0 ? Math.sqrt(downR.reduce((s, r) => s + r * r, 0) / downR.length) : 0;
+      const sharpe = stdR > 0 ? meanR / stdR : 0;
+      const sortino = downDev > 0 ? meanR / downDev : 0;
+      const sqn = stdR > 0 ? Math.sqrt(Math.min(n, 100)) * (meanR / stdR) : 0;
+
+      setText('el-kpi-pnl', (netPnl >= 0 ? '+' : '') + formatMoney(netPnl));
+      setText('el-kpi-wr', `${wr.toFixed(1)}%`);
+      setText('el-kpi-pf', pf >= 99 ? '∞' : pf.toFixed(2));
+      setText('el-kpi-duration', durCount > 0 ? `${Math.round(durSumMs / durCount / 60000)} mnt` : '-');
+
+      setText('el-sqn-val', sqn.toFixed(2));
+      setText('el-sqn-grade', sqn >= 3 ? 'Superb' : sqn >= 2 ? 'Baik' : sqn >= 1.5 ? 'Rata-rata' : 'Perlu Evaluasi');
+      setText('el-sharpe-val', sharpe.toFixed(2));
+      setText('el-sortino-val', sortino.toFixed(2));
+      setText('el-recovery-val', recovery.toFixed(2));
+      setText('el-max-dd-usd', `Max DD: -${formatMoney(maxDdUsd)}`);
+      setText('el-payoff-val', payoff.toFixed(2));
+      setText('el-kelly-val', `${kelly.toFixed(1)}%`);
+      setText('el-half-kelly', `Half-Kelly Aman: ${(kelly / 2).toFixed(1)}%`);
+
+      renderEdgeLabCharts(ddLabels, ddSeries, rValues);
+      renderEdgeLabBreakdowns(chrono);
+    }
+
+    function renderEdgeLabCharts(ddLabels, ddSeries, rValues) {
+      const ddCtx = document.getElementById('elDrawdownChart');
+      if (ddCtx && typeof Chart !== 'undefined') {
+        destroyChart('elDd');
+        chartInstances.elDd = new Chart(ddCtx, {
+          type: 'line',
+          data: {
+            labels: ddLabels,
+            datasets: [{
+              data: ddSeries,
+              borderColor: '#f43f5e',
+              backgroundColor: 'rgba(244, 63, 94, 0.16)',
+              fill: true,
+              tension: 0.2,
+              pointRadius: 0,
+              borderWidth: 1.8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#64748b', maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } },
+              y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } }
+            }
+          }
+        });
       }
-      if (chips) {
-        chips.innerHTML = sorted.map(([name, cnt]) =>
-          `<button type="button" onclick="document.getElementById('f-setup').value='${escapeHtml(name)}'" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 text-[11px] text-slate-300 hover:text-emerald-200 transition">${escapeHtml(name)} (${cnt})</button>`
-        ).join('');
+
+      const distCtx = document.getElementById('elDistChart');
+      if (distCtx && typeof Chart !== 'undefined') {
+        destroyChart('elDist');
+        const buckets = ['<-2R', '-2..-1R', '-1..0R', '0..1R', '1..2R', '>2R'];
+        const counts = [0, 0, 0, 0, 0, 0];
+        rValues.forEach((r) => {
+          if (r < -2) counts[0]++;
+          else if (r < -1) counts[1]++;
+          else if (r < 0) counts[2]++;
+          else if (r <= 1) counts[3]++;
+          else if (r <= 2) counts[4]++;
+          else counts[5]++;
+        });
+        chartInstances.elDist = new Chart(distCtx, {
+          type: 'bar',
+          data: {
+            labels: buckets,
+            datasets: [{
+              data: counts,
+              backgroundColor: ['#e11d48', '#f43f5e', '#fb7185', '#34d399', '#10b981', '#059669'],
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+              y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } }
+            }
+          }
+        });
       }
     }
 
-    function openTradeModal(tradeId = null) {
-      const modal = document.getElementById('trade-modal');
-      if (!modal) return;
-      refreshFrequentSetupSuggestions();
+    function buildBreakdownHtml(trades, keyFn, mode = 'AVG_R') {
+      const map = {};
+      trades.forEach((t) => {
+        const k = keyFn(t) || 'Lainnya';
+        if (!map[k]) map[k] = { count: 0, wins: 0, pnl: 0, grossW: 0, grossL: 0, rSum: 0 };
+        const pnl = Number(t.pnl) || 0;
+        map[k].count++;
+        map[k].pnl += pnl;
+        map[k].rSum += getTradeRMultiple(t);
+        if (pnl > 0.005) { map[k].wins++; map[k].grossW += pnl; }
+        else if (pnl < -0.005) { map[k].grossL += Math.abs(pnl); }
+      });
 
-      const tzBadge = document.getElementById('form-chart-tz-badge');
-      if (tzBadge) tzBadge.textContent = `Zona Waktu: ${LOCAL_TZ_NAME}`;
+      const entries = Object.entries(map).sort((a, b) => b[1].pnl - a[1].pnl);
+      if (!entries.length) {
+        return '<tr><td colspan="5" class="py-4 text-center text-slate-500">Belum ada data</td></tr>';
+      }
 
-      const t = tradeId ? allTrades.find((item) => String(item.id) === String(tradeId)) : null;
-      const meta = parseTradeMeta(t);
+      return entries.map(([label, st]) => {
+        const wr = st.count > 0 ? (st.wins / st.count) * 100 : 0;
+        const pf = st.grossL > 0 ? st.grossW / st.grossL : st.grossW > 0 ? 99 : 0;
+        const avgR = st.count > 0 ? st.rSum / st.count : 0;
+        const exp = st.count > 0 ? st.pnl / st.count : 0;
+        const midCol = mode === 'PF' ? (pf >= 99 ? '∞' : pf.toFixed(2)) : mode === 'EXP' ? formatMoney(exp) : `${avgR.toFixed(2)}R`;
+        const pnlCls = st.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
 
-      document.getElementById('f-id').value = t ? t.id : '';
-      document.getElementById('f-symbol').value = t ? t.symbol : 'XAUUSD';
-      document.getElementById('f-side').value = t ? (t.side || 'BUY').toUpperCase() : 'BUY';
-      document.getElementById('f-lot').value = t ? (t.lot_size || 0.1) : 0.1;
-      document.getElementById('f-entry').value = t ? (t.entry_price || '') : '';
-      document.getElementById('f-exit').value = t ? (t.exit_price || '') : '';
-      document.getElementById('f-sl').value = meta.sl || '';
-      document.getElementById('f-tp').value = meta.tp || '';
-      document.getElementById('f-opened').value = toLocalDatetimeInputValue(t ? t.opened_at : null);
-      document.getElementById('f-closed').value = toLocalDatetimeInputValue(t ? t.closed_at : null);
-      document.getElementById('f-pnl').value = t ? (t.pnl || 0) : '';
-      document.getElementById('f-session').value = t && t.session_name ? t.session_name : 'London';
-      document.getElementById('f-emotion').value = t && t.emotion_tag ? t.emotion_tag : 'Tenang & Disiplin';
-      document.getElementById('f-setup').value = t && t.setup_tag ? t.setup_tag : '';
-      document.getElementById('f-notes').value = meta.text || '';
-
-      modal.classList.remove('hidden');
-      refreshFormChartNow();
+        return `
+          <tr>
+            <td class="py-2 font-medium text-slate-200">${escapeHtml(label)}</td>
+            <td class="py-2 text-right num-mono text-slate-300">${st.count}</td>
+            <td class="py-2 text-right num-mono text-cyan-300">${wr.toFixed(0)}%</td>
+            <td class="py-2 text-right num-mono text-slate-300">${midCol}</td>
+            <td class="py-2 text-right font-bold num-mono ${pnlCls}">${st.pnl >= 0 ? '+' : ''}${formatMoney(st.pnl)}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
-    function closeTradeModal() {
-      document.getElementById('trade-modal')?.classList.add('hidden');
+    function renderEdgeLabBreakdowns(trades) {
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      setHtml('breakdown-setup-body', buildBreakdownHtml(trades, (t) => t.setup_tag || 'Tanpa Setup', 'AVG_R'));
+      setHtml('breakdown-session-body', buildBreakdownHtml(trades, (t) => t.session_name || 'Lainnya', 'PF'));
+      setHtml('breakdown-symbol-body', buildBreakdownHtml(trades, (t) => (t.symbol || 'UNKNOWN').toUpperCase(), 'EXP'));
+      setHtml('breakdown-emotion-body', buildBreakdownHtml(trades, (t) => t.emotion_tag || 'Tenang & Disiplin', 'EXP'));
+      setHtml('breakdown-day-body', buildBreakdownHtml(trades, (t) => {
+        const d = new Date(t.closed_at || t.opened_at);
+        return isNaN(d.getTime()) ? 'Lainnya' : days[d.getDay()];
+      }, 'PF'));
+      setHtml('breakdown-side-body', buildBreakdownHtml(trades, (t) => (t.side || 'BUY').toUpperCase(), 'AVG_R'));
     }
 
-    function scheduleFormChartRefresh() {
-      clearTimeout(formChartDebounceTimer);
-      formChartDebounceTimer = setTimeout(refreshFormChartNow, 250);
+    // ==================== CHART ENGINE (RSI 9, STOCH 14,3,3 & ZONA KOTAK) ====================
+    function computeRsiSeries(candles, period = 9) {
+      const out = [];
+      if (candles.length <= period) return out;
+      let gains = 0;
+      let losses = 0;
+      for (let i = 1; i <= period; i++) {
+        const diff = candles[i].close - candles[i - 1].close;
+        if (diff >= 0) gains += diff;
+        else losses += Math.abs(diff);
+      }
+      let avgGain = gains / period;
+      let avgLoss = losses / period;
+      for (let i = period; i < candles.length; i++) {
+        if (i > period) {
+          const diff = candles[i].close - candles[i - 1].close;
+          const g = diff > 0 ? diff : 0;
+          const l = diff < 0 ? Math.abs(diff) : 0;
+          avgGain = (avgGain * (period - 1) + g) / period;
+          avgLoss = (avgLoss * (period - 1) + l) / period;
+        }
+        const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
+        const rsi = avgLoss === 0 ? 100 : 100 - 100 / (1 + rs);
+        out.push({ time: candles[i].time, value: Number(rsi.toFixed(2)) });
+      }
+      return out;
+    }
+
+    function computeStochasticSeries(candles, kLen = 14, smoothK = 3, smoothD = 3) {
+      const rawK = [];
+      for (let i = kLen - 1; i < candles.length; i++) {
+        let low = Infinity;
+        let high = -Infinity;
+        for (let j = i - kLen + 1; j <= i; j++) {
+          if (candles[j].low < low) low = candles[j].low;
+          if (candles[j].high > high) high = candles[j].high;
+        }
+        const k = high === low ? 50 : ((candles[i].close - low) / (high - low)) * 100;
+        rawK.push({ time: candles[i].time, value: k });
+      }
+      const kLine = [];
+      for (let i = smoothK - 1; i < rawK.length; i++) {
+        let sum = 0;
+        for (let j = i - smoothK + 1; j <= i; j++) sum += rawK[j].value;
+        kLine.push({ time: rawK[i].time, value: Number((sum / smoothK).toFixed(2)) });
+      }
+      const dLine = [];
+      for (let i = smoothD - 1; i < kLine.length; i++) {
+        let sum = 0;
+        for (let j = i - smoothD + 1; j <= i; j++) sum += kLine[j].value;
+        dLine.push({ time: kLine[i].time, value: Number((sum / smoothD).toFixed(2)) });
+      }
+      return { kLine, dLine };
+    }
+
+    function generateSyntheticCandles(trade, tf) {
+      const stepSec = tf === 'M5' ? 300 : tf === 'M15' ? 900 : tf === 'H4' ? 14400 : 3600;
+      const entry = Number(trade.entry_price) || 2650;
+      const exit = Number(trade.exit_price) || entry;
+      const meta = parseTradeMeta(trade);
+      const sl = Number(meta.sl) || 0;
+      const tp = Number(meta.tp) || 0;
+      const openTs = Math.floor(new Date(trade.opened_at || Date.now() - 4 * 3600000).getTime() / 1000);
+      const closeTs = Math.max(openTs + stepSec * 2, Math.floor(new Date(trade.closed_at || Date.now()).getTime() / 1000));
+
+      const totalBars = 110;
+      const exitIdx = 88;
+      const spanBars = Math.min(28, Math.max(4, Math.round((closeTs - openTs) / stepSec)));
+      const entryIdx = Math.max(25, exitIdx - spanBars);
+      const startTs = Math.floor(openTs / stepSec) * stepSec - entryIdx * stepSec;
+
+      const prices = [entry, exit];
+      if (sl > 0) prices.push(sl);
+      if (tp > 0) prices.push(tp);
+      const spread = Math.max(entry * 0.002, Math.max(...prices) - Math.min(...prices));
+      const vol = spread * 0.16;
+
+      let seed = Math.abs(Math.round(entry * 100)) + (trade.symbol || 'X').charCodeAt(0);
+      const rand = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      };
+
+      const candles = [];
+      let cur = entry - (exit - entry) * 0.45;
+      for (let i = 0; i < totalBars; i++) {
+        const t = startTs + i * stepSec;
+        let target = cur + (rand() - 0.5) * vol * 1.4;
+        if (i === entryIdx) target = entry;
+        else if (i > entryIdx && i < exitIdx) {
+          const prog = (i - entryIdx) / (exitIdx - entryIdx);
+          target = entry + (exit - entry) * prog + (rand() - 0.5) * vol * 0.8;
+        } else if (i === exitIdx) target = exit;
+
+        const o = cur;
+        const c = target;
+        const h = Math.max(o, c) + rand() * vol * 0.7;
+        const l = Math.min(o, c) - rand() * vol * 0.7;
+        candles.push({
+          time: t,
+          open: Number(o.toFixed(5)),
+          high: Number(h.toFixed(5)),
+          low: Number(l.toFixed(5)),
+          close: Number(c.toFixed(5))
+        });
+        cur = c;
+      }
+      return { candles, entryTime: candles[entryIdx].time, exitTime: candles[exitIdx].time };
+    }
+
+    function renderTradeChartIntoContainer(containerId, trade, tf) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (typeof LightweightCharts === 'undefined') {
+        container.innerHTML = '<div class="p-6 text-center text-slate-400">Library chart tidak tersedia.</div>';
+        return;
+      }
+
+      const { candles, entryTime, exitTime } = generateSyntheticCandles(trade, tf);
+      const entry = Number(trade.entry_price) || 0;
+      const exit = Number(trade.exit_price) || 0;
+      const meta = parseTradeMeta(trade);
+      const sl = Number(meta.sl) || 0;
+      const tp = Number(meta.tp) || 0;
+
+      const chart = LightweightCharts.createChart(container, {
+        width: container.clientWidth || 640,
+        height: container.clientHeight || 380,
+        layout: {
+          background: { color: '#0b1220' },
+          textColor: '#94a3b8',
+          fontSize: 11
+        },
+        grid: {
+          vertLines: { color: 'rgba(51, 65, 85, 0.25)' },
+          horzLines: { color: 'rgba(51, 65, 85, 0.25)' }
+        },
+        localization: {
+          timeFormatter: (unixSec) => {
+            const d = new Date(unixSec * 1000);
+            return d.toLocaleString('id-ID', {
+              day: '2-digit',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+          }
+        },
+        timeScale: {
+          timeVisible: true,
+          secondsVisible: false,
+          borderColor: '#1e293b',
+          tickMarkFormatter: (unixSec) => {
+            const d = new Date(unixSec * 1000);
+            return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          }
+        },
+        rightPriceScale: { borderColor: '#1e293b' }
+      });
+
+      const candleSeries = chart.addCandlestickSeries({
+        upColor: '#10b981',
+        downColor: '#f43f5e',
+        borderVisible: false,
+        wickUpColor: '#10b981',
+        wickDownColor: '#f43f5e'
+      });
+      candleSeries.setData(candles);
+
+      const hasOsc = showRsiIndicator || showStochIndicator;
+      candleSeries.priceScale().applyOptions({
+        scaleMargins: { top: 0.08, bottom: hasOsc ? 0.34 : 0.08 }
+      });
+
+      if (entry > 0) {
+        candleSeries.createPriceLine({ price: entry, color: '#38bdf8', lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: 'ENTRY' });
+      }
+      if (exit > 0) {
+        candleSeries.createPriceLine({ price: exit, color: '#fbbf24', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: 'EXIT' });
+      }
+      if (sl > 0) {
+        candleSeries.createPriceLine({ price: sl, color: '#f43f5e', lineWidth: 2, lineStyle: 1, axisLabelVisible: true, title: 'SL' });
+      }
+      if (tp > 0) {
+        candleSeries.createPriceLine({ price: tp, color: '#10b981', lineWidth: 2, lineStyle: 1, axisLabelVisible: true, title: 'TP' });
+      }
+
+      candleSeries.setMarkers([
+        { time: entryTime, position: 'belowBar', color: '#38bdf8', shape: 'arrowUp', text: `ENTRY ${entry}` },
+        { time: exitTime, position: 'aboveBar', color: '#fbbf24', shape: 'arrowDown', text: `EXIT ${exit}` }
+      ]);
+
+      if (showRsiIndicator) {
+        const rsiSeries = chart.addLineSeries({
+          color: '#22d3ee',
+          lineWidth: 1.6,
+          priceScaleId: 'osc',
+          title: 'RSI(9)'
+        });
+        rsiSeries.setData(computeRsiSeries(candles, 9));
+      }
+
+      if (showStochIndicator) {
+        const { kLine, dLine } = computeStochasticSeries(candles, 14, 3, 3);
+        const kSeries = chart.addLineSeries({ color: '#c084fc', lineWidth: 1.4, priceScaleId: 'osc', title: '%K' });
+        const dSeries = chart.addLineSeries({ color: '#f59e0b', lineWidth: 1.2, priceScaleId: 'osc', title: '%D' });
+        kSeries.setData(kLine);
+        dSeries.setData(dLine);
+      }
+
+      if (hasOsc) {
+        chart.priceScale('osc').applyOptions({
+          scaleMargins: { top: 0.72, bottom: 0.02 }
+        });
+      }
+
+      // Overlay Kotak Zona TP, SL, dan Entry -> Exit yang Jelas
+      const overlay = document.createElement('div');
+      overlay.className = 'pointer-events-none absolute inset-0 overflow-hidden z-10';
+      container.appendChild(overlay);
+
+      const drawZoneBoxes = () => {
+        overlay.innerHTML = '';
+        const x1Raw = chart.timeScale().timeToCoordinate(entryTime);
+        const x2Raw = chart.timeScale().timeToCoordinate(exitTime);
+        if (x1Raw === null && x2Raw === null) return;
+        const leftX = Math.max(8, Math.min(x1Raw ?? 60, x2Raw ?? (container.clientWidth - 90)));
+        const rightX = Math.min(container.clientWidth - 70, Math.max(x1Raw ?? 60, x2Raw ?? (container.clientWidth - 90)));
+        const width = Math.max(48, rightX - leftX);
+
+        const yEntry = entry > 0 ? candleSeries.priceToCoordinate(entry) : null;
+        const yExit = exit > 0 ? candleSeries.priceToCoordinate(exit) : null;
+        const ySl = sl > 0 ? candleSeries.priceToCoordinate(sl) : null;
+        const yTp = tp > 0 ? candleSeries.priceToCoordinate(tp) : null;
+
+        const addBox = (yA, yB, bg, border, label) => {
+          if (yA === null || yB === null) return;
+          const top = Math.min(yA, yB);
+          const height = Math.max(6, Math.abs(yB - yA));
+          const div = document.createElement('div');
+          div.style.cssText = `position:absolute;left:${leftX}px;top:${top}px;width:${width}px;height:${height}px;background:${bg};border:1.5px solid ${border};border-radius:5px;`;
+          if (label) {
+            const tag = document.createElement('span');
+            tag.textContent = label;
+            tag.style.cssText = `position:absolute;left:5px;top:2px;font-size:9px;font-weight:700;color:${border};background:rgba(11,18,32,0.82);padding:0 4px;border-radius:3px;font-family:monospace;`;
+            div.appendChild(tag);
+          }
+          overlay.appendChild(div);
+        };
+
+        addBox(yEntry, yTp, 'rgba(16, 185, 129, 0.18)', '#10b981', tp > 0 ? `TP ${tp}` : '');
+        addBox(yEntry, ySl, 'rgba(244, 63, 94, 0.18)', '#f43f5e', sl > 0 ? `SL ${sl}` : '');
+        addBox(yEntry, yExit, 'rgba(56, 189, 248, 0.16)', '#38bdf8', entry > 0 ? `ENTRY ${entry} → EXIT ${exit}` : '');
+      };
+
+      drawZoneBoxes();
+      chart.timeScale().subscribeVisibleLogicalRangeChange(drawZoneBoxes);
+      chart.timeScale().fitContent();
     }
 
     function setFormChartTimeframe(tf) {
-      activeChartTimeframe = tf;
-      document.querySelectorAll('.form-tf-btn').forEach((b) => {
-        const active = b.dataset.formTf === tf;
-        b.className = active
+      formChartTf = tf;
+      document.querySelectorAll('.form-tf-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-form-tf') === tf;
+        btn.className = active
           ? 'form-tf-btn px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
           : 'form-tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
       });
@@ -1935,577 +2098,422 @@
     }
 
     function setReplayTimeframe(tf) {
-      activeChartTimeframe = tf;
-      document.querySelectorAll('.replay-tf-btn').forEach((b) => {
-        const active = b.dataset.replayTf === tf;
-        b.className = active
+      replayChartTf = tf;
+      document.querySelectorAll('.replay-tf-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-replay-tf') === tf;
+        btn.className = active
           ? 'replay-tf-btn px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
           : 'replay-tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
       });
-      if (currentReplayTrade) renderReplayChart(currentReplayTrade);
+      if (activeReplayTrade) {
+        renderTradeChartIntoContainer('tv-replay-container', activeReplayTrade, replayChartTf);
+      }
     }
 
     function toggleChartIndicator(which) {
       if (which === 'rsi') showRsiIndicator = !showRsiIndicator;
       if (which === 'stoch') showStochIndicator = !showStochIndicator;
-      refreshFormChartNow();
-      if (currentReplayTrade && !document.getElementById('replay-modal')?.classList.contains('hidden')) {
-        renderReplayChart(currentReplayTrade);
+      if (!document.getElementById('trade-modal')?.classList.contains('hidden')) refreshFormChartNow();
+      if (!document.getElementById('replay-modal')?.classList.contains('hidden') && activeReplayTrade) {
+        renderTradeChartIntoContainer('tv-replay-container', activeReplayTrade, replayChartTf);
       }
     }
 
+    function scheduleFormChartRefresh() {
+      clearTimeout(formChartRefreshTimer);
+      formChartRefreshTimer = setTimeout(refreshFormChartNow, 180);
+    }
+
     function refreshFormChartNow() {
+      const symbol = (document.getElementById('f-symbol')?.value || 'XAUUSD').trim().toUpperCase();
+      const side = document.getElementById('f-side')?.value || 'BUY';
       const entry = parseFloat(document.getElementById('f-entry')?.value) || 0;
       const exit = parseFloat(document.getElementById('f-exit')?.value) || entry;
       const sl = parseFloat(document.getElementById('f-sl')?.value) || 0;
       const tp = parseFloat(document.getElementById('f-tp')?.value) || 0;
+      const openedVal = document.getElementById('f-opened')?.value;
+      const closedVal = document.getElementById('f-closed')?.value;
 
-      setText('legend-entry-val', entry || '-');
-      setText('legend-exit-val', exit || '-');
-      setText('legend-sl-val', sl || '-');
-      setText('legend-tp-val', tp || '-');
+      setText('legend-entry-val', entry > 0 ? String(entry) : '-');
+      setText('legend-exit-val', exit > 0 ? String(exit) : '-');
+      setText('legend-sl-val', sl > 0 ? String(sl) : '-');
+      setText('legend-tp-val', tp > 0 ? String(tp) : '-');
+      setText('form-chart-status', `${symbol} • ${side} • TF ${formChartTf}`);
 
-      const tempTrade = {
-        symbol: (document.getElementById('f-symbol')?.value || 'XAUUSD').toUpperCase(),
-        side: document.getElementById('f-side')?.value || 'BUY',
-        entry_price: entry || 2000,
-        exit_price: exit || entry || 2005,
-        opened_at: document.getElementById('f-opened')?.value || new Date().toISOString(),
-        closed_at: document.getElementById('f-closed')?.value || new Date().toISOString(),
+      const draftTrade = {
+        symbol,
+        side,
+        entry_price: entry || 2650,
+        exit_price: exit || entry || 2655,
+        opened_at: openedVal ? new Date(openedVal).toISOString() : new Date(Date.now() - 3 * 3600000).toISOString(),
+        closed_at: closedVal ? new Date(closedVal).toISOString() : new Date().toISOString(),
         notes: JSON.stringify({ sl, tp })
       };
+      renderTradeChartIntoContainer('tv-form-container', draftTrade, formChartTf);
+    }
 
-      renderTradeChartIntoContainer('tv-form-container', tempTrade, 'form-chart-status', true);
+    // ==================== MODALS: TRADE, REPLAY & CLOUD ====================
+    function openTradeModal(tradeId = null) {
+      const modal = document.getElementById('trade-modal');
+      if (!modal) return;
+      const existing = tradeId ? allTrades.find((t) => String(t.id) === String(tradeId)) : null;
+      const meta = parseTradeMeta(existing);
+
+      document.getElementById('f-id').value = existing ? existing.id : '';
+      document.getElementById('f-symbol').value = existing ? existing.symbol : 'XAUUSD';
+      document.getElementById('f-side').value = existing ? existing.side : 'BUY';
+      document.getElementById('f-lot').value = existing ? existing.lot_size : 0.1;
+      document.getElementById('f-entry').value = existing ? existing.entry_price : '';
+      document.getElementById('f-exit').value = existing ? existing.exit_price : '';
+      document.getElementById('f-sl').value = meta.sl || '';
+      document.getElementById('f-tp').value = meta.tp || '';
+      document.getElementById('f-opened').value = toLocalDatetimeInputValue(existing?.opened_at || new Date(Date.now() - 3600000).toISOString());
+      document.getElementById('f-closed').value = toLocalDatetimeInputValue(existing?.closed_at || new Date().toISOString());
+      document.getElementById('f-pnl').value = existing ? existing.pnl : '';
+      document.getElementById('f-session').value = existing?.session_name || 'London';
+      document.getElementById('f-emotion').value = existing?.emotion_tag || 'Tenang & Disiplin';
+      document.getElementById('f-setup').value = existing?.setup_tag || '';
+      document.getElementById('f-notes').value = meta.text || '';
+
+      modal.classList.remove('hidden');
+      setTimeout(refreshFormChartNow, 40);
+    }
+
+    function closeTradeModal() {
+      document.getElementById('trade-modal')?.classList.add('hidden');
+    }
+
+    async function saveTradeForm(event) {
+      event.preventDefault();
+      const id = document.getElementById('f-id').value;
+      const symbol = (document.getElementById('f-symbol').value || '').trim().toUpperCase();
+      const side = document.getElementById('f-side').value || 'BUY';
+      const lot = parseFloat(document.getElementById('f-lot').value) || 0.1;
+      const entry = parseFloat(document.getElementById('f-entry').value) || 0;
+      const exit = parseFloat(document.getElementById('f-exit').value) || 0;
+      const sl = parseFloat(document.getElementById('f-sl').value) || 0;
+      const tp = parseFloat(document.getElementById('f-tp').value) || 0;
+      const pnl = parseFloat(document.getElementById('f-pnl').value) || 0;
+      const session = document.getElementById('f-session').value || 'London';
+      const emotion = document.getElementById('f-emotion').value || 'Tenang & Disiplin';
+      const setup = (document.getElementById('f-setup').value || 'Manual Setup').trim();
+      const noteText = (document.getElementById('f-notes').value || '').trim();
+      const openedVal = document.getElementById('f-opened').value;
+      const closedVal = document.getElementById('f-closed').value;
+
+      const existing = id ? allTrades.find((t) => String(t.id) === String(id)) : null;
+      const prevMeta = parseTradeMeta(existing);
+      const notesJson = JSON.stringify({ ...prevMeta, text: noteText, sl, tp });
+
+      const payload = {
+        id: existing ? existing.id : `local_${Date.now()}`,
+        external_ticket: existing?.external_ticket || `WEB_${Date.now()}`,
+        symbol,
+        side,
+        lot_size: lot,
+        entry_price: entry,
+        exit_price: exit,
+        pnl,
+        session_name: session,
+        setup_tag: setup,
+        emotion_tag: emotion,
+        opened_at: openedVal ? new Date(openedVal).toISOString() : new Date().toISOString(),
+        closed_at: closedVal ? new Date(closedVal).toISOString() : new Date().toISOString(),
+        notes: notesJson
+      };
+
+      if (existing) {
+        const idx = allTrades.findIndex((t) => String(t.id) === String(id));
+        if (idx >= 0) allTrades[idx] = { ...existing, ...payload };
+      } else {
+        allTrades.unshift(payload);
+      }
+
+      saveLocalTrades();
+      closeTradeModal();
+      applyFilters();
+      showToast('Transaksi berhasil disimpan!');
+
+      if (sbClient && currentUser) {
+        const cloudRow = { ...payload, user_id: currentUser.id };
+        if (String(cloudRow.id).startsWith('local_')) delete cloudRow.id;
+        await sbClient.from('trades').upsert(cloudRow, { onConflict: 'external_ticket' });
+      }
+    }
+
+    async function deleteTrade(tradeId) {
+      const target = allTrades.find((t) => String(t.id) === String(tradeId));
+      if (!target) return;
+      allTrades = allTrades.filter((t) => String(t.id) !== String(tradeId));
+      saveLocalTrades();
+      applyFilters();
+      showToast('Transaksi dihapus.');
+
+      if (sbClient && currentUser && target.external_ticket) {
+        await sbClient.from('trades').delete().eq('user_id', currentUser.id).eq('external_ticket', target.external_ticket);
+      }
     }
 
     function openReplayModal(tradeId) {
-      const t = allTrades.find((item) => String(item.id) === String(tradeId));
-      if (!t) return;
-      currentReplayTrade = t;
-      const meta = parseTradeMeta(t);
+      const trade = allTrades.find((t) => String(t.id) === String(tradeId));
+      if (!trade) return;
+      activeReplayTrade = trade;
+      const meta = parseTradeMeta(trade);
+      const pnl = Number(trade.pnl) || 0;
 
-      setText('replay-title', `${t.symbol} • ${t.side} (${Number(t.lot_size || 0).toFixed(2)} Lot) — ${formatMoney(t.pnl)}`);
-      setText('replay-subtitle', `Open: ${formatLocalDateTime(t.opened_at)} | Close: ${formatLocalDateTime(t.closed_at)} (${LOCAL_TZ_NAME})`);
-      setText('replay-notes-box', meta.text || 'Belum ada catatan alasan entry. Klik "Edit Setup & Alasan" untuk menambahkan.');
-      setText(
-        'replay-coord-string',
-        `TVCOORD|${t.symbol}|${t.side}|E:${t.entry_price}|X:${t.exit_price}|SL:${meta.sl || 0}|TP:${meta.tp || 0}|TF:${activeChartTimeframe}`
-      );
+      setText('replay-title', `${trade.symbol} (${trade.side}) • ${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}`);
+      setText('replay-subtitle', `Open: ${formatLocalDateTime(trade.opened_at)} | Close: ${formatLocalDateTime(trade.closed_at)}`);
+      setText('replay-notes-box', meta.text || 'Belum ada catatan alasan entry.');
+      setText('replay-coord-string', `TVCOORD|${trade.symbol}|${trade.side}|E:${trade.entry_price}|X:${trade.exit_price}|SL:${meta.sl || 0}|TP:${meta.tp || 0}`);
 
       const editBtn = document.getElementById('replay-edit-btn');
       if (editBtn) {
         editBtn.onclick = () => {
           closeReplayModal();
-          openTradeModal(t.id);
+          openTradeModal(trade.id);
         };
       }
 
       document.getElementById('replay-modal')?.classList.remove('hidden');
-      renderReplayChart(t);
+      setTimeout(() => renderTradeChartIntoContainer('tv-replay-container', trade, replayChartTf), 40);
     }
 
     function closeReplayModal() {
       document.getElementById('replay-modal')?.classList.add('hidden');
     }
 
-    function renderReplayChart(trade) {
-      renderTradeChartIntoContainer('tv-replay-container', trade, null, false);
-    }
-
-    function computeRsiSeries(candles, period = 9) {
-      const out = [];
-      let avgGain = 0, avgLoss = 0;
-      for (let i = 1; i < candles.length; i++) {
-        const diff = candles[i].close - candles[i - 1].close;
-        const gain = diff > 0 ? diff : 0;
-        const loss = diff < 0 ? -diff : 0;
-        if (i <= period) {
-          avgGain += gain / period;
-          avgLoss += loss / period;
-          if (i === period) {
-            const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
-            out.push({ time: candles[i].time, value: 100 - 100 / (1 + rs) });
-          }
-        } else {
-          avgGain = (avgGain * (period - 1) + gain) / period;
-          avgLoss = (avgLoss * (period - 1) + loss) / period;
-          const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
-          out.push({ time: candles[i].time, value: 100 - 100 / (1 + rs) });
-        }
-      }
-      return out;
-    }
-
-    function computeStochasticSeries(candles, kPeriod = 14, smoothK = 3, smoothD = 3) {
-      const rawK = [];
-      for (let i = kPeriod - 1; i < candles.length; i++) {
-        let lowMin = Infinity, highMax = -Infinity;
-        for (let j = i - kPeriod + 1; j <= i; j++) {
-          if (candles[j].low < lowMin) lowMin = candles[j].low;
-          if (candles[j].high > highMax) highMax = candles[j].high;
-        }
-        const k = highMax === lowMin ? 50 : ((candles[i].close - lowMin) / (highMax - lowMin)) * 100;
-        rawK.push({ time: candles[i].time, value: k });
-      }
-      const sma = (arr, p) => {
-        const res = [];
-        for (let i = p - 1; i < arr.length; i++) {
-          let sum = 0;
-          for (let j = i - p + 1; j <= i; j++) sum += arr[j].value;
-          res.push({ time: arr[i].time, value: sum / p });
-        }
-        return res;
-      };
-      const kLine = sma(rawK, smoothK);
-      const dLine = sma(kLine, smoothD);
-      return { kLine, dLine };
-    }
-
-    async function fetchOrSynthesizeCandles(trade, tf) {
-      const tfSecMap = { M5: 300, M15: 900, H1: 3600, H4: 14400 };
-      const stepSec = tfSecMap[tf] || 3600;
-      const openTs = Math.floor(new Date(trade.opened_at || Date.now()).getTime() / 1000);
-      const closeTs = Math.max(openTs + stepSec, Math.floor(new Date(trade.closed_at || Date.now()).getTime() / 1000));
-      const entry = Number(trade.entry_price) || 100;
-      const exit = Number(trade.exit_price) || entry;
-      const meta = parseTradeMeta(trade);
-      const sl = Number(meta.sl) || 0;
-      const tp = Number(meta.tp) || 0;
-
-      const symUpper = (trade.symbol || '').toUpperCase();
-      let binancePair = '';
-      if (symUpper.includes('BTC')) binancePair = 'BTCUSDT';
-      else if (symUpper.includes('ETH')) binancePair = 'ETHUSDT';
-      else if (symUpper.includes('SOL')) binancePair = 'SOLUSDT';
-
-      if (binancePair) {
-        try {
-          const intervalMap = { M5: '5m', M15: '15m', H1: '1h', H4: '4h' };
-          const startMs = (openTs - stepSec * 45) * 1000;
-          const endMs = (closeTs + stepSec * 25) * 1000;
-          const url = `https://api.binance.com/api/v3/klines?symbol=${binancePair}&interval=${intervalMap[tf] || '1h'}&startTime=${startMs}&endTime=${endMs}&limit=120`;
-          const resp = await fetch(url);
-          if (resp.ok) {
-            const rows = await resp.json();
-            if (Array.isArray(rows) && rows.length > 20) {
-              return {
-                source: `Binance Live Historical (${binancePair} • ${tf})`,
-                candles: rows.map((r) => ({
-                  time: Math.floor(r[0] / 1000),
-                  open: parseFloat(r[1]),
-                  high: parseFloat(r[2]),
-                  low: parseFloat(r[3]),
-                  close: parseFloat(r[4])
-                })),
-                openCandleTime: Math.floor(openTs / stepSec) * stepSec,
-                closeCandleTime: Math.floor(closeTs / stepSec) * stepSec
-              };
-            }
-          }
-        } catch (e) {}
-      }
-
-      const totalBars = 90;
-      const entryIdx = 48;
-      const spanBars = Math.max(2, Math.min(25, Math.round((closeTs - openTs) / stepSec)));
-      const exitIdx = Math.min(totalBars - 8, entryIdx + spanBars);
-      const startCandleTime = Math.floor(openTs / stepSec) * stepSec - entryIdx * stepSec;
-
-      const spread = Math.max(
-        Math.abs(exit - entry),
-        sl > 0 ? Math.abs(entry - sl) * 0.45 : 0,
-        tp > 0 ? Math.abs(tp - entry) * 0.45 : 0,
-        entry * 0.002
-      );
-
-      let seed = Math.abs(Math.round(entry * 100 + exit * 10)) || 12345;
-      const rand = () => {
-        seed = (seed * 9301 + 49297) % 233280;
-        return seed / 233280;
-      };
-
-      const candles = [];
-      let prevClose = entry - (exit - entry) * 0.35;
-
-      for (let i = 0; i < totalBars; i++) {
-        const tSec = startCandleTime + i * stepSec;
-        let targetClose = prevClose + (rand() - 0.5) * spread * 0.55;
-
-        if (i === entryIdx) {
-          targetClose = entry;
-        } else if (i > entryIdx && i < exitIdx) {
-          const prog = (i - entryIdx) / (exitIdx - entryIdx);
-          targetClose = entry + (exit - entry) * prog + (rand() - 0.5) * spread * 0.35;
-        } else if (i === exitIdx) {
-          targetClose = exit;
-        }
-
-        const open = i === entryIdx ? entry : prevClose;
-        const close = targetClose;
-        const wickUp = Math.abs(rand()) * spread * 0.32;
-        const wickDn = Math.abs(rand()) * spread * 0.32;
-        const high = Math.max(open, close) + wickUp;
-        const low = Math.min(open, close) - wickDn;
-
-        candles.push({ time: tSec, open, high, low, close });
-        prevClose = close;
-      }
-
-      return {
-        source: `Rekonstruksi Koordinat Presisi (${trade.symbol} • ${tf})`,
-        candles,
-        openCandleTime: candles[entryIdx].time,
-        closeCandleTime: candles[exitIdx].time
-      };
-    }
-
-    async function renderTradeChartIntoContainer(containerId, trade, statusId, isForm) {
-      const container = document.getElementById(containerId);
-      if (!container) return;
-
-      if (typeof LightweightCharts === 'undefined') {
-        container.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400">Library Lightweight Charts sedang dimuat...</div>';
-        return;
-      }
-
-      const statusEl = statusId ? document.getElementById(statusId) : null;
-      if (statusEl) statusEl.textContent = `Memuat data ${trade.symbol} (${activeChartTimeframe})...`;
-
-      const data = await fetchOrSynthesizeCandles(trade, activeChartTimeframe);
-      if (statusEl) statusEl.textContent = data.source;
-
-      if (isForm && activeFormChartInstance) {
-        activeFormChartInstance.remove();
-        activeFormChartInstance = null;
-      }
-      if (!isForm && activeReplayChartInstance) {
-        activeReplayChartInstance.remove();
-        activeReplayChartInstance = null;
-      }
-
-      container.innerHTML = '';
-
-      const localTimeFormatter = (ts) => {
-        const d = new Date(ts * 1000);
-        return d.toLocaleString('id-ID', {
-          month: 'short',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false
-        });
-      };
-
-      const chart = LightweightCharts.createChart(container, {
-        width: container.clientWidth || 600,
-        height: container.clientHeight || 400,
-        layout: {
-          background: { color: '#0b1220' },
-          textColor: '#cbd5e1',
-          fontFamily: 'JetBrains Mono, monospace'
-        },
-        grid: {
-          vertLines: { color: 'rgba(51, 65, 85, 0.25)' },
-          horzLines: { color: 'rgba(51, 65, 85, 0.25)' }
-        },
-        localization: {
-          timeFormatter: localTimeFormatter
-        },
-        timeScale: {
-          timeVisible: true,
-          secondsVisible: false,
-          borderColor: '#1e293b',
-          tickMarkFormatter: (ts) => {
-            const d = new Date(ts * 1000);
-            return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
-          }
-        },
-        rightPriceScale: {
-          borderColor: '#1e293b'
-        }
-      });
-
-      if (isForm) activeFormChartInstance = chart;
-      else activeReplayChartInstance = chart;
-
-      const hasOsc = showRsiIndicator || showStochIndicator;
-      chart.priceScale('right').applyOptions({
-        scaleMargins: { top: 0.08, bottom: hasOsc ? 0.34 : 0.1 }
-      });
-
-      const candleSeries = chart.addCandlestickSeries({
-        upColor: '#10b981',
-        downColor: '#f43f5e',
-        borderUpColor: '#10b981',
-        borderDownColor: '#f43f5e',
-        wickUpColor: '#10b981',
-        wickDownColor: '#f43f5e'
-      });
-      candleSeries.setData(data.candles);
-
-      const entry = Number(trade.entry_price) || 0;
-      const exit = Number(trade.exit_price) || 0;
-      const meta = parseTradeMeta(trade);
-      const sl = Number(meta.sl) || 0;
-      const tp = Number(meta.tp) || 0;
-
-      if (entry > 0) candleSeries.createPriceLine({ price: entry, color: '#38bdf8', lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: 'ENTRY' });
-      if (exit > 0) candleSeries.createPriceLine({ price: exit, color: '#f59e0b', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: 'EXIT' });
-      if (sl > 0) candleSeries.createPriceLine({ price: sl, color: '#f43f5e', lineWidth: 2, lineStyle: 1, axisLabelVisible: true, title: 'SL' });
-      if (tp > 0) candleSeries.createPriceLine({ price: tp, color: '#10b981', lineWidth: 2, lineStyle: 1, axisLabelVisible: true, title: 'TP' });
-
-      const isBuy = (trade.side || 'BUY').toUpperCase() === 'BUY';
-      candleSeries.setMarkers([
-        {
-          time: data.openCandleTime,
-          position: isBuy ? 'belowBar' : 'aboveBar',
-          color: '#38bdf8',
-          shape: isBuy ? 'arrowUp' : 'arrowDown',
-          text: `${trade.side} @ ${entry}`
-        },
-        {
-          time: data.closeCandleTime,
-          position: isBuy ? 'aboveBar' : 'belowBar',
-          color: '#f59e0b',
-          shape: 'circle',
-          text: `EXIT @ ${exit}`
-        }
-      ]);
-
-      const overlay = document.createElement('div');
-      overlay.className = 'pointer-events-none absolute inset-0 overflow-hidden';
-      container.appendChild(overlay);
-
-      function updateZoneBoxes() {
-        overlay.innerHTML = '';
-        const yEntry = entry > 0 ? candleSeries.priceToCoordinate(entry) : null;
-        const yExit = exit > 0 ? candleSeries.priceToCoordinate(exit) : null;
-        const ySl = sl > 0 ? candleSeries.priceToCoordinate(sl) : null;
-        const yTp = tp > 0 ? candleSeries.priceToCoordinate(tp) : null;
-
-        let x1 = chart.timeScale().timeToCoordinate(data.openCandleTime);
-        let x2 = chart.timeScale().timeToCoordinate(data.closeCandleTime);
-        if (x1 === null) x1 = container.clientWidth * 0.35;
-        if (x2 === null || x2 <= x1 + 28) x2 = Math.min(container.clientWidth - 70, x1 + 110);
-        const boxW = Math.max(46, x2 - x1);
-
-        const drawRect = (yA, yB, bg, border, labelText, textColor) => {
-          if (yA === null || yB === null) return;
-          const top = Math.min(yA, yB);
-          const height = Math.max(14, Math.abs(yB - yA));
-          const div = document.createElement('div');
-          div.style.cssText = `position:absolute;left:${x1}px;top:${top}px;width:${boxW}px;height:${height}px;background:${bg};border:1.5px solid ${border};border-radius:4px;`;
-          div.innerHTML = `<span style="position:absolute;right:4px;top:2px;font-size:9px;font-weight:700;color:${textColor};font-family:JetBrains Mono,monospace;">${labelText}</span>`;
-          overlay.appendChild(div);
-        };
-
-        if (yEntry !== null && yTp !== null) drawRect(yEntry, yTp, 'rgba(16, 185, 129, 0.14)', 'rgba(16, 185, 129, 0.7)', 'TP ZONE', '#6ee7b7');
-        if (yEntry !== null && ySl !== null) drawRect(yEntry, ySl, 'rgba(244, 63, 94, 0.14)', 'rgba(244, 63, 94, 0.7)', 'SL ZONE', '#fda4af');
-        if (yEntry !== null && yExit !== null) drawRect(yEntry, yExit, 'rgba(56, 189, 248, 0.10)', 'rgba(245, 158, 11, 0.85)', 'ENTRY→EXIT', '#fde68a');
-      }
-
-      if (showRsiIndicator) {
-        const rsiData = computeRsiSeries(data.candles, 9);
-        const rsiSeries = chart.addLineSeries({ color: '#22d3ee', lineWidth: 1.5, priceScaleId: 'osc', title: 'RSI(9)' });
-        rsiSeries.setData(rsiData);
-      }
-
-      if (showStochIndicator) {
-        const { kLine, dLine } = computeStochasticSeries(data.candles, 14, 3, 3);
-        const kSeries = chart.addLineSeries({ color: '#c084fc', lineWidth: 1.5, priceScaleId: 'osc', title: '%K(14)' });
-        const dSeries = chart.addLineSeries({ color: '#f59e0b', lineWidth: 1.2, priceScaleId: 'osc', title: '%D(3)' });
-        kSeries.setData(kLine);
-        dSeries.setData(dLine);
-      }
-
-      if (hasOsc) {
-        chart.priceScale('osc').applyOptions({ scaleMargins: { top: 0.72, bottom: 0.02 } });
-      }
-
-      chart.timeScale().fitContent();
-      setTimeout(updateZoneBoxes, 60);
-      chart.timeScale().subscribeVisibleTimeRangeChange(updateZoneBoxes);
-    }
-
-    async function saveTradeForm(e) {
-      e.preventDefault();
-      const idVal = document.getElementById('f-id').value || `local_${Date.now()}`;
-      const sl = parseFloat(document.getElementById('f-sl').value) || 0;
-      const tp = parseFloat(document.getElementById('f-tp').value) || 0;
-      const noteText = document.getElementById('f-notes').value.trim();
-
-      const existing = allTrades.find((t) => String(t.id) === String(idVal));
-      const oldMeta = parseTradeMeta(existing);
-
-      const tradeObj = {
-        id: idVal,
-        external_ticket: existing?.external_ticket || `WEB_${Date.now()}`,
-        symbol: document.getElementById('f-symbol').value.trim().toUpperCase(),
-        side: document.getElementById('f-side').value,
-        lot_size: parseFloat(document.getElementById('f-lot').value) || 0.01,
-        entry_price: parseFloat(document.getElementById('f-entry').value) || 0,
-        exit_price: parseFloat(document.getElementById('f-exit').value) || 0,
-        pnl: parseFloat(document.getElementById('f-pnl').value) || 0,
-        session_name: document.getElementById('f-session').value,
-        setup_tag: document.getElementById('f-setup').value.trim() || 'Manual Setup',
-        emotion_tag: document.getElementById('f-emotion').value,
-        opened_at: new Date(document.getElementById('f-opened').value).toISOString(),
-        closed_at: new Date(document.getElementById('f-closed').value).toISOString(),
-        notes: JSON.stringify({ ...oldMeta, text: noteText, sl, tp })
-      };
-
-      const idx = allTrades.findIndex((t) => String(t.id) === String(idVal));
-      if (idx >= 0) allTrades[idx] = { ...allTrades[idx], ...tradeObj };
-      else allTrades.unshift(tradeObj);
-
-      saveLocalTrades();
-      closeTradeModal();
-      applyFilters();
-      showToast('Transaksi berhasil disimpan.');
-
-      if (sbClient && currentUser) {
-        try {
-          const payload = { ...tradeObj, user_id: currentUser.id };
-          if (String(payload.id).startsWith('local_')) delete payload.id;
-          await sbClient.from('trades').upsert(payload, { onConflict: 'external_ticket' });
-        } catch (err) {
-          console.warn('Cloud sync upsert warning:', err);
-        }
-      }
-    }
-
-    async function deleteTrade(tradeId) {
-      const target = allTrades.find((t) => String(t.id) === String(tradeId));
-      allTrades = allTrades.filter((t) => String(t.id) !== String(tradeId));
-      saveLocalTrades();
-      applyFilters();
-      showToast('Transaksi dihapus.');
-
-      if (sbClient && currentUser && target) {
-        try {
-          if (target.external_ticket) {
-            await sbClient.from('trades').delete().eq('user_id', currentUser.id).eq('external_ticket', target.external_ticket);
-          } else if (!String(target.id).startsWith('local_')) {
-            await sbClient.from('trades').delete().eq('user_id', currentUser.id).eq('id', target.id);
-          }
-        } catch (e) {
-          console.warn('Cloud delete warning:', e);
-        }
-      }
-    }
-
-    function initSupabase() {
-      if (typeof window.supabase === 'undefined') return;
-      try {
-        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        sbClient.auth.getSession().then(({ data }) => {
-          if (data?.session?.user) {
-            setLoggedInUser(data.session.user);
-            pullTradesFromCloud(false);
-          }
-        });
-      } catch (e) {
-        console.warn('Supabase init error:', e);
-      }
-    }
-
-    function setLoggedInUser(user) {
-      currentUser = user;
-      const dot = document.getElementById('cloud-status-dot');
-      const txt = document.getElementById('cloud-status-text');
-      if (user) {
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-        if (txt) txt.textContent = 'Cloud Connected';
-        document.getElementById('cloud-auth-logged-out')?.classList.add('hidden');
-        document.getElementById('cloud-auth-logged-in')?.classList.remove('hidden');
-        document.getElementById('sb-user-email').textContent = user.email || '-';
-        document.getElementById('sb-user-uid').textContent = user.id || '-';
-      } else {
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-        if (txt) txt.textContent = 'Local Mode';
-        document.getElementById('cloud-auth-logged-out')?.classList.remove('hidden');
-        document.getElementById('cloud-auth-logged-in')?.classList.add('hidden');
-      }
-    }
-
     function openCloudModal() {
+      toggleDeleteDbConfirm(false);
       document.getElementById('cloud-modal')?.classList.remove('hidden');
     }
+
     function closeCloudModal() {
       document.getElementById('cloud-modal')?.classList.add('hidden');
     }
 
+    function setLoggedInUser(user) {
+      currentUser = user;
+      const outBox = document.getElementById('cloud-auth-logged-out');
+      const inBox = document.getElementById('cloud-auth-logged-in');
+      const dot = document.getElementById('cloud-status-dot');
+      const txt = document.getElementById('cloud-status-text');
+
+      if (user) {
+        outBox?.classList.add('hidden');
+        inBox?.classList.remove('hidden');
+        setText('sb-user-email', user.email || '-');
+        setText('sb-user-uid', user.id || '-');
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        if (txt) txt.textContent = 'Cloud Connected';
+      } else {
+        outBox?.classList.remove('hidden');
+        inBox?.classList.add('hidden');
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        if (txt) txt.textContent = 'Local Mode';
+      }
+    }
+
+    async function initSupabase() {
+      if (typeof window.supabase === 'undefined') return;
+      try {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const { data } = await sbClient.auth.getSession();
+        if (data?.session?.user) {
+          setLoggedInUser(data.session.user);
+          pullTradesFromCloud(false);
+        }
+      } catch (e) {
+        console.warn('Supabase init warning:', e);
+      }
+    }
+
     async function supabaseSignIn() {
-      if (!sbClient) return showToast('SDK Supabase belum termuat.', true);
+      if (!sbClient) return showToast('Koneksi Supabase belum siap.', true);
       const email = (document.getElementById('sb-email')?.value || '').trim();
       const password = document.getElementById('sb-password')?.value || '';
+      if (!email || !password) return showToast('Isi email dan password terlebih dahulu.', true);
+
       const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
       if (error) return showToast(`Login gagal: ${error.message}`, true);
       setLoggedInUser(data.user);
       showToast('Berhasil login ke Supabase Cloud!');
-      pullTradesFromCloud(true);
+      await pullTradesFromCloud(true);
     }
 
     async function supabaseSignUp() {
-      if (!sbClient) return showToast('SDK Supabase belum termuat.', true);
+      if (!sbClient) return showToast('Koneksi Supabase belum siap.', true);
       const email = (document.getElementById('sb-email')?.value || '').trim();
       const password = document.getElementById('sb-password')?.value || '';
+      if (!email || password.length < 6) return showToast('Email wajib diisi & password minimal 6 karakter.', true);
+
       const { data, error } = await sbClient.auth.signUp({ email, password });
-      if (error) return showToast(`Pendaftaran gagal: ${error.message}`, true);
+      if (error) return showToast(`Daftar gagal: ${error.message}`, true);
       if (data?.user) setLoggedInUser(data.user);
-      showToast('Akun terdaftar! Cek email jika perlu konfirmasi.');
+      showToast('Akun terdaftar! Cek email verifikasi jika diperlukan.');
     }
 
     async function supabaseSignOut() {
       if (sbClient) await sbClient.auth.signOut();
       setLoggedInUser(null);
-      showToast('Logout dari Cloud.');
+      showToast('Berhasil logout dari Cloud.');
     }
 
     async function pullTradesFromCloud(notify = true) {
       if (!sbClient || !currentUser) return;
-      const { data, error } = await sbClient
-        .from('trades')
-        .select('*')
-        .eq('user_id', currentUser.id)
-        .order('closed_at', { ascending: false })
-        .limit(3000);
+      try {
+        const pageSize = 1000;
+        let from = 0;
+        let allRows = [];
 
-      if (error) {
-        if (notify) showToast(`Gagal tarik data: ${error.message}`, true);
-        return;
-      }
+        while (true) {
+          const { data, error } = await sbClient
+            .from('trades')
+            .select('*')
+            .eq('user_id', currentUser.id)
+            .order('closed_at', { ascending: false })
+            .range(from, from + pageSize - 1);
 
-      if (Array.isArray(data)) {
-        const metaRow = data.find((r) => r.external_ticket === 'MT5_ACCOUNT_META');
-        if (metaRow && Number(metaRow.entry_price) > 0) {
-          mt5ActualBalance = Number(metaRow.entry_price);
-          localStorage.setItem('tradevault_pro_mt5_balance', String(mt5ActualBalance));
+          if (error) throw error;
+          if (!data || !data.length) break;
+          allRows = allRows.concat(data);
+          if (data.length < pageSize) break;
+          from += pageSize;
         }
-        allTrades = data.filter((r) => r.external_ticket !== 'MT5_ACCOUNT_META' && r.side !== 'META');
+
+        const metaRow = allRows.find((r) => r.external_ticket === 'MT5_ACCOUNT_META' || r.side === 'META');
+        if (metaRow) {
+          const metaObj = parseTradeMeta(metaRow);
+          const bal = Number(metaObj.currentBalance || metaRow.exit_price || 0);
+          if (bal > 0) {
+            mt5ActualBalance = bal;
+            localStorage.setItem(STORAGE_KEY_MT5_BAL, String(bal));
+          }
+        }
+
+        const tradeRows = allRows.filter((r) => r.external_ticket !== 'MT5_ACCOUNT_META' && r.side !== 'META');
+        const mapByKey = new Map();
+        allTrades.forEach((t) => mapByKey.set(t.external_ticket || String(t.id), t));
+        tradeRows.forEach((r) => mapByKey.set(r.external_ticket || String(r.id), r));
+
+        allTrades = Array.from(mapByKey.values()).sort(
+          (a, b) => new Date(b.closed_at || b.opened_at) - new Date(a.closed_at || a.opened_at)
+        );
         saveLocalTrades();
         applyFilters();
-        if (notify) showToast(`Sinkronisasi selesai: ${allTrades.length} transaksi dimuat.`);
+        if (notify) showToast(`Sinkronisasi selesai (${tradeRows.length} transaksi dari Cloud).`);
+      } catch (e) {
+        if (notify) showToast(`Gagal tarik Cloud: ${e.message || e}`, true);
       }
     }
 
     async function pushAllLocalToCloud() {
-      if (!sbClient || !currentUser) return;
-      const rows = allTrades.map((t) => {
-        const copy = { ...t, user_id: currentUser.id };
-        if (String(copy.id).startsWith('local_')) delete copy.id;
-        return copy;
-      });
-      const { error } = await sbClient.from('trades').upsert(rows, { onConflict: 'external_ticket' });
-      if (error) return showToast(`Gagal kirim ke Cloud: ${error.message}`, true);
-      showToast(`${rows.length} transaksi lokal berhasil dikirim ke Cloud!`);
+      if (!sbClient || !currentUser) return showToast('Silakan login Cloud terlebih dahulu.', true);
+      if (!allTrades.length) return showToast('Tidak ada data lokal untuk dikirim.');
+
+      try {
+        const chunkSize = 200;
+        for (let i = 0; i < allTrades.length; i += chunkSize) {
+          const batch = allTrades.slice(i, i + chunkSize).map((t) => {
+            const copy = { ...t, user_id: currentUser.id };
+            if (String(copy.id).startsWith('local_')) delete copy.id;
+            return copy;
+          });
+          const { error } = await sbClient.from('trades').upsert(batch, { onConflict: 'external_ticket' });
+          if (error) throw error;
+        }
+        showToast(`Berhasil mengirim ${allTrades.length} transaksi ke Cloud!`);
+      } catch (e) {
+        showToast(`Gagal kirim ke Cloud: ${e.message || e}`, true);
+      }
     }
 
+    function toggleDeleteDbConfirm(show, mode = 'ALL') {
+      pendingDeleteMode = mode;
+      const box = document.getElementById('delete-db-confirm-box');
+      const btns = document.getElementById('delete-db-buttons');
+      const txt = document.getElementById('delete-db-confirm-text');
+      if (!box || !btns) return;
+
+      if (show) {
+        if (txt) {
+          txt.textContent = mode === 'OLD_1Y'
+            ? 'Yakin ingin menghapus transaksi yang berusia lebih dari 1 tahun (365 hari) di perangkat lokal maupun Cloud?'
+            : 'Yakin ingin menghapus SELURUH database transaksi di perangkat lokal maupun Cloud? Tindakan ini tidak dapat dibatalkan.';
+        }
+        box.classList.remove('hidden');
+        btns.classList.add('hidden');
+      } else {
+        box.classList.add('hidden');
+        btns.classList.remove('hidden');
+      }
+    }
+
+    async function executeDatabaseWipe() {
+      try {
+        if (pendingDeleteMode === 'OLD_1Y') {
+          const cutoffIso = new Date(Date.now() - 365 * 86400000).toISOString();
+          const cutoffMs = new Date(cutoffIso).getTime();
+          const beforeCount = allTrades.length;
+          allTrades = allTrades.filter((t) => new Date(t.closed_at || t.opened_at).getTime() >= cutoffMs);
+          saveLocalTrades();
+
+          if (sbClient && currentUser) {
+            await sbClient
+              .from('trades')
+              .delete()
+              .eq('user_id', currentUser.id)
+              .neq('external_ticket', 'MT5_ACCOUNT_META')
+              .lt('closed_at', cutoffIso);
+          }
+          showToast(`${beforeCount - allTrades.length} transaksi > 1 tahun berhasil dihapus.`);
+        } else {
+          allTrades = [];
+          saveLocalTrades();
+          if (sbClient && currentUser) {
+            await sbClient
+              .from('trades')
+              .delete()
+              .eq('user_id', currentUser.id)
+              .neq('external_ticket', 'MT5_ACCOUNT_META');
+          }
+          showToast('Seluruh database transaksi berhasil dikosongkan.');
+        }
+
+        toggleDeleteDbConfirm(false);
+        applyFilters();
+      } catch (e) {
+        showToast(`Gagal menghapus data: ${e.message || e}`, true);
+      }
+    }
+
+    // ==================== IMPORT / EXPORT CSV & DEMO ====================
     function openImportModal() {
       document.getElementById('import-modal')?.classList.remove('hidden');
     }
+
     function closeImportModal() {
       document.getElementById('import-modal')?.classList.add('hidden');
+    }
+
+    function exportCSV() {
+      const list = getFilteredTrades();
+      if (!list.length) return showToast('Tidak ada data untuk diexport.', true);
+      const headers = ['Symbol', 'Side', 'Lot', 'Entry', 'Exit', 'PnL', 'Session', 'Setup', 'Emotion', 'OpenedAt', 'ClosedAt'];
+      const rows = list.map((t) => [
+        t.symbol, t.side, t.lot_size, t.entry_price, t.exit_price, t.pnl,
+        `"${(t.session_name || '').replace(/"/g, '""')}"`,
+        `"${(t.setup_tag || '').replace(/"/g, '""')}"`,
+        `"${(t.emotion_tag || '').replace(/"/g, '""')}"`,
+        t.opened_at, t.closed_at
+      ].join(','));
+
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TradeVault_Export_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function handleCsvFileUpload(event) {
@@ -2513,83 +2521,61 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        const lines = String(e.target.result || '').split(/\r?\n/).filter(Boolean);
-        if (lines.length < 2) return showToast('File CSV kosong.', true);
-        const headers = lines[0].split(',').map((h) => h.trim().toLowerCase());
-        let added = 0;
-
+        const lines = String(e.target?.result || '').split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) return showToast('File CSV kosong atau tidak valid.', true);
+        let imported = 0;
         for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].split(',');
-          const row = {};
-          headers.forEach((h, idx) => (row[h] = (cols[idx] || '').trim()));
-          if (!row.symbol) continue;
-
+          const cols = lines[i].split(',').map((c) => c.replace(/^"|"$/g, '').trim());
+          if (cols.length < 6) continue;
           allTrades.unshift({
-            id: `csv_${Date.now()}_${i}`,
-            external_ticket: row.external_ticket || `CSV_${Date.now()}_${i}`,
-            symbol: row.symbol.toUpperCase(),
-            side: (row.side || 'BUY').toUpperCase(),
-            lot_size: parseFloat(row.lot || row.lot_size) || 0.1,
-            entry_price: parseFloat(row.entry || row.entry_price) || 0,
-            exit_price: parseFloat(row.exit || row.exit_price) || 0,
-            pnl: parseFloat(row.pnl) || 0,
-            session_name: row.session || row.session_name || 'London',
-            setup_tag: row.setup || row.setup_tag || 'CSV Import',
-            emotion_tag: row.emotion || row.emotion_tag || 'Tenang & Disiplin',
-            opened_at: row.opened_at ? new Date(row.opened_at).toISOString() : new Date().toISOString(),
-            closed_at: row.closed_at ? new Date(row.closed_at).toISOString() : new Date().toISOString(),
-            notes: row.notes || ''
+            id: `local_${Date.now()}_${i}`,
+            external_ticket: `CSV_${Date.now()}_${i}`,
+            symbol: (cols[0] || 'XAUUSD').toUpperCase(),
+            side: (cols[1] || 'BUY').toUpperCase(),
+            lot_size: parseFloat(cols[2]) || 0.1,
+            entry_price: parseFloat(cols[3]) || 0,
+            exit_price: parseFloat(cols[4]) || 0,
+            pnl: parseFloat(cols[5]) || 0,
+            session_name: cols[6] || 'London',
+            setup_tag: cols[7] || 'CSV Import',
+            emotion_tag: cols[8] || 'Tenang & Disiplin',
+            opened_at: cols[9] || new Date().toISOString(),
+            closed_at: cols[10] || new Date().toISOString(),
+            notes: JSON.stringify({ text: 'Imported via CSV' })
           });
-          added++;
+          imported++;
         }
-
         saveLocalTrades();
-        applyFilters();
         closeImportModal();
-        showToast(`Berhasil mengimpor ${added} transaksi dari CSV.`);
+        applyFilters();
+        showToast(`Berhasil mengimpor ${imported} transaksi dari CSV!`);
       };
       reader.readAsText(file);
     }
 
-    function exportCSV() {
-      const trades = getFilteredTrades();
-      const headers = ['closed_at', 'opened_at', 'symbol', 'side', 'lot_size', 'entry_price', 'exit_price', 'pnl', 'session_name', 'setup_tag', 'emotion_tag'];
-      const rows = [headers.join(',')].concat(
-        trades.map((t) => headers.map((h) => `"${String(t[h] ?? '').replace(/"/g, '""')}"`).join(','))
-      );
-      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `TradeVault_Export_${new Date().toLocaleDateString('sv-SE')}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
     function loadDemoSampleTrades() {
-      const pairs = ['XAUUSD', 'BTCUSD', 'EURUSD', 'US30'];
+      const pairs = ['XAUUSD', 'EURUSD', 'GBPUSD', 'BTCUSD', 'US30'];
       const setups = ['SMC Orderblock', 'Breakout H1', 'RSI Divergence', 'Pullback EMA'];
       const sessions = ['Asia', 'London', 'London-NY Overlap', 'New York'];
       const emotions = ['Tenang & Disiplin', 'Percaya Diri', 'Ragu-ragu', 'FOMO'];
-      const now = Date.now();
 
       for (let i = 0; i < 20; i++) {
+        const isWin = i % 3 !== 0;
         const sym = pairs[i % pairs.length];
         const side = i % 2 === 0 ? 'BUY' : 'SELL';
-        const base = sym === 'XAUUSD' ? 2640 : sym === 'BTCUSD' ? 94500 : sym === 'US30' ? 43800 : 1.085;
-        const step = sym === 'EURUSD' ? 0.0025 : base * 0.003;
-        const isWin = i % 3 !== 0;
-        const entry = Number((base + (i % 5) * step * 0.2).toFixed(sym === 'EURUSD' ? 5 : 2));
-        const sl = Number((side === 'BUY' ? entry - step : entry + step).toFixed(sym === 'EURUSD' ? 5 : 2));
-        const tp = Number((side === 'BUY' ? entry + step * 2 : entry - step * 2).toFixed(sym === 'EURUSD' ? 5 : 2));
+        const base = sym === 'XAUUSD' ? 2640 + i : sym === 'BTCUSD' ? 94000 + i * 50 : 1.08 + i * 0.001;
+        const step = sym === 'XAUUSD' ? 4 : sym === 'BTCUSD' ? 350 : 0.0025;
+        const entry = Number(base.toFixed(4));
+        const tp = Number((side === 'BUY' ? entry + step * 2 : entry - step * 2).toFixed(4));
+        const sl = Number((side === 'BUY' ? entry - step : entry + step).toFixed(4));
         const exit = isWin ? tp : sl;
-        const pnl = isWin ? Number((140 + (i % 4) * 35).toFixed(2)) : Number((-75 - (i % 3) * 15).toFixed(2));
-        const closeMs = now - i * 14 * 3600000;
-        const openMs = closeMs - 3 * 3600000;
+        const pnl = isWin ? Number((140 + (i % 5) * 35).toFixed(2)) : Number((-85 - (i % 3) * 15).toFixed(2));
+        const closeTime = new Date(Date.now() - i * 14 * 3600000);
+        const openTime = new Date(closeTime.getTime() - 2 * 3600000);
 
         allTrades.unshift({
-          id: `demo_${now}_${i}`,
-          external_ticket: `DEMO_${now}_${i}`,
+          id: `demo_${Date.now()}_${i}`,
+          external_ticket: `DEMO_${Date.now()}_${i}`,
           symbol: sym,
           side,
           lot_size: 0.2,
@@ -2599,73 +2585,84 @@
           session_name: sessions[i % sessions.length],
           setup_tag: setups[i % setups.length],
           emotion_tag: emotions[i % emotions.length],
-          opened_at: new Date(openMs).toISOString(),
-          closed_at: new Date(closeMs).toISOString(),
+          opened_at: openTime.toISOString(),
+          closed_at: closeTime.toISOString(),
           notes: JSON.stringify({
-            text: `Konfirmasi struktur ${setups[i % setups.length]} + RSI(9) & Stochastic(14,3,3)`,
+            text: `Demo entry konfirmasi RSI(9) & Stochastic(14,3,3) pada ${setups[i % setups.length]}.`,
             sl,
             tp,
-            riskUsd: 80
+            riskUsd: 85
           })
         });
       }
 
       saveLocalTrades();
-      applyFilters();
       closeImportModal();
-      showToast('20 data transaksi demo berhasil ditambahkan!');
+      applyFilters();
+      showToast('20 transaksi demo berhasil dimuat!');
     }
 
+    // ==================== BOOTSTRAP APLIKASI ====================
     function bootApp() {
+      loadLocalTrades();
       const balInput = document.getElementById('starting-balance-input');
       if (balInput) balInput.value = startingBalance;
 
-      loadLocalTrades();
-      setupHistoryInfiniteScroll();
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Waktu Lokal';
+        setText('form-chart-tz-badge', `Zona Waktu: ${tz}`);
+      } catch (e) {}
+
       applyFilters();
+      setupHistoryInfiniteScroll();
       initSupabase();
 
-      if (typeof lucide !== 'undefined' && lucide.createIcons) {
-        try {
-          lucide.createIcons();
-        } catch (e) {
-          console.warn('Lucide icons warning:', e);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && sbClient && currentUser) {
+          pullTradesFromCloud(false);
         }
+      });
+
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        try { lucide.createIcons(); } catch (e) {}
       }
     }
 
-    window.switchTab = switchTab;
-    window.applyFilters = applyFilters;
-    window.resetFilters = resetFilters;
-    window.updateStartingBalance = updateStartingBalance;
-    window.openTradeModal = openTradeModal;
-    window.closeTradeModal = closeTradeModal;
-    window.saveTradeForm = saveTradeForm;
-    window.deleteTrade = deleteTrade;
-    window.openReplayModal = openReplayModal;
-    window.closeReplayModal = closeReplayModal;
-    window.setFormChartTimeframe = setFormChartTimeframe;
-    window.setReplayTimeframe = setReplayTimeframe;
-    window.toggleChartIndicator = toggleChartIndicator;
-    window.scheduleFormChartRefresh = scheduleFormChartRefresh;
-    window.loadMoreHistoryRows = loadMoreHistoryRows;
-    window.renderHistoryTable = renderHistoryTable;
-    window.setEdgeLabPreset = setEdgeLabPreset;
-    window.resetEdgeLabFilters = resetEdgeLabFilters;
-    window.renderEdgeLab = renderEdgeLab;
-    window.changeCalendarMonth = changeCalendarMonth;
-    window.openCloudModal = openCloudModal;
-    window.closeCloudModal = closeCloudModal;
-    window.supabaseSignIn = supabaseSignIn;
-    window.supabaseSignUp = supabaseSignUp;
-    window.supabaseSignOut = supabaseSignOut;
-    window.pullTradesFromCloud = pullTradesFromCloud;
-    window.pushAllLocalToCloud = pushAllLocalToCloud;
-    window.openImportModal = openImportModal;
-    window.closeImportModal = closeImportModal;
-    window.handleCsvFileUpload = handleCsvFileUpload;
-    window.loadDemoSampleTrades = loadDemoSampleTrades;
-    window.exportCSV = exportCSV;
+    Object.assign(window, {
+      switchTab,
+      applyFilters,
+      resetFilters,
+      updateStartingBalance,
+      changeCalendarMonth,
+      loadMoreHistoryRows,
+      renderHistoryTable,
+      resetEdgeLabFilters,
+      renderEdgeLab,
+      openTradeModal,
+      closeTradeModal,
+      saveTradeForm,
+      deleteTrade,
+      openReplayModal,
+      closeReplayModal,
+      setFormChartTimeframe,
+      setReplayTimeframe,
+      toggleChartIndicator,
+      scheduleFormChartRefresh,
+      openCloudModal,
+      closeCloudModal,
+      supabaseSignIn,
+      supabaseSignUp,
+      supabaseSignOut,
+      pullTradesFromCloud,
+      pushAllLocalToCloud,
+      toggleDeleteDbConfirm,
+      executeDatabaseWipe,
+      openImportModal,
+      closeImportModal,
+      exportCSV,
+      handleCsvFileUpload,
+      loadDemoSampleTrades
+    });
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', bootApp);
