@@ -667,8 +667,8 @@
   </main>
 
   <!-- ==================== MODAL 1: TAMBAH / EDIT TRANSAKSI ==================== -->
-  <div id="trade-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="glass-card w-full max-w-2xl rounded-2xl border border-slate-700/80 shadow-2xl overflow-hidden my-auto">
+  <div id="trade-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="glass-card w-full max-w-4xl rounded-2xl border border-slate-700/80 shadow-2xl overflow-hidden my-auto">
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/60">
         <h3 id="trade-modal-title" class="text-base font-bold text-white flex items-center gap-2">
           <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
@@ -679,13 +679,45 @@
         </button>
       </div>
 
-      <form id="trade-form" onsubmit="saveTrade(event)" class="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto">
+      <form id="trade-form" onsubmit="saveTrade(event)" class="p-5 sm:p-6 space-y-4 text-xs max-h-[84vh] overflow-y-auto">
         <input type="hidden" id="trade-id" />
+
+        <!-- Live Chart Preview saat Mengetik Alasan Trading -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold text-cyan-300 flex items-center gap-1.5">
+                <i data-lucide="candlestick-chart" class="w-3.5 h-3.5"></i>
+                Preview Chart &amp; Koordinat SL / TP
+              </span>
+              <span id="form-chart-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Auto-Sync</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <!-- Timeframe Mendatar M5, M15, H1, H4 -->
+              <div class="inline-flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800 font-mono text-[11px]">
+                <button type="button" data-form-tf="5m" onclick="setFormChartTimeframe('5m')" class="form-tf-btn px-2 py-1 rounded text-slate-400 hover:text-white">M5</button>
+                <button type="button" data-form-tf="15m" onclick="setFormChartTimeframe('15m')" class="form-tf-btn px-2 py-1 rounded text-slate-400 hover:text-white">M15</button>
+                <button type="button" data-form-tf="1h" onclick="setFormChartTimeframe('1h')" class="form-tf-btn px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 font-bold">H1</button>
+                <button type="button" data-form-tf="4h" onclick="setFormChartTimeframe('4h')" class="form-tf-btn px-2 py-1 rounded text-slate-400 hover:text-white">H4</button>
+              </div>
+              <!-- Toggle Indikator Ringan RSI & Stoch -->
+              <button type="button" id="btn-form-ind-rsi" onclick="toggleChartIndicator('rsi')" class="px-2 py-1 rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-300 font-mono text-[10px] font-semibold">
+                RSI (9)
+              </button>
+              <button type="button" id="btn-form-ind-stoch" onclick="toggleChartIndicator('stoch')" class="px-2 py-1 rounded-lg border border-purple-500/40 bg-purple-500/15 text-purple-300 font-mono text-[10px] font-semibold">
+                Stoch (14,3,3)
+              </button>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-[#0b1220] overflow-hidden">
+            <div id="tv-form-container" class="w-full h-[220px] sm:h-[250px]"></div>
+          </div>
+        </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-slate-400 mb-1">Pair / Simbol *</label>
-            <input id="f-symbol" type="text" required placeholder="XAUUSD" class="w-full uppercase bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
+            <input id="f-symbol" type="text" required placeholder="XAUUSD" oninput="scheduleFormChartRefresh()" class="w-full uppercase bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Kategori Market</label>
@@ -698,7 +730,7 @@
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Arah Posisi *</label>
-            <select id="f-side" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold focus:outline-none focus:border-emerald-500">
+            <select id="f-side" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold focus:outline-none focus:border-emerald-500">
               <option value="BUY">BUY (Long)</option>
               <option value="SELL">SELL (Short)</option>
             </select>
@@ -712,19 +744,19 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-slate-400 mb-1">Harga Entry *</label>
-            <input id="f-entry" type="number" step="any" required placeholder="2650.50" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
+            <input id="f-entry" type="number" step="any" required placeholder="2650.50" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Harga Exit *</label>
-            <input id="f-exit" type="number" step="any" required placeholder="2662.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
+            <input id="f-exit" type="number" step="any" required placeholder="2662.00" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Stop Loss (SL)</label>
-            <input id="f-sl" type="number" step="any" placeholder="2645.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
+            <input id="f-sl" type="number" step="any" placeholder="2645.00" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Take Profit (TP)</label>
-            <input id="f-tp" type="number" step="any" placeholder="2665.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
+            <input id="f-tp" type="number" step="any" placeholder="2665.00" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
           </div>
         </div>
 
@@ -750,11 +782,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-slate-400 mb-1">Waktu Open *</label>
-            <input id="f-open-time" type="datetime-local" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+            <input id="f-open-time" type="datetime-local" required onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Waktu Close *</label>
-            <input id="f-close-time" type="datetime-local" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+            <input id="f-close-time" type="datetime-local" required onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Sesi Market</label>
@@ -975,12 +1007,21 @@
             <p id="replay-subtitle" class="text-[11px] text-slate-400">Memuat grafik harga & koordinat SL / TP / Entry...</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <select id="replay-tf-select" onchange="reloadReplayChartTimeframe()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-cyan-500">
-            <option value="15m">M15</option>
-            <option value="1h" selected>H1</option>
-            <option value="4h">H4</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Timeframe Mendatar M5, M15, H1, H4 -->
+          <div class="inline-flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-700 font-mono text-xs">
+            <button type="button" data-rep-tf="5m" onclick="setReplayTimeframe('5m')" class="rep-tf-btn px-2.5 py-1 rounded text-slate-400 hover:text-white">M5</button>
+            <button type="button" data-rep-tf="15m" onclick="setReplayTimeframe('15m')" class="rep-tf-btn px-2.5 py-1 rounded text-slate-400 hover:text-white">M15</button>
+            <button type="button" data-rep-tf="1h" onclick="setReplayTimeframe('1h')" class="rep-tf-btn px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 font-bold">H1</button>
+            <button type="button" data-rep-tf="4h" onclick="setReplayTimeframe('4h')" class="rep-tf-btn px-2.5 py-1 rounded text-slate-400 hover:text-white">H4</button>
+          </div>
+          <!-- Toggle RSI 9 & Stoch 14 -->
+          <button type="button" id="btn-rep-ind-rsi" onclick="toggleChartIndicator('rsi')" class="px-2.5 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-300 font-mono text-[11px] font-semibold">
+            RSI (9)
+          </button>
+          <button type="button" id="btn-rep-ind-stoch" onclick="toggleChartIndicator('stoch')" class="px-2.5 py-1.5 rounded-lg border border-purple-500/40 bg-purple-500/15 text-purple-300 font-mono text-[11px] font-semibold">
+            Stoch (14,3,3)
+          </button>
           <button type="button" id="replay-edit-btn" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
             Edit Setup & Alasan
           </button>
@@ -1086,6 +1127,12 @@
     let historyScrollObserver = null;
     let activeReplayTrade = null;
     let tvReplayChart = null;
+    let tvFormChart = null;
+    let currentReplayTf = '1h';
+    let currentFormTf = '1h';
+    let showRsiIndicator = true;
+    let showStochIndicator = true;
+    let formChartDebounceTimer = null;
     let equityChartInstance = null;
     let outcomeChartInstance = null;
     let radarChartInstance = null;
@@ -1095,9 +1142,7 @@
 
     function enforceDefaultPeriodFilter() {
       const sel = document.getElementById('dash-period-filter');
-      if (sel && (!sel.value || sel.value === 'all')) {
-        sel.value = 'month';
-      }
+      if (sel && !sel.value) sel.value = 'month';
     }
 
     function refreshIcons() {
@@ -2186,13 +2231,19 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      syncTimeframeAndIndicatorButtons();
       refreshIcons();
+      setTimeout(() => renderFormPreviewChart(), 60);
     }
 
     function closeTradeModal() {
       const modal = document.getElementById('trade-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      if (tvFormChart) {
+        try { tvFormChart.remove(); } catch (_e) {}
+        tvFormChart = null;
+      }
     }
 
     async function saveTrade(e) {
@@ -2354,6 +2405,7 @@
         };
       }
 
+      syncTimeframeAndIndicatorButtons();
       refreshIcons();
       renderReplayCandlestickChart(t);
     }
@@ -2368,8 +2420,168 @@
       }
     }
 
-    function reloadReplayChartTimeframe() {
+    function syncTimeframeAndIndicatorButtons() {
+      document.querySelectorAll('.rep-tf-btn').forEach(btn => {
+        const active = btn.getAttribute('data-rep-tf') === currentReplayTf;
+        btn.className = active
+          ? 'rep-tf-btn px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 font-bold'
+          : 'rep-tf-btn px-2.5 py-1 rounded text-slate-400 hover:text-white';
+      });
+      document.querySelectorAll('.form-tf-btn').forEach(btn => {
+        const active = btn.getAttribute('data-form-tf') === currentFormTf;
+        btn.className = active
+          ? 'form-tf-btn px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 font-bold'
+          : 'form-tf-btn px-2 py-1 rounded text-slate-400 hover:text-white';
+      });
+
+      const rsiActiveCls = 'px-2.5 py-1 rounded-lg border border-amber-500/50 bg-amber-500/20 text-amber-300 font-mono text-[11px] font-semibold';
+      const rsiOffCls = 'px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-900 text-slate-400 font-mono text-[11px]';
+      const stActiveCls = 'px-2.5 py-1 rounded-lg border border-purple-500/50 bg-purple-500/20 text-purple-300 font-mono text-[11px] font-semibold';
+      const stOffCls = 'px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-900 text-slate-400 font-mono text-[11px]';
+
+      ['btn-rep-ind-rsi', 'btn-form-ind-rsi'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = showRsiIndicator ? rsiActiveCls : rsiOffCls;
+      });
+      ['btn-rep-ind-stoch', 'btn-form-ind-stoch'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = showStochIndicator ? stActiveCls : stOffCls;
+      });
+    }
+
+    function setReplayTimeframe(tf) {
+      currentReplayTf = tf;
+      syncTimeframeAndIndicatorButtons();
       if (activeReplayTrade) renderReplayCandlestickChart(activeReplayTrade);
+    }
+
+    function setFormChartTimeframe(tf) {
+      currentFormTf = tf;
+      syncTimeframeAndIndicatorButtons();
+      renderFormPreviewChart();
+    }
+
+    function toggleChartIndicator(ind) {
+      if (ind === 'rsi') showRsiIndicator = !showRsiIndicator;
+      if (ind === 'stoch') showStochIndicator = !showStochIndicator;
+      syncTimeframeAndIndicatorButtons();
+      if (activeReplayTrade && !document.getElementById('chart-replay-modal')?.classList.contains('hidden')) {
+        renderReplayCandlestickChart(activeReplayTrade);
+      }
+      if (!document.getElementById('trade-modal')?.classList.contains('hidden')) {
+        renderFormPreviewChart();
+      }
+    }
+
+    function scheduleFormChartRefresh() {
+      if (formChartDebounceTimer) clearTimeout(formChartDebounceTimer);
+      formChartDebounceTimer = setTimeout(() => renderFormPreviewChart(), 300);
+    }
+
+    function buildDraftTradeFromForm() {
+      const symbol = (document.getElementById('f-symbol')?.value || '').trim().toUpperCase() || 'XAUUSD';
+      const side = document.getElementById('f-side')?.value || 'BUY';
+      const entryPrice = parseFloat(document.getElementById('f-entry')?.value) || 0;
+      const exitPrice = parseFloat(document.getElementById('f-exit')?.value) || entryPrice;
+      const sl = parseFloat(document.getElementById('f-sl')?.value) || 0;
+      const tp = parseFloat(document.getElementById('f-tp')?.value) || 0;
+      const rawProfit = parseFloat(document.getElementById('f-raw-profit')?.value) || 0;
+      const comm = parseFloat(document.getElementById('f-comm')?.value) || 0;
+      const swap = parseFloat(document.getElementById('f-swap')?.value) || 0;
+      const openRaw = document.getElementById('f-open-time')?.value;
+      const closeRaw = document.getElementById('f-close-time')?.value;
+      const existingId = document.getElementById('trade-id')?.value || 'DRAFT_PREVIEW';
+
+      return {
+        id: existingId,
+        symbol,
+        side,
+        entryPrice: entryPrice || 2650,
+        exitPrice: exitPrice || entryPrice || 2655,
+        sl,
+        tp,
+        pnl: Number((rawProfit + comm + swap).toFixed(2)),
+        openTime: openRaw ? new Date(openRaw).toISOString() : new Date().toISOString(),
+        closeTime: closeRaw ? new Date(closeRaw).toISOString() : new Date().toISOString()
+      };
+    }
+
+    async function renderFormPreviewChart() {
+      const container = document.getElementById('tv-form-container');
+      const badge = document.getElementById('form-chart-badge');
+      if (!container) return;
+
+      if (tvFormChart) {
+        try { tvFormChart.remove(); } catch (_e) {}
+        tvFormChart = null;
+      }
+      const draftTrade = buildDraftTradeFromForm();
+      tvFormChart = await renderTradeChartIntoContainer(container, badge, draftTrade, currentFormTf, 230);
+    }
+
+    // Perhitungan Indikator Ringan (O(N) pada ~100 candle -> < 0.2 ms di HP)
+    function computeRsiSeries(candles, period = 9) {
+      if (!candles || candles.length <= period) return [];
+      const res = [];
+      let avgGain = 0;
+      let avgLoss = 0;
+
+      for (let i = 1; i <= period; i++) {
+        const diff = candles[i].close - candles[i - 1].close;
+        if (diff >= 0) avgGain += diff;
+        else avgLoss += Math.abs(diff);
+      }
+      avgGain /= period;
+      avgLoss /= period;
+
+      const firstRs = avgLoss === 0 ? 100 : avgGain / avgLoss;
+      const firstRsi = avgLoss === 0 ? 100 : 100 - (100 / (1 + firstRs));
+      res.push({ time: candles[period].time, value: Number(firstRsi.toFixed(2)) });
+
+      for (let i = period + 1; i < candles.length; i++) {
+        const diff = candles[i].close - candles[i - 1].close;
+        const gain = diff > 0 ? diff : 0;
+        const loss = diff < 0 ? Math.abs(diff) : 0;
+        avgGain = ((avgGain * (period - 1)) + gain) / period;
+        avgLoss = ((avgLoss * (period - 1)) + loss) / period;
+        const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
+        const rsi = avgLoss === 0 ? 100 : 100 - (100 / (1 + rs));
+        res.push({ time: candles[i].time, value: Number(rsi.toFixed(2)) });
+      }
+      return res;
+    }
+
+    function computeStochasticSeries(candles, kPeriod = 14, slowing = 3, dPeriod = 3) {
+      if (!candles || candles.length < kPeriod + slowing + dPeriod) return { kLine: [], dLine: [] };
+      const rawK = [];
+
+      for (let i = kPeriod - 1; i < candles.length; i++) {
+        let lowestLow = Infinity;
+        let highestHigh = -Infinity;
+        for (let j = i - kPeriod + 1; j <= i; j++) {
+          if (candles[j].low < lowestLow) lowestLow = candles[j].low;
+          if (candles[j].high > highestHigh) highestHigh = candles[j].high;
+        }
+        const denom = highestHigh - lowestLow;
+        const kVal = denom === 0 ? 50 : ((candles[i].close - lowestLow) / denom) * 100;
+        rawK.push({ time: candles[i].time, value: kVal });
+      }
+
+      const kLine = [];
+      for (let i = slowing - 1; i < rawK.length; i++) {
+        let sum = 0;
+        for (let j = i - slowing + 1; j <= i; j++) sum += rawK[j].value;
+        kLine.push({ time: rawK[i].time, value: Number((sum / slowing).toFixed(2)) });
+      }
+
+      const dLine = [];
+      for (let i = dPeriod - 1; i < kLine.length; i++) {
+        let sum = 0;
+        for (let j = i - dPeriod + 1; j <= i; j++) sum += kLine[j].value;
+        dLine.push({ time: kLine[i].time, value: Number((sum / dPeriod).toFixed(2)) });
+      }
+
+      return { kLine, dLine };
     }
 
     function copyReplayCoordString() {
@@ -2402,14 +2614,14 @@
 
       const openMs = new Date(t.openTime || Date.now()).getTime();
       const closeMs = new Date(t.closeTime || openMs).getTime();
-      const tfMsMap = { '15m': 15 * 60000, '1h': 60 * 60000, '4h': 240 * 60000 };
+      const tfMsMap = { '5m': 5 * 60000, '15m': 15 * 60000, '1h': 60 * 60000, '4h': 240 * 60000 };
       const stepMs = tfMsMap[tf] || 60 * 60000;
 
-      const startTime = Math.max(0, openMs - stepMs * 35);
+      const startTime = Math.max(0, openMs - stepMs * 45);
       const endTime = Math.min(Date.now(), Math.max(closeMs, openMs) + stepMs * 25);
 
       try {
-        const url = `https://api.binance.com/api/v3/klines?symbol=${binancePair}&interval=${tf}&startTime=${startTime}&endTime=${endTime}&limit=120`;
+        const url = `https://api.binance.com/api/v3/klines?symbol=${binancePair}&interval=${tf}&startTime=${startTime}&endTime=${endTime}&limit=130`;
         const res = await fetch(url);
         if (!res.ok) return null;
         const rows = await res.json();
@@ -2433,7 +2645,7 @@
       const sl = Number(t.sl) || 0;
       const tp = Number(t.tp) || 0;
 
-      const tfSecMap = { '15m': 900, '1h': 3600, '4h': 14400 };
+      const tfSecMap = { '5m': 300, '15m': 900, '1h': 3600, '4h': 14400 };
       const stepSec = tfSecMap[tf] || 3600;
 
       const openSec = Math.floor(new Date(t.openTime || Date.now()).getTime() / 1000) || Math.floor(Date.now() / 1000) - stepSec * 10;
@@ -2441,7 +2653,7 @@
       const closeSec = Math.max(openSec + stepSec * 3, rawCloseSec);
 
       const spanBars = Math.min(35, Math.max(4, Math.round((closeSec - openSec) / stepSec)));
-      const preBars = 18;
+      const preBars = 24;
       const postBars = 10;
       const totalBars = preBars + spanBars + postBars;
       const startSec = Math.floor(openSec / stepSec) * stepSec - preBars * stepSec;
@@ -2512,15 +2724,18 @@
         try { tvReplayChart.remove(); } catch (_e) {}
         tvReplayChart = null;
       }
+      tvReplayChart = await renderTradeChartIntoContainer(container, sourceBadge, t, currentReplayTf, 340);
+    }
+
+    async function renderTradeChartIntoContainer(container, sourceBadge, t, tf, defaultHeight = 340) {
       container.innerHTML = '';
 
       if (!window.LightweightCharts) {
         container.innerHTML = `<div class="p-6 text-center text-slate-400">Library TradingView Lightweight Charts tidak termuat. Periksa koneksi internet.</div>`;
-        return;
+        return null;
       }
 
-      const tf = document.getElementById('replay-tf-select')?.value || '1h';
-      if (sourceBadge) sourceBadge.textContent = `Mengambil data candle (${tf.toUpperCase()})...`;
+      if (sourceBadge) sourceBadge.textContent = `Memuat candle (${tf.toUpperCase()})...`;
 
       let liveCandles = await fetchHistoricalCandlesForTrade(t, tf);
       let entryTimeSec = Math.floor(new Date(t.openTime || Date.now()).getTime() / 1000);
@@ -2529,8 +2744,8 @@
 
       if (liveCandles && liveCandles.length >= 5) {
         if (sourceBadge) {
-          sourceBadge.textContent = `Live Market Candles (${t.symbol} · ${tf.toUpperCase()}) + Koordinat Jurnal`;
-          sourceBadge.className = 'absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-md bg-emerald-950/90 border border-emerald-500/40 text-[10px] font-mono text-emerald-200';
+          sourceBadge.textContent = `Live Candles (${t.symbol} · ${tf.toUpperCase()})`;
+          sourceBadge.className = 'px-2 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/40 text-[10px] font-mono text-emerald-200';
         }
       } else {
         const recon = generateReconstructedCandles(t, tf);
@@ -2538,8 +2753,8 @@
         entryTimeSec = recon.entryTime;
         exitTimeSec = recon.exitTime;
         if (sourceBadge) {
-          sourceBadge.textContent = `Chart Blueprint (${t.symbol} · ${tf.toUpperCase()}) dari Koordinat Entry/SL/TP/Exit`;
-          sourceBadge.className = 'absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-md bg-cyan-950/90 border border-cyan-500/40 text-[10px] font-mono text-cyan-200';
+          sourceBadge.textContent = `Blueprint (${t.symbol} · ${tf.toUpperCase()})`;
+          sourceBadge.className = 'px-2 py-0.5 rounded bg-cyan-950/90 border border-cyan-500/40 text-[10px] font-mono text-cyan-200';
         }
       }
 
@@ -2551,21 +2766,24 @@
       const precision = samplePrice >= 100 ? 2 : samplePrice >= 1 ? 4 : 5;
       const minMove = Number((1 / Math.pow(10, precision)).toFixed(precision));
 
-      tvReplayChart = window.LightweightCharts.createChart(container, {
+      const hasOscillator = showRsiIndicator || showStochIndicator;
+
+      const chart = window.LightweightCharts.createChart(container, {
         width: container.clientWidth || 720,
-        height: container.clientHeight || 340,
+        height: container.clientHeight || defaultHeight,
         layout: {
           background: { type: 'solid', color: '#0b1220' },
           textColor: '#94a3b8',
           fontFamily: 'JetBrains Mono, monospace',
-          fontSize: 11
+          fontSize: 10
         },
         grid: {
           vertLines: { color: 'rgba(51, 65, 85, 0.28)' },
           horzLines: { color: 'rgba(51, 65, 85, 0.28)' }
         },
         rightPriceScale: {
-          borderColor: 'rgba(51, 65, 85, 0.6)'
+          borderColor: 'rgba(51, 65, 85, 0.6)',
+          scaleMargins: hasOscillator ? { top: 0.06, bottom: 0.34 } : { top: 0.08, bottom: 0.08 }
         },
         timeScale: {
           borderColor: 'rgba(51, 65, 85, 0.6)',
@@ -2574,7 +2792,7 @@
         }
       });
 
-      const candleSeries = tvReplayChart.addCandlestickSeries({
+      const candleSeries = chart.addCandlestickSeries({
         upColor: '#10b981',
         downColor: '#f43f5e',
         borderVisible: false,
@@ -2602,7 +2820,7 @@
           lineWidth: 2,
           lineStyle: 2,
           axisLabelVisible: true,
-          title: 'STOP LOSS'
+          title: 'SL'
         });
       }
       if (tp > 0) {
@@ -2612,7 +2830,7 @@
           lineWidth: 2,
           lineStyle: 2,
           axisLabelVisible: true,
-          title: 'TAKE PROFIT'
+          title: 'TP'
         });
       }
       if (ex > 0) {
@@ -2622,8 +2840,61 @@
           lineWidth: 1,
           lineStyle: 1,
           axisLabelVisible: true,
-          title: `EXIT (${formatSignedMoney(t.pnl)})`
+          title: 'EXIT'
         });
+      }
+
+      // Overlay Panel Bawah untuk RSI (9) & Stochastic (14, 3, 3) secara ringan
+      if (hasOscillator) {
+        chart.priceScale('osc').applyOptions({
+          scaleMargins: { top: 0.72, bottom: 0.02 },
+          borderVisible: false,
+          autoScale: false,
+          minValue: 0,
+          maxValue: 100
+        });
+
+        if (showRsiIndicator) {
+          const rsiData = computeRsiSeries(finalCandles, 9);
+          const rsiSeries = chart.addLineSeries({
+            priceScaleId: 'osc',
+            color: '#fbbf24',
+            lineWidth: 1.6,
+            priceLineVisible: false,
+            lastValueVisible: true,
+            title: 'RSI(9)'
+          });
+          rsiSeries.setData(rsiData);
+          rsiSeries.createPriceLine({ price: 70, color: 'rgba(244, 63, 94, 0.35)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+          rsiSeries.createPriceLine({ price: 30, color: 'rgba(16, 185, 129, 0.35)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+        }
+
+        if (showStochIndicator) {
+          const { kLine, dLine } = computeStochasticSeries(finalCandles, 14, 3, 3);
+          const kSeries = chart.addLineSeries({
+            priceScaleId: 'osc',
+            color: '#c084fc',
+            lineWidth: 1.5,
+            priceLineVisible: false,
+            lastValueVisible: true,
+            title: '%K(14)'
+          });
+          const dSeries = chart.addLineSeries({
+            priceScaleId: 'osc',
+            color: '#38bdf8',
+            lineWidth: 1.2,
+            lineStyle: 2,
+            priceLineVisible: false,
+            lastValueVisible: false,
+            title: '%D(3)'
+          });
+          kSeries.setData(kLine);
+          dSeries.setData(dLine);
+          if (!showRsiIndicator) {
+            kSeries.createPriceLine({ price: 80, color: 'rgba(244, 63, 94, 0.35)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+            kSeries.createPriceLine({ price: 20, color: 'rgba(16, 185, 129, 0.35)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+          }
+        }
       }
 
       const findNearestCandleTime = (targetSec) => {
@@ -2656,7 +2927,8 @@
       ].sort((a, b) => a.time - b.time);
 
       candleSeries.setMarkers(markers);
-      tvReplayChart.timeScale().fitContent();
+      chart.timeScale().fitContent();
+      return chart;
     }
 
     function renderEdgeLab() {
