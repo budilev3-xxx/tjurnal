@@ -229,7 +229,7 @@
             <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i>
           </div>
           <div id="kpi-dd" class="text-xl sm:text-2xl font-extrabold num-mono text-rose-400">0.00%</div>
-          <div id="kpi-streak" class="text-[11px] text-slate-400 mt-1 num-mono">Streak: 0W / 0L</div>
+          <div id="kpi-streak" class="text-[11px] text-slate-400 mt-1 num-mono">Streak: 0W / 0L • Disiplin: -</div>
         </div>
       </div>
 
@@ -312,10 +312,13 @@
             </div>
           </div>
           <div class="border-t border-slate-800 pt-2">
-            <h3 class="text-xs font-bold text-slate-300 mb-1 flex items-center gap-1.5">
-              <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i>
-              Edge Score Radar
-            </h3>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i>
+                Edge Score Radar
+              </h3>
+              <span id="radar-discipline-badge" class="text-[10px] font-bold num-mono text-amber-300">Disiplin: 0.0/5</span>
+            </div>
             <div class="relative h-28 w-full">
               <canvas id="radarChart"></canvas>
             </div>
@@ -342,7 +345,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base font-bold text-white">Log Riwayat Transaksi</h2>
-            <p class="text-xs text-slate-400">Klik tombol edit untuk menambah alasan entry, metode, psikologi, serta visualisasi chart</p>
+            <p class="text-xs text-slate-400">Klik tombol edit untuk menambah alasan entry, metode, psikologi, skor disiplin &amp; chart</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative">
@@ -366,7 +369,7 @@
                 <th class="py-3 px-3 text-right">Entry &rarr; Exit</th>
                 <th class="py-3 px-3 text-right">R:R</th>
                 <th class="py-3 px-3">Setup &amp; Sesi</th>
-                <th class="py-3 px-3">Psikologi</th>
+                <th class="py-3 px-3">Psikologi &amp; Disiplin</th>
                 <th class="py-3 px-3 text-right">Net PnL</th>
                 <th class="py-3 px-3 text-center">Aksi</th>
               </tr>
@@ -443,6 +446,7 @@
           <span>Net PnL: <strong id="el-kpi-pnl" class="text-emerald-400">$0.00</strong></span>
           <span>Win Rate: <strong id="el-kpi-wr" class="text-white">0.0%</strong></span>
           <span>PF: <strong id="el-kpi-pf" class="text-amber-300">0.00</strong></span>
+          <span>Avg Disiplin: <strong id="el-kpi-discipline" class="text-amber-300">0.0/5</strong></span>
           <span>Avg Hold: <strong id="el-kpi-duration" class="text-cyan-300">-</strong></span>
         </div>
       </div>
@@ -571,7 +575,25 @@
         </div>
 
         <div class="glass-card rounded-2xl p-4">
-          <h3 class="text-sm font-bold text-white mb-2.5">Performa Hari (Senin–Minggu)</h3>
+          <h3 class="text-sm font-bold text-white mb-2.5">Dampak Skor Disiplin &amp; Tren</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-[11px] text-slate-400 border-b border-slate-800">
+                  <th class="py-2">Skor Disiplin</th>
+                  <th class="py-2 text-right">Trade</th>
+                  <th class="py-2 text-right">Win%</th>
+                  <th class="py-2 text-right">Avg R</th>
+                  <th class="py-2 text-right">Net PnL</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-discipline-body" class="divide-y divide-slate-800/60"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-white mb-2.5">Performa Hari (Senin–Minggu) &amp; Arah</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -584,24 +606,6 @@
                 </tr>
               </thead>
               <tbody id="breakdown-day-body" class="divide-y divide-slate-800/60"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4">
-          <h3 class="text-sm font-bold text-white mb-2.5">Performa Arah Eksekusi (BUY vs SELL)</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="text-[11px] text-slate-400 border-b border-slate-800">
-                  <th class="py-2">Arah</th>
-                  <th class="py-2 text-right">Trade</th>
-                  <th class="py-2 text-right">Win%</th>
-                  <th class="py-2 text-right">Avg R</th>
-                  <th class="py-2 text-right">Net PnL</th>
-                </tr>
-              </thead>
-              <tbody id="breakdown-side-body" class="divide-y divide-slate-800/60"></tbody>
             </table>
           </div>
         </div>
@@ -639,13 +643,13 @@
                 <button type="button" data-form-tf="H4" onclick="setFormChartTimeframe('H4')" class="form-tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">H4</button>
               </div>
               <div class="flex items-center gap-1.5 text-[11px]">
+                <button type="button" onclick="toggleTradingViewEmbed('form')" id="btn-tv-form" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold">TradingView</button>
                 <button type="button" onclick="toggleChartIndicator('rsi')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-semibold">RSI (9)</button>
                 <button type="button" onclick="toggleChartIndicator('stoch')" class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold">Stoch (14,3,3)</button>
               </div>
             </div>
 
             <div id="tv-form-container" class="relative w-full h-[340px] sm:h-[430px] rounded-xl overflow-hidden border border-slate-800 bg-[#0b1220]"></div>
-
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] num-mono">
               <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
                 <span class="text-sky-400 font-bold">ENTRY:</span> <span id="legend-entry-val" class="text-white">-</span>
@@ -663,64 +667,64 @@
           </div>
 
           <!-- FORM DETAIL DI SISI KANAN -->
-          <div class="lg:col-span-5 space-y-3">
+          <div class="lg:col-span-5 space-y-2.5">
             <input id="f-id" type="hidden" />
-            <div class="grid grid-cols-3 gap-2.5">
+            <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-slate-400 mb-1">Pair / Aset</label>
-                <input id="f-symbol" type="text" required oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white uppercase focus:outline-none focus:border-emerald-500" />
+                <input id="f-symbol" type="text" required oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white uppercase focus:outline-none focus:border-emerald-500" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Arah</label>
-                <select id="f-side" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-emerald-500">
+                <select id="f-side" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-emerald-500">
                   <option value="BUY">BUY</option>
                   <option value="SELL">SELL</option>
                 </select>
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Lot</label>
-                <input id="f-lot" type="number" step="0.01" value="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white num-mono focus:outline-none focus:border-emerald-500" />
+                <input id="f-lot" type="number" step="0.01" value="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white num-mono focus:outline-none focus:border-emerald-500" />
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5 num-mono">
+            <div class="grid grid-cols-2 gap-2 num-mono">
               <div>
                 <label class="block text-slate-400 mb-1">Harga Entry</label>
-                <input id="f-entry" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-sky-500" />
+                <input id="f-entry" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-500" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Harga Exit</label>
-                <input id="f-exit" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-amber-500" />
+                <input id="f-exit" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-amber-500" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Stop Loss (SL)</label>
-                <input id="f-sl" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-rose-500" />
+                <input id="f-sl" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-rose-500" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Take Profit (TP)</label>
-                <input id="f-tp" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-emerald-500" />
+                <input id="f-tp" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-emerald-500" />
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-slate-400 mb-1">Waktu Open (Lokal)</label>
-                <input id="f-opened" type="datetime-local" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-emerald-500" />
+                <input id="f-opened" type="datetime-local" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-emerald-500" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Waktu Close (Lokal)</label>
-                <input id="f-closed" type="datetime-local" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-emerald-500" />
+                <input id="f-closed" type="datetime-local" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-emerald-500" />
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2.5">
+            <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-slate-400 mb-1">Net PnL ($)</label>
-                <input id="f-pnl" type="number" step="any" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white num-mono focus:outline-none focus:border-emerald-500" />
+                <input id="f-pnl" type="number" step="any" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white num-mono focus:outline-none focus:border-emerald-500" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Sesi Market</label>
-                <select id="f-session" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-emerald-500">
+                <select id="f-session" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-emerald-500">
                   <option value="Asia">Asia</option>
                   <option value="London">London</option>
                   <option value="London-NY Overlap">London-NY Overlap</option>
@@ -728,8 +732,21 @@
                 </select>
               </div>
               <div>
-                <label class="block text-slate-400 mb-1">Psikologi</label>
-                <select id="f-emotion" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-emerald-500">
+                <label class="block text-slate-400 mb-1">Skor Disiplin (1–5)</label>
+                <select id="f-discipline" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-amber-300 font-bold focus:outline-none focus:border-amber-500">
+                  <option value="5">5 — Sangat Disiplin</option>
+                  <option value="4" selected>4 — Disiplin</option>
+                  <option value="3">3 — Cukup</option>
+                  <option value="2">2 — Kurang Disiplin</option>
+                  <option value="1">1 — Melanggar Rules</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-400 mb-1">Psikologi / Emosi</label>
+                <select id="f-emotion" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-emerald-500">
                   <option value="Tenang & Disiplin">Tenang &amp; Disiplin</option>
                   <option value="Percaya Diri">Percaya Diri</option>
                   <option value="Ragu-ragu">Ragu-ragu</option>
@@ -737,22 +754,30 @@
                   <option value="Revenge">Revenge</option>
                 </select>
               </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Arah Tren</label>
+                <select id="f-trend" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-emerald-500">
+                  <option value="With Trend">With Trend (Searah)</option>
+                  <option value="Counter Trend">Counter Trend (Melawan)</option>
+                  <option value="Range / Sideways">Range / Sideways</option>
+                </select>
+              </div>
             </div>
 
             <div>
               <label class="block text-slate-400 mb-1">Metode / Setup (Ketik Bebas atau Pilih)</label>
-              <input id="f-setup" type="text" list="setup-dynamic-list" placeholder="Contoh: SMC Orderblock, Breakout H1, RSI Divergence..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+              <input id="f-setup" type="text" list="setup-dynamic-list" placeholder="Contoh: SMC Orderblock, Breakout H1, RSI Divergence..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-emerald-500" />
               <datalist id="setup-dynamic-list"></datalist>
             </div>
 
             <div>
               <label class="block text-slate-400 mb-1">Alasan Entry, Konfirmasi RSI/Stochastic &amp; Evaluasi</label>
-              <textarea id="f-notes" rows="4" placeholder="Tuliskan alasan entry, konfirmasi struktur harga, RSI(9), Stochastic(14,3,3), atau pelajaran dari trade ini..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"></textarea>
+              <textarea id="f-notes" rows="3" placeholder="Tuliskan alasan entry, konfirmasi struktur harga, RSI(9), Stochastic(14,3,3), atau pelajaran dari trade ini..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white focus:outline-none focus:border-emerald-500"></textarea>
             </div>
 
-            <div class="flex items-center justify-end gap-2 pt-2">
-              <button type="button" onclick="closeTradeModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold">Batal</button>
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-lg shadow-emerald-500/20">Simpan Transaksi</button>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button type="button" onclick="closeTradeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold">Batal</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-lg shadow-emerald-500/20">Simpan Transaksi</button>
             </div>
           </div>
         </form>
@@ -785,6 +810,7 @@
               <button type="button" data-replay-tf="H4" onclick="setReplayTimeframe('H4')" class="replay-tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">H4</button>
             </div>
             <div class="flex items-center gap-1.5 text-[11px]">
+              <button type="button" onclick="toggleTradingViewEmbed('replay')" id="btn-tv-replay" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold">TradingView</button>
               <button type="button" onclick="toggleChartIndicator('rsi')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-semibold">RSI (9)</button>
               <button type="button" onclick="toggleChartIndicator('stoch')" class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold">Stoch (14,3,3)</button>
             </div>
@@ -794,7 +820,7 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
-              <div class="text-[11px] text-slate-400 mb-1">Alasan Entry &amp; Catatan Trade</div>
+              <div class="text-[11px] text-slate-400 mb-1">Alasan Entry, Disiplin &amp; Catatan Trade</div>
               <p id="replay-notes-box" class="text-slate-200 whitespace-pre-line">-</p>
             </div>
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
@@ -848,7 +874,6 @@
           <button type="button" onclick="supabaseSignOut()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold">Logout</button>
         </div>
 
-        <!-- ZONA HAPUS DATABASE / RESET DATA -->
         <div class="border-t border-slate-800 pt-3 space-y-2">
           <div class="text-[11px] font-bold text-rose-400 uppercase tracking-wider">Manajemen &amp; Reset Database</div>
           <div id="delete-db-confirm-box" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 space-y-2">
@@ -921,6 +946,9 @@
     let showRsiIndicator = true;
     let showStochIndicator = true;
     let formChartRefreshTimer = null;
+    let useTvEmbedForm = false;
+    let useTvEmbedReplay = false;
+    const marketCandleCache = new Map();
 
     function setText(id, val) {
       const el = document.getElementById(id);
@@ -980,7 +1008,16 @@
     }
 
     function parseTradeMeta(trade) {
-      const fallback = { text: '', sl: 0, tp: 0, riskUsd: 0, plannedRR: 0, currentBalance: 0 };
+      const fallback = {
+        text: '',
+        sl: 0,
+        tp: 0,
+        riskUsd: 0,
+        plannedRR: 0,
+        currentBalance: 0,
+        discipline: 4,
+        trendAlign: 'With Trend'
+      };
       if (!trade || !trade.notes) return fallback;
       if (typeof trade.notes === 'object') return { ...fallback, ...trade.notes };
       const raw = String(trade.notes).trim();
@@ -992,6 +1029,12 @@
         }
       }
       return { ...fallback, text: raw };
+    }
+
+    function getTradeDisciplineScore(trade) {
+      const meta = parseTradeMeta(trade);
+      const val = Number(meta.discipline);
+      return !isNaN(val) && val >= 1 && val <= 5 ? val : 4;
     }
 
     function getTradeRMultiple(trade) {
@@ -1200,6 +1243,7 @@
       let losses = 0;
       let bes = 0;
       let rSum = 0;
+      let discSum = 0;
       let curWinStreak = 0;
       let curLossStreak = 0;
       let maxWinStreak = 0;
@@ -1223,6 +1267,7 @@
         if (ddPct > maxDdPct) maxDdPct = ddPct;
 
         rSum += getTradeRMultiple(t);
+        discSum += getTradeDisciplineScore(t);
 
         if (pnl > 0.005) {
           wins++;
@@ -1258,6 +1303,7 @@
       const avgWin = wins > 0 ? grossProfit / wins : 0;
       const avgLoss = losses > 0 ? grossLoss / losses : 0;
       const avgR = total > 0 ? rSum / total : 0;
+      const avgDisc = total > 0 ? discSum / total : 0;
       const endBal = mt5ActualBalance > 0 ? mt5ActualBalance : runningBal;
       const growthPct = baseBal > 0 ? ((endBal - baseBal) / baseBal) * 100 : 0;
 
@@ -1274,15 +1320,16 @@
       setText('kpi-rr', `${avgR.toFixed(2)} R`);
       setText('kpi-avg-winloss', `Avg W: $${avgWin.toFixed(0)} | L: $${avgLoss.toFixed(0)}`);
       setText('kpi-dd', `${maxDdPct.toFixed(2)}%`);
-      setText('kpi-streak', `Streak: ${maxWinStreak}W / ${maxLossStreak}L`);
+      setText('kpi-streak', `Streak: ${maxWinStreak}W / ${maxLossStreak}L • Disiplin: ${avgDisc.toFixed(1)}/5`);
+      setText('radar-discipline-badge', `Disiplin: ${avgDisc.toFixed(1)}/5`);
       setText('equity-growth-badge', `${growthPct >= 0 ? '+' : ''}${growthPct.toFixed(2)}%`);
 
       renderEquityChart(eqLabels, eqValues);
       renderDailyPnlChart(dailyMap);
       renderHourlyChart(hourlyMap);
-      renderDonutAndRadar(wins, losses, bes, winRate, pf, avgR, maxDdPct);
+      renderDonutAndRadar(wins, losses, bes, winRate, pf, avgR, maxDdPct, avgDisc);
       renderCalendar(trades);
-      renderEdgeInsights(chrono, winRate, pf, exp);
+      renderEdgeInsights(chrono, winRate, pf, exp, avgDisc);
     }
 
     function renderEquityChart(labels, values) {
@@ -1370,7 +1417,7 @@
       });
     }
 
-    function renderDonutAndRadar(wins, losses, bes, winRate, pf, avgR, maxDdPct) {
+    function renderDonutAndRadar(wins, losses, bes, winRate, pf, avgR, maxDdPct, avgDisc) {
       const dCtx = document.getElementById('winLossDonut');
       if (dCtx && typeof Chart !== 'undefined') {
         destroyChart('donut');
@@ -1399,12 +1446,13 @@
         const pfScore = Math.min(100, Math.max(0, (pf / 3) * 100));
         const rrScore = Math.min(100, Math.max(0, ((avgR + 1) / 3) * 100));
         const ddScore = Math.min(100, Math.max(0, 100 - maxDdPct * 4));
+        const discScore = Math.min(100, Math.max(0, (avgDisc / 5) * 100));
         chartInstances.radar = new Chart(rCtx, {
           type: 'radar',
           data: {
-            labels: ['Win%', 'PF', 'R:R', 'Risk Ctrl'],
+            labels: ['Win%', 'PF', 'R:R', 'Risk Ctrl', 'Disiplin'],
             datasets: [{
-              data: [winRate, pfScore, rrScore, ddScore],
+              data: [winRate, pfScore, rrScore, ddScore, discScore],
               borderColor: '#38bdf8',
               backgroundColor: 'rgba(56, 189, 248, 0.2)',
               borderWidth: 1.5,
@@ -1482,7 +1530,7 @@
       grid.innerHTML = cells;
     }
 
-    function renderEdgeInsights(trades, winRate, pf, exp) {
+    function renderEdgeInsights(trades, winRate, pf, exp, avgDisc) {
       const container = document.getElementById('edge-insights-container');
       if (!container) return;
       if (!trades.length) {
@@ -1505,12 +1553,12 @@
           <p class="text-slate-300">Strategi <strong>${escapeHtml(bestSetup[0])}</strong> menghasilkan <strong>${formatMoney(bestSetup[1].pnl)}</strong> dari ${bestSetup[1].count} trade.</p>
         </div>
         <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-          <div class="text-cyan-400 font-bold mb-1">Kualitas Ekspektasi</div>
-          <p class="text-slate-300">Ekspektasi bersih rata-rata <strong>${formatMoney(exp)}</strong> per transaksi dengan Win Rate <strong>${winRate.toFixed(1)}%</strong>.</p>
+          <div class="text-cyan-400 font-bold mb-1">Kualitas Ekspektasi &amp; PF</div>
+          <p class="text-slate-300">Ekspektasi bersih <strong>${formatMoney(exp)}/trade</strong>, Win Rate <strong>${winRate.toFixed(1)}%</strong>, dan Profit Factor <strong>${pf >= 99 ? '∞' : pf.toFixed(2)}</strong>.</p>
         </div>
         <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-          <div class="text-amber-400 font-bold mb-1">Konsistensi Profit Factor</div>
-          <p class="text-slate-300">Profit Factor tercatat <strong>${pf >= 99 ? '∞' : pf.toFixed(2)}</strong>. Pertahankan ukuran lot konsisten sesuai batas risiko.</p>
+          <div class="text-amber-400 font-bold mb-1">Skor Disiplin Eksekusi</div>
+          <p class="text-slate-300">Rata-rata skor disiplin Anda <strong>${avgDisc.toFixed(2)} / 5.00</strong>. ${avgDisc >= 4 ? 'Eksekusi sangat patuh pada trading plan.' : 'Perketat kepatuhan pada SL dan aturan entry.'}</p>
         </div>
       `;
     }
@@ -1565,10 +1613,12 @@
       tbody.innerHTML = slice.map((t) => {
         const pnl = Number(t.pnl) || 0;
         const rMult = getTradeRMultiple(t);
+        const disc = getTradeDisciplineScore(t);
         const sideCls = (t.side || '').toUpperCase() === 'BUY'
           ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
           : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
         const pnlCls = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const discCls = disc >= 4 ? 'text-amber-300' : disc === 3 ? 'text-slate-300' : 'text-rose-400';
         const safeId = escapeHtml(String(t.id));
 
         return `
@@ -1583,7 +1633,10 @@
               <div class="text-slate-200 font-medium">${escapeHtml(t.setup_tag || '-')}</div>
               <div class="text-[10px] text-slate-400">${escapeHtml(t.session_name || '-')}</div>
             </td>
-            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(t.emotion_tag || '-')}</td>
+            <td class="py-2.5 px-3">
+              <div class="text-slate-300">${escapeHtml(t.emotion_tag || '-')}</div>
+              <div class="text-[10px] font-bold num-mono ${discCls}">Disiplin: ${disc}/5</div>
+            </td>
             <td class="py-2.5 px-3 text-right font-bold num-mono ${pnlCls}">${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}</td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
               <button type="button" onclick="openReplayModal('${safeId}')" title="Chart Replay" class="p-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 mr-1">
@@ -1639,6 +1692,7 @@
       let grossL = 0;
       let wins = 0;
       let losses = 0;
+      let discSum = 0;
       let durSumMs = 0;
       let durCount = 0;
       const rValues = [];
@@ -1661,6 +1715,7 @@
         ddSeries.push(Number(ddPct.toFixed(2)));
 
         rValues.push(getTradeRMultiple(t));
+        discSum += getTradeDisciplineScore(t);
         if (pnl > 0.005) { wins++; grossW += pnl; }
         else if (pnl < -0.005) { losses++; grossL += Math.abs(pnl); }
 
@@ -1679,6 +1734,7 @@
       const wProb = n > 0 ? wins / n : 0;
       const kelly = payoff > 0 ? Math.max(0, (wProb - (1 - wProb) / payoff) * 100) : 0;
       const recovery = maxDdUsd > 0 ? netPnl / maxDdUsd : 0;
+      const avgDisc = n > 0 ? discSum / n : 0;
 
       const meanR = n > 0 ? rValues.reduce((a, b) => a + b, 0) / n : 0;
       const stdR = n > 1 ? Math.sqrt(rValues.reduce((s, r) => s + Math.pow(r - meanR, 2), 0) / (n - 1)) : 0;
@@ -1691,6 +1747,7 @@
       setText('el-kpi-pnl', (netPnl >= 0 ? '+' : '') + formatMoney(netPnl));
       setText('el-kpi-wr', `${wr.toFixed(1)}%`);
       setText('el-kpi-pf', pf >= 99 ? '∞' : pf.toFixed(2));
+      setText('el-kpi-discipline', `${avgDisc.toFixed(1)}/5`);
       setText('el-kpi-duration', durCount > 0 ? `${Math.round(durSumMs / durCount / 60000)} mnt` : '-');
 
       setText('el-sqn-val', sqn.toFixed(2));
@@ -1817,11 +1874,11 @@
       setHtml('breakdown-session-body', buildBreakdownHtml(trades, (t) => t.session_name || 'Lainnya', 'PF'));
       setHtml('breakdown-symbol-body', buildBreakdownHtml(trades, (t) => (t.symbol || 'UNKNOWN').toUpperCase(), 'EXP'));
       setHtml('breakdown-emotion-body', buildBreakdownHtml(trades, (t) => t.emotion_tag || 'Tenang & Disiplin', 'EXP'));
+      setHtml('breakdown-discipline-body', buildBreakdownHtml(trades, (t) => `Skor ${getTradeDisciplineScore(t)}/5`, 'AVG_R'));
       setHtml('breakdown-day-body', buildBreakdownHtml(trades, (t) => {
         const d = new Date(t.closed_at || t.opened_at);
         return isNaN(d.getTime()) ? 'Lainnya' : days[d.getDay()];
       }, 'PF'));
-      setHtml('breakdown-side-body', buildBreakdownHtml(trades, (t) => (t.side || 'BUY').toUpperCase(), 'AVG_R'));
     }
 
     // ==================== CHART ENGINE (REAL MARKET OHLC + RSI 9 + STOCH 14,3,3 + ZONA KOTAK) ====================
@@ -1884,23 +1941,107 @@
       const cryptoBases = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'AVAX', 'DOT', 'LINK', 'LTC'];
       for (const base of cryptoBases) {
         if (s.startsWith(base)) {
-          return { provider: 'BINANCE', ticker: `${base}USDT` };
+          return { provider: 'BINANCE', ticker: `${base}USDT`, tvSymbol: `BINANCE:${base}USDT` };
         }
       }
-      if (s.includes('XAU') || s.includes('GOLD')) return { provider: 'YAHOO', ticker: 'GC=F' };
-      if (s.includes('XAG') || s.includes('SILVER')) return { provider: 'YAHOO', ticker: 'SI=F' };
-      if (s.includes('USOIL') || s.includes('WTI') || s.includes('CL')) return { provider: 'YAHOO', ticker: 'CL=F' };
-      if (s.includes('UKOIL') || s.includes('BRENT')) return { provider: 'YAHOO', ticker: 'BZ=F' };
-      if (s.includes('US30') || s.includes('DJ30')) return { provider: 'YAHOO', ticker: '^DJI' };
-      if (s.includes('NAS100') || s.includes('USTEC') || s.includes('NDX')) return { provider: 'YAHOO', ticker: '^NDX' };
-      if (s.includes('SPX500') || s.includes('US500')) return { provider: 'YAHOO', ticker: '^GSPC' };
-      if (s.includes('GER40') || s.includes('DAX')) return { provider: 'YAHOO', ticker: '^GDAXI' };
+      if (s.includes('XAU') || s.includes('GOLD')) {
+        return { provider: 'GOLD_HYBRID', ticker: 'GC=F', binanceProxy: 'PAXGUSDT', tvSymbol: 'OANDA:XAUUSD' };
+      }
+      if (s.includes('XAG') || s.includes('SILVER')) {
+        return { provider: 'YAHOO', ticker: 'SI=F', tvSymbol: 'OANDA:XAGUSD' };
+      }
+      if (s.includes('USOIL') || s.includes('WTI') || s.includes('CL')) {
+        return { provider: 'YAHOO', ticker: 'CL=F', tvSymbol: 'TVC:USOIL' };
+      }
+      if (s.includes('UKOIL') || s.includes('BRENT')) {
+        return { provider: 'YAHOO', ticker: 'BZ=F', tvSymbol: 'TVC:UKOIL' };
+      }
+      if (s.includes('US30') || s.includes('DJ30')) {
+        return { provider: 'YAHOO', ticker: '^DJI', tvSymbol: 'FOREXCOM:DJI' };
+      }
+      if (s.includes('NAS100') || s.includes('USTEC') || s.includes('NDX')) {
+        return { provider: 'YAHOO', ticker: '^NDX', tvSymbol: 'FOREXCOM:NSXUSD' };
+      }
+      if (s.includes('SPX500') || s.includes('US500')) {
+        return { provider: 'YAHOO', ticker: '^GSPC', tvSymbol: 'FOREXCOM:SPXUSD' };
+      }
+      if (s.includes('GER40') || s.includes('DAX')) {
+        return { provider: 'YAHOO', ticker: '^GDAXI', tvSymbol: 'FOREXCOM:GER40' };
+      }
 
       const fxMatch = s.match(/^([A-Z]{3})([A-Z]{3})/);
       if (fxMatch) {
-        return { provider: 'YAHOO', ticker: `${fxMatch[1]}${fxMatch[2]}=X` };
+        return { provider: 'YAHOO', ticker: `${fxMatch[1]}${fxMatch[2]}=X`, tvSymbol: `FX:${fxMatch[1]}${fxMatch[2]}` };
       }
-      return { provider: 'YAHOO', ticker: `${s}=X` };
+      return { provider: 'YAHOO', ticker: `${s}=X`, tvSymbol: `FX:${s}` };
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 3000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchBinanceKlinesFast(symbolTicker, tf, startSec, endSec) {
+      const interval = tf === 'M5' ? '5m' : tf === 'M15' ? '15m' : tf === 'H4' ? '4h' : '1h';
+      const url = `https://api.binance.com/api/v3/klines?symbol=${symbolTicker}&interval=${interval}&startTime=${startSec * 1000}&endTime=${endSec * 1000}&limit=160`;
+      const res = await fetchWithTimeout(url, 2800);
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length < 15) throw new Error('Binance empty');
+      return rows.map((r) => ({
+        time: Math.floor(Number(r[0]) / 1000),
+        open: parseFloat(r[1]),
+        high: parseFloat(r[2]),
+        low: parseFloat(r[3]),
+        close: parseFloat(r[4])
+      }));
+    }
+
+    async function fetchYahooChartFast(yahooTicker, tf, startSec, endSec) {
+      const interval = tf === 'M5' ? '5m' : tf === 'M15' ? '15m' : '1h';
+      const period1 = Math.max(0, startSec - 86400);
+      const period2 = endSec + 86400;
+      const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooTicker)}?period1=${period1}&period2=${period2}&interval=${interval}`;
+
+      const proxyUrls = [
+        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+      ];
+
+      const json = await Promise.any(
+        proxyUrls.map(async (pUrl) => {
+          const r = await fetchWithTimeout(pUrl, 3200);
+          return r.json();
+        })
+      );
+
+      const result = json?.chart?.result?.[0];
+      const tsList = result?.timestamp || [];
+      const quote = result?.indicators?.quote?.[0] || {};
+      const candles = [];
+      for (let i = 0; i < tsList.length; i++) {
+        const o = quote.open?.[i];
+        const h = quote.high?.[i];
+        const l = quote.low?.[i];
+        const c = quote.close?.[i];
+        if (o != null && h != null && l != null && c != null) {
+          candles.push({
+            time: Number(tsList[i]),
+            open: Number(o.toFixed(5)),
+            high: Number(h.toFixed(5)),
+            low: Number(l.toFixed(5)),
+            close: Number(c.toFixed(5))
+          });
+        }
+      }
+      if (candles.length < 15) throw new Error('Yahoo insufficient');
+      return candles;
     }
 
     function findNearestBarTime(candles, targetSec) {
@@ -1922,66 +2063,46 @@
       const stepSec = tf === 'M5' ? 300 : tf === 'M15' ? 900 : tf === 'H4' ? 14400 : 3600;
       const openSec = Math.floor(new Date(trade.opened_at || Date.now() - 4 * 3600000).getTime() / 1000);
       const closeSec = Math.max(openSec + stepSec, Math.floor(new Date(trade.closed_at || Date.now()).getTime() / 1000));
-      const startSec = openSec - stepSec * 70;
+      const startSec = openSec - stepSec * 75;
       const endSec = Math.min(Math.floor(Date.now() / 1000), closeSec + stepSec * 30);
 
-      let candles = [];
+      const cacheKey = `${feed.ticker}_${tf}_${Math.floor(startSec / 3600)}_${Math.floor(endSec / 3600)}`;
+      let rawCandles = marketCandleCache.get(cacheKey);
+      let sourceProvider = feed.provider === 'BINANCE' ? 'Binance' : 'Market Feed';
 
-      if (feed.provider === 'BINANCE') {
-        const interval = tf === 'M5' ? '5m' : tf === 'M15' ? '15m' : tf === 'H4' ? '4h' : '1h';
-        const url = `https://api.binance.com/api/v3/klines?symbol=${feed.ticker}&interval=${interval}&startTime=${startSec * 1000}&endTime=${endSec * 1000}&limit=160`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('Binance feed unavailable');
-        const rows = await res.json();
-        if (Array.isArray(rows)) {
-          candles = rows.map((r) => ({
-            time: Math.floor(Number(r[0]) / 1000),
-            open: parseFloat(r[1]),
-            high: parseFloat(r[2]),
-            low: parseFloat(r[3]),
-            close: parseFloat(r[4])
-          }));
-        }
-      } else {
-        const interval = tf === 'M5' ? '5m' : tf === 'M15' ? '15m' : '1h';
-        const period1 = Math.max(0, startSec - 86400);
-        const period2 = endSec + 86400;
-        const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(feed.ticker)}?period1=${period1}&period2=${period2}&interval=${interval}`;
-        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`;
-        const res = await fetch(proxyUrl);
-        if (!res.ok) throw new Error('Yahoo feed unavailable');
-        const json = await res.json();
-        const result = json?.chart?.result?.[0];
-        const tsList = result?.timestamp || [];
-        const quote = result?.indicators?.quote?.[0] || {};
-        for (let i = 0; i < tsList.length; i++) {
-          const o = quote.open?.[i];
-          const h = quote.high?.[i];
-          const l = quote.low?.[i];
-          const c = quote.close?.[i];
-          if (o != null && h != null && l != null && c != null) {
-            candles.push({
-              time: Number(tsList[i]),
-              open: Number(o.toFixed(5)),
-              high: Number(h.toFixed(5)),
-              low: Number(l.toFixed(5)),
-              close: Number(c.toFixed(5))
-            });
+      if (!rawCandles) {
+        if (feed.provider === 'BINANCE') {
+          rawCandles = await fetchBinanceKlinesFast(feed.ticker, tf, startSec, endSec);
+          sourceProvider = 'Binance';
+        } else if (feed.provider === 'GOLD_HYBRID') {
+          try {
+            rawCandles = await fetchYahooChartFast(feed.ticker, tf, startSec, endSec);
+            sourceProvider = 'COMEX Gold';
+          } catch (_) {
+            rawCandles = await fetchBinanceKlinesFast(feed.binanceProxy, tf, startSec, endSec);
+            sourceProvider = 'PAXG/Gold Spot';
           }
+        } else {
+          rawCandles = await fetchYahooChartFast(feed.ticker, tf, startSec, endSec);
+          sourceProvider = 'Yahoo FX/Index';
         }
+        marketCandleCache.set(cacheKey, rawCandles);
       }
 
-      if (candles.length < 15) throw new Error('Insufficient market candles');
-
-      // Kalibrasi ringan jika selisih futures vs spot broker (mis. GC=F vs XAUUSD) < 5%
+      let candles = rawCandles.map((b) => ({ ...b }));
       const entry = Number(trade.entry_price) || 0;
+      const exit = Number(trade.exit_price) || 0;
       const entryTime = findNearestBarTime(candles, openSec);
       const exitTime = findNearestBarTime(candles, closeSec);
-      const refBar = candles.find((b) => b.time === entryTime) || candles[candles.length - 1];
-      if (entry > 0 && refBar && refBar.close > 0) {
-        const diffRatio = Math.abs(entry - refBar.close) / entry;
-        if (diffRatio > 0.0005 && diffRatio < 0.05) {
-          const offset = entry - refBar.close;
+
+      // Kalibrasi akurat ke harga Entry & Exit MT5 agar posisi menempel presisi pada struktur candle
+      const entryIdx = candles.findIndex((b) => b.time === entryTime);
+      const exitIdx = candles.findIndex((b) => b.time === exitTime);
+      if (entry > 0 && entryIdx >= 0) {
+        const refEntry = candles[entryIdx].close || candles[entryIdx].open;
+        const diffRatio = Math.abs(entry - refEntry) / entry;
+        if (diffRatio < 0.08) {
+          const offset = entry - refEntry;
           candles = candles.map((b) => ({
             time: b.time,
             open: Number((b.open + offset).toFixed(5)),
@@ -1989,10 +2110,17 @@
             low: Number((b.low + offset).toFixed(5)),
             close: Number((b.close + offset).toFixed(5))
           }));
+          // Pastikan wick/body candle entry & exit menyentuh harga eksekusi broker
+          candles[entryIdx].high = Math.max(candles[entryIdx].high, entry);
+          candles[entryIdx].low = Math.min(candles[entryIdx].low, entry);
+          if (exit > 0 && exitIdx >= 0) {
+            candles[exitIdx].high = Math.max(candles[exitIdx].high, exit);
+            candles[exitIdx].low = Math.min(candles[exitIdx].low, exit);
+          }
         }
       }
 
-      return { candles, entryTime, exitTime, sourceLabel: `Market Data Asli (${tf})` };
+      return { candles, entryTime, exitTime, sourceLabel: `${sourceProvider} (${tf})` };
     }
 
     function generateSyntheticCandles(trade, tf) {
@@ -2053,7 +2181,17 @@
     async function renderTradeChartIntoContainer(containerId, trade, tf) {
       const container = document.getElementById(containerId);
       if (!container) return;
-      container.innerHTML = '<div class="h-full flex items-center justify-center text-slate-400 text-xs">Memuat data candlestick pasar...</div>';
+
+      const isForm = containerId === 'tv-form-container';
+      if ((isForm && useTvEmbedForm) || (!isForm && useTvEmbedReplay)) {
+        const feed = mapSymbolToMarketFeed(trade.symbol);
+        const tvInterval = tf === 'M5' ? '5' : tf === 'M15' ? '15' : tf === 'H4' ? '240' : '60';
+        const iframeSrc = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(feed.tvSymbol)}&interval=${tvInterval}&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=0b1220&theme=dark&style=1&timezone=Asia%2FMakassar`;
+        container.innerHTML = `<iframe src="${iframeSrc}" class="w-full h-full border-0" allowtransparency="true" scrolling="no"></iframe>`;
+        return;
+      }
+
+      container.innerHTML = '<div class="h-full flex items-center justify-center text-slate-400 text-xs gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Memuat chart pasar...</div>';
 
       if (typeof LightweightCharts === 'undefined') {
         container.innerHTML = '<div class="p-6 text-center text-slate-400">Library chart tidak tersedia.</div>';
@@ -2077,7 +2215,7 @@
 
       const chart = LightweightCharts.createChart(container, {
         width: container.clientWidth || 640,
-        height: container.clientHeight || 380,
+        height: container.clientHeight || 400,
         layout: {
           background: { color: '#0b1220' },
           textColor: '#94a3b8',
@@ -2169,7 +2307,7 @@
       const sourceBadge = document.createElement('div');
       sourceBadge.textContent = sourceLabel;
       sourceBadge.className = `pointer-events-none absolute top-2 left-2 z-20 px-2 py-0.5 rounded-md text-[10px] font-bold border ${
-        sourceLabel.startsWith('Market Data')
+        !sourceLabel.startsWith('Simulasi')
           ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
           : 'bg-amber-500/15 text-amber-300 border-amber-500/40'
       }`;
@@ -2251,6 +2389,30 @@
       }
     }
 
+    function toggleTradingViewEmbed(target) {
+      if (target === 'form') {
+        useTvEmbedForm = !useTvEmbedForm;
+        const btn = document.getElementById('btn-tv-form');
+        if (btn) {
+          btn.className = useTvEmbedForm
+            ? 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold'
+            : 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold';
+        }
+        refreshFormChartNow();
+      } else {
+        useTvEmbedReplay = !useTvEmbedReplay;
+        const btn = document.getElementById('btn-tv-replay');
+        if (btn) {
+          btn.className = useTvEmbedReplay
+            ? 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold'
+            : 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold';
+        }
+        if (activeReplayTrade) {
+          renderTradeChartIntoContainer('tv-replay-container', activeReplayTrade, replayChartTf);
+        }
+      }
+    }
+
     function scheduleFormChartRefresh() {
       clearTimeout(formChartRefreshTimer);
       formChartRefreshTimer = setTimeout(refreshFormChartNow, 260);
@@ -2303,7 +2465,9 @@
       document.getElementById('f-closed').value = toLocalDatetimeInputValue(existing?.closed_at || new Date().toISOString());
       document.getElementById('f-pnl').value = existing ? existing.pnl : '';
       document.getElementById('f-session').value = existing?.session_name || 'London';
+      document.getElementById('f-discipline').value = String(getTradeDisciplineScore(existing));
       document.getElementById('f-emotion').value = existing?.emotion_tag || 'Tenang & Disiplin';
+      document.getElementById('f-trend').value = meta.trendAlign || 'With Trend';
       document.getElementById('f-setup').value = existing?.setup_tag || '';
       document.getElementById('f-notes').value = meta.text || '';
 
@@ -2327,7 +2491,9 @@
       const tp = parseFloat(document.getElementById('f-tp').value) || 0;
       const pnl = parseFloat(document.getElementById('f-pnl').value) || 0;
       const session = document.getElementById('f-session').value || 'London';
+      const discipline = parseInt(document.getElementById('f-discipline').value, 10) || 4;
       const emotion = document.getElementById('f-emotion').value || 'Tenang & Disiplin';
+      const trendAlign = document.getElementById('f-trend').value || 'With Trend';
       const setup = (document.getElementById('f-setup').value || 'Manual Setup').trim();
       const noteText = (document.getElementById('f-notes').value || '').trim();
       const openedVal = document.getElementById('f-opened').value;
@@ -2335,7 +2501,14 @@
 
       const existing = id ? allTrades.find((t) => String(t.id) === String(id)) : null;
       const prevMeta = parseTradeMeta(existing);
-      const notesJson = JSON.stringify({ ...prevMeta, text: noteText, sl, tp });
+      const notesJson = JSON.stringify({
+        ...prevMeta,
+        text: noteText,
+        sl,
+        tp,
+        discipline,
+        trendAlign
+      });
 
       const payload = {
         id: existing ? existing.id : `local_${Date.now()}`,
@@ -2391,12 +2564,13 @@
       if (!trade) return;
       activeReplayTrade = trade;
       const meta = parseTradeMeta(trade);
+      const disc = getTradeDisciplineScore(trade);
       const pnl = Number(trade.pnl) || 0;
 
       setText('replay-title', `${trade.symbol} (${trade.side}) • ${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}`);
-      setText('replay-subtitle', `Open: ${formatLocalDateTime(trade.opened_at)} | Close: ${formatLocalDateTime(trade.closed_at)}`);
-      setText('replay-notes-box', meta.text || 'Belum ada catatan alasan entry.');
-      setText('replay-coord-string', `TVCOORD|${trade.symbol}|${trade.side}|E:${trade.entry_price}|X:${trade.exit_price}|SL:${meta.sl || 0}|TP:${meta.tp || 0}`);
+      setText('replay-subtitle', `Open: ${formatLocalDateTime(trade.opened_at)} | Close: ${formatLocalDateTime(trade.closed_at)} | Disiplin: ${disc}/5`);
+      setText('replay-notes-box', `${meta.text || 'Belum ada catatan alasan entry.'}\n\n[Disiplin: ${disc}/5 • Arah Tren: ${meta.trendAlign || 'With Trend'} • Psikologi: ${trade.emotion_tag || '-'}]`);
+      setText('replay-coord-string', `TVCOORD|${trade.symbol}|${trade.side}|E:${trade.entry_price}|X:${trade.exit_price}|SL:${meta.sl || 0}|TP:${meta.tp || 0}|D:${disc}`);
 
       const editBtn = document.getElementById('replay-edit-btn');
       if (editBtn) {
@@ -2630,12 +2804,13 @@
     function exportCSV() {
       const list = getFilteredTrades();
       if (!list.length) return showToast('Tidak ada data untuk diexport.', true);
-      const headers = ['Symbol', 'Side', 'Lot', 'Entry', 'Exit', 'PnL', 'Session', 'Setup', 'Emotion', 'OpenedAt', 'ClosedAt'];
+      const headers = ['Symbol', 'Side', 'Lot', 'Entry', 'Exit', 'PnL', 'Session', 'Setup', 'Emotion', 'Discipline', 'OpenedAt', 'ClosedAt'];
       const rows = list.map((t) => [
         t.symbol, t.side, t.lot_size, t.entry_price, t.exit_price, t.pnl,
         `"${(t.session_name || '').replace(/"/g, '""')}"`,
         `"${(t.setup_tag || '').replace(/"/g, '""')}"`,
         `"${(t.emotion_tag || '').replace(/"/g, '""')}"`,
+        getTradeDisciplineScore(t),
         t.opened_at, t.closed_at
       ].join(','));
 
@@ -2671,9 +2846,9 @@
             session_name: cols[6] || 'London',
             setup_tag: cols[7] || 'CSV Import',
             emotion_tag: cols[8] || 'Tenang & Disiplin',
-            opened_at: cols[9] || new Date().toISOString(),
-            closed_at: cols[10] || new Date().toISOString(),
-            notes: JSON.stringify({ text: 'Imported via CSV' })
+            opened_at: cols[10] || cols[9] || new Date().toISOString(),
+            closed_at: cols[11] || cols[10] || new Date().toISOString(),
+            notes: JSON.stringify({ text: 'Imported via CSV', discipline: parseInt(cols[9], 10) || 4 })
           });
           imported++;
         }
@@ -2704,6 +2879,7 @@
         const pnl = isWin ? Number((140 + (i % 5) * 35).toFixed(2)) : Number((-85 - (i % 3) * 15).toFixed(2));
         const closeTime = new Date(Date.now() - i * 14 * 3600000);
         const openTime = new Date(closeTime.getTime() - 2 * 3600000);
+        const disc = isWin ? 5 : (i % 2 === 0 ? 4 : 2);
 
         allTrades.unshift({
           id: `demo_${Date.now()}_${i}`,
@@ -2723,7 +2899,9 @@
             text: `Demo entry konfirmasi RSI(9) & Stochastic(14,3,3) pada ${setups[i % setups.length]}.`,
             sl,
             tp,
-            riskUsd: 85
+            riskUsd: 85,
+            discipline: disc,
+            trendAlign: 'With Trend'
           })
         });
       }
@@ -2779,6 +2957,7 @@
       setFormChartTimeframe,
       setReplayTimeframe,
       toggleChartIndicator,
+      toggleTradingViewEmbed,
       scheduleFormChartRefresh,
       openCloudModal,
       closeCloudModal,
