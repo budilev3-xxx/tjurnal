@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
@@ -1075,11 +1074,11 @@
 
     function computeEffectiveStartingBalance(filteredAscTrades) {
       const totalFilteredPnl = filteredAscTrades.reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
-      const isAllTime = (document.getElementById('filter-period')?.value || 'ALL') === 'ALL'
-        && (document.getElementById('filter-symbol')?.value || 'ALL') === 'ALL';
 
-      if (mt5ActualBalance > 0 && isAllTime) {
+      if (mt5ActualBalance > 0) {
         const impliedStart = Math.max(1, Number((mt5ActualBalance - totalFilteredPnl).toFixed(2)));
+        startingBalance = impliedStart;
+        localStorage.setItem(STORAGE_KEY_BALANCE, String(impliedStart));
         const balInput = document.getElementById('starting-balance-input');
         if (balInput) balInput.value = impliedStart;
         return impliedStart;
