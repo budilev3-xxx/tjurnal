@@ -195,6 +195,9 @@
           <span class="text-slate-400">Modal Awal ($):</span>
           <input id="starting-balance-input" type="number" step="100" value="10000" onchange="updateStartingBalance(this.value)" class="w-20 bg-transparent text-white font-semibold num-mono focus:outline-none text-right" />
         </div>
+        <span id="mt5-live-balance-pill" class="hidden sm:inline-flex items-center gap-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-2.5 py-1 rounded-lg font-semibold num-mono" title="Saldo aktual terbaru dari MT5">
+          MT5: <strong id="mt5-live-balance-val">$0.00</strong>
+        </span>
         <button onclick="resetFilters()" class="text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 transition" title="Reset Filter">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
@@ -991,6 +994,7 @@
     let currentUser = null;
     let allTrades = [];
     let startingBalance = parseFloat(localStorage.getItem(STORAGE_KEY_BALANCE) || '10000') || 10000;
+    let mt5ActualBalance = parseFloat(localStorage.getItem('tradevault_pro_mt5_balance') || '0') || 0;
     let historyVisibleLimit = HISTORY_PAGE_SIZE;
     let historyObserver = null;
     let calendarViewDate = new Date();
@@ -1151,7 +1155,25 @@
     function updateStartingBalance(val) {
       startingBalance = Math.max(1, parseFloat(val) || 10000);
       localStorage.setItem(STORAGE_KEY_BALANCE, String(startingBalance));
+      mt5ActualBalance = 0;
+      localStorage.removeItem('tradevault_pro_mt5_balance');
       applyFilters();
+    }
+
+    function computeEffectiveStartingBalance(filteredAscTrades) {
+      const totalFilteredPnl = filteredAscTrades.reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
+      const isAllTime = (document.getElementById('filter-period')?.value || 'ALL') === 'ALL'
+        && (document.getElementById('filter-symbol')?.value || 'ALL') === 'ALL'
+        && (document.getElementById('filter-setup')?.value || 'ALL') === 'ALL'
+        && (document.getElementById('filter-session')?.value || 'ALL') === 'ALL';
+
+      if (mt5ActualBalance > 0 && isAllTime) {
+        const impliedStart = Math.max(1, Number((mt5ActualBalance - totalFilteredPnl).toFixed(2)));
+        const balInput = document.getElementById('starting-balance-input');
+        if (balInput) balInput.value = impliedStart;
+        return impliedStart;
+      }
+      return startingBalance;
     }
 
     function populateFilterDropdowns() {
@@ -1227,13 +1249,25 @@
     function renderDashboard() {
       const trades = getFilteredTrades();
       const asc = [...trades].reverse();
+      const baseBalance = computeEffectiveStartingBalance(asc);
+
+      const mt5Pill = document.getElementById('mt5-live-balance-pill');
+      const mt5Val = document.getElementById('mt5-live-balance-val');
+      if (mt5Pill && mt5Val) {
+        if (mt5ActualBalance > 0) {
+          mt5Pill.classList.remove('hidden');
+          mt5Val.textContent = `$${mt5ActualBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        } else {
+          mt5Pill.classList.add('hidden');
+        }
+      }
 
       let netPnl = 0, grossWin = 0, grossLoss = 0, wins = 0, losses = 0, bes = 0;
       let totalR = 0, curWinStreak = 0, curLossStreak = 0, maxWinStreak = 0, maxLossStreak = 0;
-      let peak = startingBalance, equity = startingBalance, maxDdPct = 0;
+      let peak = baseBalance, equity = baseBalance, maxDdPct = 0;
 
       const eqLabels = ['Start'];
-      const eqValues = [startingBalance];
+      const eqValues = [baseBalance];
       const dailyMap = {};
       const hourlyMap = Array.from({ length: 24 }, () => 0);
 
@@ -1286,7 +1320,10 @@
       const pnlEl = document.getElementById('kpi-net-pnl');
       pnlEl.textContent = formatMoney(netPnl);
       pnlEl.className = `text-xl sm:text-2xl font-extrabold num-mono ${netPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-      document.getElementById('kpi-balance').textContent = `Saldo: $${equity.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const displayBalance = (mt5ActualBalance > 0 && (document.getElementById('filter-period')?.value || 'ALL') === 'ALL')
+        ? mt5ActualBalance
+        : equity;
+      document.getElementById('kpi-balance').textContent = `Saldo: $${displayBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       document.getElementById('kpi-winrate').textContent = `${winRate.toFixed(1)}%`;
       document.getElementById('kpi-wl-count').textContent = `${wins}W / ${losses}L (${total} Trade)`;
       document.getElementById('kpi-pf').textContent = pf >= 99 ? '∞' : pf.toFixed(2);
@@ -1296,7 +1333,7 @@
       document.getElementById('kpi-dd').textContent = `${maxDdPct.toFixed(2)}%`;
       document.getElementById('kpi-streak').textContent = `Streak: ${maxWinStreak}W / ${maxLossStreak}L`;
 
-      const growthPct = startingBalance > 0 ? (netPnl / startingBalance) * 100 : 0;
+      const growthPct = baseBalance > 0 ? (netPnl / baseBalance) * 100 : 0;
       const badgeEl = document.getElementById('equity-growth-badge');
       badgeEl.textContent = `${growthPct >= 0 ? '+' : ''}${growthPct.toFixed(2)}%`;
       badgeEl.className = `text-xs font-bold num-mono px-2.5 py-1 rounded-lg border ${
@@ -2567,7 +2604,8 @@
       if (Array.isArray(data)) {
         const metaRow = data.find((r) => r.external_ticket === 'MT5_ACCOUNT_META');
         if (metaRow && Number(metaRow.entry_price) > 0) {
-          // Saldo MT5 aktual tersedia di metaRow.entry_price
+          mt5ActualBalance = Number(metaRow.entry_price);
+          localStorage.setItem('tradevault_pro_mt5_balance', String(mt5ActualBalance));
         }
         allTrades = data.filter((r) => r.external_ticket !== 'MT5_ACCOUNT_META' && r.side !== 'META');
         saveLocalTrades();
