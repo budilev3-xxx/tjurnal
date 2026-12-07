@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
@@ -755,21 +754,10 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-slate-400 mb-1">Metode / Setup Strategi</label>
-            <select id="f-setup" onchange="handleSetupSelectChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
-              <option value="Breakout & Retest">Breakout &amp; Retest</option>
-              <option value="Support & Resistance Bounce">Support &amp; Resistance Bounce</option>
-              <option value="Trendline Bounce">Trendline Bounce</option>
-              <option value="Pinbar / Engulfing Rejection">Pinbar / Engulfing Rejection</option>
-              <option value="EMA / Moving Average Crossover">EMA / Moving Average Crossover</option>
-              <option value="RSI / MACD Divergence">RSI / MACD Divergence</option>
-              <option value="Fibonacci Retracement">Fibonacci Retracement</option>
-              <option value="Session Range Breakout">Session Range Breakout</option>
-              <option value="High Impact News">High Impact News</option>
-              <option value="Scalping Momentum">Scalping Momentum</option>
-              <option value="Manual Setup">Manual Setup</option>
-              <option value="__CUSTOM__">+ Metode Lainnya (Ketik Manual)...</option>
-            </select>
-            <input id="f-setup-custom" type="text" placeholder="Ketik nama metode custom..." class="hidden mt-1.5 w-full bg-slate-950 border border-cyan-500/50 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-cyan-400" />
+            <input id="f-setup" type="text" list="setup-dynamic-list" placeholder="Ketik atau pilih metode..." autocomplete="off"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+            <datalist id="setup-dynamic-list"></datalist>
+            <div id="setup-frequent-chips" class="flex flex-wrap gap-1 mt-1.5"></div>
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Arah Tren HTF</label>
@@ -1000,40 +988,70 @@
       }
     }
 
-    function handleSetupSelectChange() {
-      const sel = document.getElementById('f-setup');
-      const customInp = document.getElementById('f-setup-custom');
-      if (!sel || !customInp) return;
-      const isCustom = sel.value === '__CUSTOM__';
-      customInp.classList.toggle('hidden', !isCustom);
-      if (isCustom) customInp.focus();
+    function getFrequentSetups(limit = 12) {
+      const freqMap = new Map();
+      const ignoredDefaults = new Set(['MT5 Auto-Sync', 'MT5 Import', 'Manual Setup', 'Account Meta', '']);
+
+      trades.forEach(t => {
+        const raw = (t.setup || '').trim();
+        if (!raw || ignoredDefaults.has(raw)) return;
+        const key = raw.toLowerCase();
+        if (!freqMap.has(key)) {
+          freqMap.set(key, { name: raw, count: 0 });
+        }
+        const entry = freqMap.get(key);
+        entry.count += 1;
+        entry.name = raw;
+      });
+
+      return Array.from(freqMap.values())
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+        .slice(0, limit);
+    }
+
+    function refreshDynamicSetupSuggestions() {
+      const datalist = document.getElementById('setup-dynamic-list');
+      const chipsBox = document.getElementById('setup-frequent-chips');
+      const frequent = getFrequentSetups(15);
+
+      if (datalist) {
+        datalist.innerHTML = frequent
+          .map(item => `<option value="${escapeAttr(item.name)}">${escapeHtml(item.name)} (${item.count}x)</option>`)
+          .join('');
+      }
+
+      if (chipsBox) {
+        const topChips = frequent.slice(0, 5);
+        chipsBox.innerHTML = topChips.length
+          ? topChips.map(item => `
+              <button type="button" onclick="selectSetupChip('${escapeAttr(item.name)}')"
+                class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-emerald-500/20 text-[10px] text-slate-300 hover:text-emerald-300 border border-slate-700/80 transition-colors">
+                ${escapeHtml(item.name)} <span class="text-slate-500">(${item.count})</span>
+              </button>
+            `).join('')
+          : `<span class="text-[10px] text-slate-500">Ketik nama metode Anda; pilihan sering dipakai akan muncul otomatis di sini.</span>`;
+      }
+    }
+
+    function selectSetupChip(name) {
+      const inp = document.getElementById('f-setup');
+      if (inp) {
+        inp.value = name;
+        inp.focus();
+      }
     }
 
     function setSetupInputValue(setupVal) {
-      const sel = document.getElementById('f-setup');
-      const customInp = document.getElementById('f-setup-custom');
-      if (!sel || !customInp) return;
-      const cleanVal = (setupVal || 'Breakout & Retest').trim();
-      const hasOption = Array.from(sel.options).some(opt => opt.value !== '__CUSTOM__' && opt.value === cleanVal);
-      if (hasOption) {
-        sel.value = cleanVal;
-        customInp.value = '';
-        customInp.classList.add('hidden');
-      } else {
-        sel.value = '__CUSTOM__';
-        customInp.value = cleanVal;
-        customInp.classList.remove('hidden');
-      }
+      refreshDynamicSetupSuggestions();
+      const inp = document.getElementById('f-setup');
+      if (!inp) return;
+      const cleanVal = (setupVal || '').trim();
+      inp.value = (cleanVal === 'MT5 Auto-Sync' || cleanVal === 'MT5 Import') ? '' : cleanVal;
     }
 
     function getSetupInputValue() {
-      const sel = document.getElementById('f-setup');
-      const customInp = document.getElementById('f-setup-custom');
-      if (!sel) return 'Manual Setup';
-      if (sel.value === '__CUSTOM__') {
-        return (customInp?.value || '').trim() || 'Custom Method';
-      }
-      return sel.value;
+      const inp = document.getElementById('f-setup');
+      return (inp?.value || '').trim() || 'Manual Setup';
     }
 
     function loadLocalState() {
@@ -1994,7 +2012,7 @@
         const nowLocal = toDatetimeLocalValue(new Date().toISOString());
         document.getElementById('f-open-time').value = nowLocal;
         document.getElementById('f-close-time').value = nowLocal;
-        setSetupInputValue('Breakout & Retest');
+        setSetupInputValue('');
       }
 
       modal.classList.remove('hidden');
