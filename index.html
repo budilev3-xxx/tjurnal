@@ -1824,7 +1824,7 @@
       setHtml('breakdown-side-body', buildBreakdownHtml(trades, (t) => (t.side || 'BUY').toUpperCase(), 'AVG_R'));
     }
 
-    // ==================== CHART ENGINE (RSI 9, STOCH 14,3,3 & ZONA KOTAK) ====================
+    // ==================== CHART ENGINE (REAL MARKET OHLC + RSI 9 + STOCH 14,3,3 + ZONA KOTAK) ====================
     function computeRsiSeries(candles, period = 9) {
       const out = [];
       if (candles.length <= period) return out;
@@ -1879,6 +1879,122 @@
       return { kLine, dLine };
     }
 
+    function mapSymbolToMarketFeed(rawSymbol) {
+      const s = (rawSymbol || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const cryptoBases = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'AVAX', 'DOT', 'LINK', 'LTC'];
+      for (const base of cryptoBases) {
+        if (s.startsWith(base)) {
+          return { provider: 'BINANCE', ticker: `${base}USDT` };
+        }
+      }
+      if (s.includes('XAU') || s.includes('GOLD')) return { provider: 'YAHOO', ticker: 'GC=F' };
+      if (s.includes('XAG') || s.includes('SILVER')) return { provider: 'YAHOO', ticker: 'SI=F' };
+      if (s.includes('USOIL') || s.includes('WTI') || s.includes('CL')) return { provider: 'YAHOO', ticker: 'CL=F' };
+      if (s.includes('UKOIL') || s.includes('BRENT')) return { provider: 'YAHOO', ticker: 'BZ=F' };
+      if (s.includes('US30') || s.includes('DJ30')) return { provider: 'YAHOO', ticker: '^DJI' };
+      if (s.includes('NAS100') || s.includes('USTEC') || s.includes('NDX')) return { provider: 'YAHOO', ticker: '^NDX' };
+      if (s.includes('SPX500') || s.includes('US500')) return { provider: 'YAHOO', ticker: '^GSPC' };
+      if (s.includes('GER40') || s.includes('DAX')) return { provider: 'YAHOO', ticker: '^GDAXI' };
+
+      const fxMatch = s.match(/^([A-Z]{3})([A-Z]{3})/);
+      if (fxMatch) {
+        return { provider: 'YAHOO', ticker: `${fxMatch[1]}${fxMatch[2]}=X` };
+      }
+      return { provider: 'YAHOO', ticker: `${s}=X` };
+    }
+
+    function findNearestBarTime(candles, targetSec) {
+      if (!candles.length) return targetSec;
+      let best = candles[0].time;
+      let minDiff = Math.abs(best - targetSec);
+      for (let i = 1; i < candles.length; i++) {
+        const diff = Math.abs(candles[i].time - targetSec);
+        if (diff < minDiff) {
+          minDiff = diff;
+          best = candles[i].time;
+        }
+      }
+      return best;
+    }
+
+    async function fetchRealMarketCandles(trade, tf) {
+      const feed = mapSymbolToMarketFeed(trade.symbol);
+      const stepSec = tf === 'M5' ? 300 : tf === 'M15' ? 900 : tf === 'H4' ? 14400 : 3600;
+      const openSec = Math.floor(new Date(trade.opened_at || Date.now() - 4 * 3600000).getTime() / 1000);
+      const closeSec = Math.max(openSec + stepSec, Math.floor(new Date(trade.closed_at || Date.now()).getTime() / 1000));
+      const startSec = openSec - stepSec * 70;
+      const endSec = Math.min(Math.floor(Date.now() / 1000), closeSec + stepSec * 30);
+
+      let candles = [];
+
+      if (feed.provider === 'BINANCE') {
+        const interval = tf === 'M5' ? '5m' : tf === 'M15' ? '15m' : tf === 'H4' ? '4h' : '1h';
+        const url = `https://api.binance.com/api/v3/klines?symbol=${feed.ticker}&interval=${interval}&startTime=${startSec * 1000}&endTime=${endSec * 1000}&limit=160`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Binance feed unavailable');
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          candles = rows.map((r) => ({
+            time: Math.floor(Number(r[0]) / 1000),
+            open: parseFloat(r[1]),
+            high: parseFloat(r[2]),
+            low: parseFloat(r[3]),
+            close: parseFloat(r[4])
+          }));
+        }
+      } else {
+        const interval = tf === 'M5' ? '5m' : tf === 'M15' ? '15m' : '1h';
+        const period1 = Math.max(0, startSec - 86400);
+        const period2 = endSec + 86400;
+        const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(feed.ticker)}?period1=${period1}&period2=${period2}&interval=${interval}`;
+        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`;
+        const res = await fetch(proxyUrl);
+        if (!res.ok) throw new Error('Yahoo feed unavailable');
+        const json = await res.json();
+        const result = json?.chart?.result?.[0];
+        const tsList = result?.timestamp || [];
+        const quote = result?.indicators?.quote?.[0] || {};
+        for (let i = 0; i < tsList.length; i++) {
+          const o = quote.open?.[i];
+          const h = quote.high?.[i];
+          const l = quote.low?.[i];
+          const c = quote.close?.[i];
+          if (o != null && h != null && l != null && c != null) {
+            candles.push({
+              time: Number(tsList[i]),
+              open: Number(o.toFixed(5)),
+              high: Number(h.toFixed(5)),
+              low: Number(l.toFixed(5)),
+              close: Number(c.toFixed(5))
+            });
+          }
+        }
+      }
+
+      if (candles.length < 15) throw new Error('Insufficient market candles');
+
+      // Kalibrasi ringan jika selisih futures vs spot broker (mis. GC=F vs XAUUSD) < 5%
+      const entry = Number(trade.entry_price) || 0;
+      const entryTime = findNearestBarTime(candles, openSec);
+      const exitTime = findNearestBarTime(candles, closeSec);
+      const refBar = candles.find((b) => b.time === entryTime) || candles[candles.length - 1];
+      if (entry > 0 && refBar && refBar.close > 0) {
+        const diffRatio = Math.abs(entry - refBar.close) / entry;
+        if (diffRatio > 0.0005 && diffRatio < 0.05) {
+          const offset = entry - refBar.close;
+          candles = candles.map((b) => ({
+            time: b.time,
+            open: Number((b.open + offset).toFixed(5)),
+            high: Number((b.high + offset).toFixed(5)),
+            low: Number((b.low + offset).toFixed(5)),
+            close: Number((b.close + offset).toFixed(5))
+          }));
+        }
+      }
+
+      return { candles, entryTime, exitTime, sourceLabel: `Market Data Asli (${tf})` };
+    }
+
     function generateSyntheticCandles(trade, tf) {
       const stepSec = tf === 'M5' ? 300 : tf === 'M15' ? 900 : tf === 'H4' ? 14400 : 3600;
       const entry = Number(trade.entry_price) || 2650;
@@ -1931,20 +2047,28 @@
         });
         cur = c;
       }
-      return { candles, entryTime: candles[entryIdx].time, exitTime: candles[exitIdx].time };
+      return { candles, entryTime: candles[entryIdx].time, exitTime: candles[exitIdx].time, sourceLabel: `Simulasi Harga (${tf})` };
     }
 
-    function renderTradeChartIntoContainer(containerId, trade, tf) {
+    async function renderTradeChartIntoContainer(containerId, trade, tf) {
       const container = document.getElementById(containerId);
       if (!container) return;
-      container.innerHTML = '';
+      container.innerHTML = '<div class="h-full flex items-center justify-center text-slate-400 text-xs">Memuat data candlestick pasar...</div>';
 
       if (typeof LightweightCharts === 'undefined') {
         container.innerHTML = '<div class="p-6 text-center text-slate-400">Library chart tidak tersedia.</div>';
         return;
       }
 
-      const { candles, entryTime, exitTime } = generateSyntheticCandles(trade, tf);
+      let marketData;
+      try {
+        marketData = await fetchRealMarketCandles(trade, tf);
+      } catch (err) {
+        marketData = generateSyntheticCandles(trade, tf);
+      }
+
+      container.innerHTML = '';
+      const { candles, entryTime, exitTime, sourceLabel } = marketData;
       const entry = Number(trade.entry_price) || 0;
       const exit = Number(trade.exit_price) || 0;
       const meta = parseTradeMeta(trade);
@@ -2042,7 +2166,15 @@
         });
       }
 
-      // Overlay Kotak Zona TP, SL, dan Entry -> Exit yang Jelas
+      const sourceBadge = document.createElement('div');
+      sourceBadge.textContent = sourceLabel;
+      sourceBadge.className = `pointer-events-none absolute top-2 left-2 z-20 px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+        sourceLabel.startsWith('Market Data')
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+          : 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+      }`;
+      container.appendChild(sourceBadge);
+
       const overlay = document.createElement('div');
       overlay.className = 'pointer-events-none absolute inset-0 overflow-hidden z-10';
       container.appendChild(overlay);
@@ -2121,7 +2253,7 @@
 
     function scheduleFormChartRefresh() {
       clearTimeout(formChartRefreshTimer);
-      formChartRefreshTimer = setTimeout(refreshFormChartNow, 180);
+      formChartRefreshTimer = setTimeout(refreshFormChartNow, 260);
     }
 
     function refreshFormChartNow() {
