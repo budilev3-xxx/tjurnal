@@ -542,6 +542,70 @@
           </div>
         </div>
 
+        <div class="history-scroll-container overflow-x-auto max-h-[560px] overflow-y-auto rounded-xl border border-slate-700/40">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 z-10 bg-slate-900/95 text-[11px] text-slate-400 border-b border-slate-700/50">
+              <tr>
+                <th class="py-2.5 px-3">Waktu Close</th>
+                <th class="py-2.5 px-3">Pair</th>
+                <th class="py-2.5 px-3">Arah</th>
+                <th class="py-2.5 px-3 text-right">Lot</th>
+                <th class="py-2.5 px-3 text-right">Entry &rarr; Exit</th>
+                <th class="py-2.5 px-3 text-right">Realized R</th>
+                <th class="py-2.5 px-3">Setup &amp; Sesi</th>
+                <th class="py-2.5 px-3">Psikologi &amp; Disiplin</th>
+                <th class="py-2.5 px-3 text-right">Net PnL</th>
+                <th class="py-2.5 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="trades-table-body" class="divide-y divide-slate-800/50"></tbody>
+          </table>
+          <div id="history-scroll-sentinel" class="h-2"></div>
+        </div>
+
+        <div id="history-pagination-bar" class="hidden flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-slate-400">
+          <span id="history-page-info">Menampilkan 0 dari 0 transaksi</span>
+          <button id="btn-load-more-history" type="button" onclick="loadMoreHistoryRows()" class="px-3.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 font-semibold">Muat 50 Lagi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: EDGE LAB ANALITIK ==================== -->
+    <div id="view-analytics" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="radar" class="w-4 h-4 text-cyan-400"></i>
+              Edge Lab — Analitik Kuantitatif &amp; Psikologi
+            </h2>
+            <p id="el-sample-info" class="text-xs text-slate-400">Sampel Analisis: 0 transaksi</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="el-period" onchange="renderEdgeLab()" class="bg-slate-900/70 border border-slate-700/60 text-slate-200 rounded-xl px-2.5 py-1.5">
+              <option value="ALL">Semua Waktu</option>
+              <option value="7D">7 Hari</option>
+              <option value="30D">30 Hari</option>
+              <option value="90D">90 Hari</option>
+              <option value="YTD">Tahun Ini (YTD)</option>
+            </select>
+            <select id="el-symbol" onchange="renderEdgeLab()" class="bg-slate-900/70 border border-slate-700/60 text-slate-200 rounded-xl px-2.5 py-1.5">
+              <option value="ALL">Semua Pair</option>
+            </select>
+            <select id="el-setup" onchange="renderEdgeLab()" class="bg-slate-900/70 border border-slate-700/60 text-slate-200 rounded-xl px-2.5 py-1.5">
+              <option value="ALL">Semua Metode</option>
+            </select>
+            <select id="el-session" onchange="renderEdgeLab()" class="bg-slate-900/70 border border-slate-700/60 text-slate-200 rounded-xl px-2.5 py-1.5">
+              <option value="ALL">Semua Sesi</option>
+              <option value="Asia">Asia</option>
+              <option value="London">London</option>
+              <option value="London-NY Overlap">London-NY Overlap</option>
+              <option value="New York">New York</option>
+            </select>
+            <button type="button" onclick="resetEdgeLabFilters()" class="px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60">Reset</button>
+          </div>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/40 text-xs num-mono">
           <span>Net PnL: <strong id="el-kpi-pnl" class="text-emerald-400">$0.00</strong></span>
           <span>Win Rate: <strong id="el-kpi-wr" class="text-white">0.0%</strong></span>
@@ -978,6 +1042,9 @@
             <p id="delete-db-confirm-text" class="text-[11px] text-rose-200">Yakin ingin menghapus data transaksi? Tindakan ini tidak dapat dibatalkan.</p>
             <div class="flex items-center justify-end gap-2">
               <button type="button" onclick="toggleDeleteDbConfirm(false)" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-semibold">Batal</button>
+              <button type="button" onclick="executeDatabaseWipe()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold">Ya, Hapus Sekarang</button>
+            </div>
+          </div>
           <div id="delete-db-buttons" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button type="button" onclick="toggleDeleteDbConfirm(true, 'LOCAL_ONLY')" class="py-2 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-semibold flex items-center justify-center gap-1.5" title="Hanya menghapus cache lokal di perangkat ini, data Cloud Supabase tetap aman">
               <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> Hapus Lokal Saja
