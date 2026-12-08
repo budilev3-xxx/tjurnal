@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TradeVault Pro — Jurnal Trading, Analitik Edge &amp; Cloud Sync</title>
+  <title>TradeVault Pro — Jurnal Trading, Analitik &amp; Cloud Sync</title>
 
   <meta name="theme-color" content="#12161f" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -32,7 +32,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-  <script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js';"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -112,6 +112,7 @@
     }
     body.theme-warm-light .bg-slate-950,
     body.theme-warm-light .bg-slate-900,
+    body.theme-warm-light .bg-slate-900\/95,
     body.theme-warm-light .bg-slate-900\/90,
     body.theme-warm-light .bg-slate-900\/80,
     body.theme-warm-light .bg-slate-900\/70,
@@ -229,77 +230,80 @@
 
   <!-- ==================== TOP NAVBAR ==================== -->
   <header class="sticky top-0 z-40 border-b border-slate-700/40 bg-[#151a24]/95 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500/90 to-sky-500/90 flex items-center justify-center text-slate-950 font-extrabold shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-teal-500/90 to-sky-500/90 flex items-center justify-center text-slate-950 font-extrabold shadow-sm">
           <i data-lucide="candlestick-chart" class="w-5 h-5"></i>
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="font-bold text-base sm:text-lg tracking-tight text-white">TradeVault <span class="text-emerald-400">Pro</span></span>
-            <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/60">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white truncate">TradeVault <span class="text-emerald-400">Pro</span></span>
+            <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/60 shrink-0">
               <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
               <span id="cloud-status-text">Local Mode</span>
             </span>
           </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Jurnal Multi-Aset • Analitik Edge • Risk Guardrail &amp; Cloud Sync</p>
+          <p class="text-[11px] text-slate-400 hidden lg:block truncate">Jurnal Multi-Aset • Analitik &amp; Risk Guardrail</p>
         </div>
       </div>
 
-      <nav class="hidden md:flex items-center bg-[#1b2230] p-1 rounded-xl border border-slate-700/40">
-        <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab active px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-teal-500/15 text-emerald-300 border border-teal-500/30">
+      <nav class="hidden md:flex items-center bg-[#1b2230] p-1 rounded-xl border border-slate-700/45 shadow-inner">
+        <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab active px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-teal-500/15 text-emerald-300 border border-teal-500/30">
           <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
         </button>
-        <button type="button" onclick="switchTab('journal')" data-tab="journal" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
+        <button type="button" onclick="switchTab('journal')" data-tab="journal" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
           <i data-lucide="table-2" class="w-3.5 h-3.5"></i> Riwayat
         </button>
-        <button type="button" onclick="switchTab('analytics')" data-tab="analytics" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
-          <i data-lucide="radar" class="w-3.5 h-3.5"></i> Edge Lab
+        <button type="button" onclick="switchTab('analytics')" data-tab="analytics" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="radar" class="w-3.5 h-3.5"></i> Analisis
         </button>
       </nav>
 
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="toggleVisualTheme()" id="btn-theme-toggle" title="Ganti Mode Warna Nyaman di Mata" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-[#1b2230] hover:bg-slate-800 border border-slate-700/50 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
-          <i id="theme-toggle-icon" data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
-          <span id="theme-toggle-label" class="hidden xl:inline">Mode Terang Hangat</span>
-        </button>
-        <button type="button" onclick="openCloudModal()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-[#1b2230] hover:bg-slate-800 border border-slate-700/50 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
-          <i data-lucide="cloud" class="w-4 h-4 text-cyan-400"></i>
-          <span class="hidden sm:inline">Cloud Sync</span>
-        </button>
-        <button type="button" onclick="openImportModal()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-[#1b2230] hover:bg-slate-800 border border-slate-700/50 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
-          <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i>
-          <span class="hidden sm:inline">Import</span>
-        </button>
-        <button type="button" onclick="openTradeModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="flex items-center bg-[#1b2230] p-1 rounded-xl border border-slate-700/45 gap-1">
+          <button type="button" onclick="toggleVisualTheme()" id="btn-theme-toggle" title="Ganti Mode Warna Nyaman di Mata" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+            <i id="theme-toggle-icon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span id="theme-toggle-label" class="hidden xl:inline">Mode Terang</span>
+          </button>
+          <button type="button" onclick="openCloudModal()" title="Cloud Sync & Database" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+            <i data-lucide="cloud" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span class="hidden sm:inline">Cloud</span>
+          </button>
+          <button type="button" onclick="openImportModal()" title="Import CSV / Demo" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span class="hidden sm:inline">Import</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="openTradeModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Catat Trade</span>
         </button>
       </div>
     </div>
 
-    <div class="flex md:hidden border-t border-slate-700/40 bg-[#151a24] px-2 py-1.5 justify-around">
-      <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-400 flex flex-col items-center gap-0.5">
-        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+    <div class="flex md:hidden border-t border-slate-700/40 bg-[#151a24] px-3 py-1.5 gap-1">
+      <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-400 flex items-center justify-center gap-1.5">
+        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
       </button>
-      <button type="button" onclick="switchTab('journal')" data-tab="journal" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 flex flex-col items-center gap-0.5">
-        <i data-lucide="table-2" class="w-4 h-4"></i> Riwayat
+      <button type="button" onclick="switchTab('journal')" data-tab="journal" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 flex items-center justify-center gap-1.5">
+        <i data-lucide="table-2" class="w-3.5 h-3.5"></i> Riwayat
       </button>
-      <button type="button" onclick="switchTab('analytics')" data-tab="analytics" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 flex flex-col items-center gap-0.5">
-        <i data-lucide="radar" class="w-4 h-4"></i> Edge Lab
+      <button type="button" onclick="switchTab('analytics')" data-tab="analytics" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 flex items-center justify-center gap-1.5">
+        <i data-lucide="radar" class="w-3.5 h-3.5"></i> Analisis
       </button>
     </div>
   </header>
 
-  <!-- ==================== GLOBAL FILTER BAR & RINGKASAN SALDO SEJAJAR DASHBOARD ==================== -->
+  <!-- ==================== GLOBAL FILTER & SALDO AKUN ==================== -->
   <section class="border-b border-slate-700/35 bg-[#171d29]/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
       <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-1.5 text-xs text-slate-400 mr-1">
-          <i data-lucide="filter" class="w-3.5 h-3.5 text-emerald-400"></i>
-          <span>Filter:</span>
-        </div>
-        <select id="filter-period" onchange="applyFilters()" class="bg-[#1d2433] border border-slate-700/60 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-teal-500">
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 pr-1">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>Filter</span>
+        </span>
+        <select id="filter-period" onchange="applyFilters()" class="h-9 bg-[#1d2433] border border-slate-700/60 text-slate-200 text-xs font-medium rounded-xl px-3 focus:outline-none focus:border-teal-500">
           <option value="ALL">Semua Waktu</option>
           <option value="TODAY">Hari Ini</option>
           <option value="WEEK">Minggu Ini</option>
@@ -308,22 +312,23 @@
           <option value="3M">3 Bulan</option>
           <option value="6M">6 Bulan</option>
         </select>
-        <select id="filter-symbol" onchange="applyFilters()" class="bg-[#1d2433] border border-slate-700/60 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-teal-500">
+        <select id="filter-symbol" onchange="applyFilters()" class="h-9 bg-[#1d2433] border border-slate-700/60 text-slate-200 text-xs font-medium rounded-xl px-3 focus:outline-none focus:border-teal-500">
           <option value="ALL">Semua Pair / Aset</option>
         </select>
-        <button type="button" onclick="resetFilters()" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800/70 transition" title="Reset Filter">
+        <button type="button" onclick="resetFilters()" class="h-9 w-9 inline-flex items-center justify-center text-slate-400 hover:text-white rounded-xl bg-[#1d2433] border border-slate-700/60 hover:bg-slate-800/70 transition" title="Reset Filter">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
       </div>
 
-      <!-- 1 Set Modal Awal & Saldo MT5 Sejajar Dashboard -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div class="flex items-center gap-2 bg-[#1d2433] border border-slate-700/60 rounded-xl px-3.5 py-1.5 shadow-sm">
-          <span class="text-slate-400 text-xs font-medium">Modal Awal ($):</span>
-          <input id="starting-balance-input" type="number" step="100" value="10000" onchange="updateStartingBalance(this.value)" class="w-28 bg-transparent text-white text-sm sm:text-base font-extrabold num-mono focus:outline-none text-right" />
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="h-10 inline-flex items-center gap-2 bg-[#1d2433] border border-slate-700/60 rounded-xl px-3.5">
+          <span class="text-slate-400 text-xs font-medium whitespace-nowrap">Modal Awal ($)</span>
+          <span class="h-4 w-px bg-slate-700/60"></span>
+          <input id="starting-balance-input" type="number" step="100" value="10000" onchange="updateStartingBalance(this.value)" class="w-24 sm:w-28 bg-transparent text-white text-sm sm:text-base font-extrabold num-mono focus:outline-none text-right" />
         </div>
-        <div id="mt5-live-balance-pill" class="inline-flex items-center gap-2 bg-teal-500/15 border border-teal-500/35 text-emerald-300 px-3.5 py-1.5 rounded-xl text-sm sm:text-base font-bold num-mono shadow-sm" title="Saldo aktual saat ini (MT5 / Ekuitas Aktif)">
-          <span class="text-xs font-semibold opacity-85">Saldo MT5:</span>
+        <div id="mt5-live-balance-pill" class="h-10 inline-flex items-center gap-2 bg-teal-500/15 border border-teal-500/35 text-emerald-300 px-3.5 rounded-xl text-sm sm:text-base font-bold num-mono" title="Saldo aktual saat ini (MT5 / Ekuitas Aktif)">
+          <span class="text-xs font-semibold opacity-85 whitespace-nowrap">Saldo MT5</span>
+          <span class="h-4 w-px bg-teal-500/30"></span>
           <strong id="mt5-live-balance-val" class="font-extrabold tracking-tight">$10,000.00</strong>
         </div>
       </div>
@@ -526,12 +531,12 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base font-bold text-white">Log Riwayat Transaksi</h2>
-            <p class="text-xs text-slate-400">Klik tombol edit untuk menambah alasan entry, metode, psikologi, skor disiplin &amp; chart</p>
+            <p class="text-xs text-slate-400">Klik tombol edit untuk menambah alasan entry, status konfirmasi, metode, psikologi &amp; skor disiplin</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative">
               <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="search-trades" type="text" oninput="renderHistoryTable()" placeholder="Cari pair, setup, catatan..." class="bg-slate-900/70 border border-slate-700/60 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-teal-500 w-48 sm:w-56" />
+              <input id="search-trades" type="text" oninput="renderHistoryTable()" placeholder="Cari pair, setup, konfirmasi..." class="bg-slate-900/70 border border-slate-700/60 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-teal-500 w-48 sm:w-56" />
             </div>
             <button type="button" onclick="exportCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/60 text-xs font-medium text-slate-200 flex items-center gap-1.5">
               <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i> Export CSV
@@ -553,6 +558,7 @@
                 <th class="py-2.5 px-3 text-right">Entry &rarr; Exit</th>
                 <th class="py-2.5 px-3 text-right">Realized R</th>
                 <th class="py-2.5 px-3">Setup &amp; Sesi</th>
+                <th class="py-2.5 px-3">Konfirmasi Entry</th>
                 <th class="py-2.5 px-3">Psikologi &amp; Disiplin</th>
                 <th class="py-2.5 px-3 text-right">Net PnL</th>
                 <th class="py-2.5 px-3 text-center">Aksi</th>
@@ -570,14 +576,14 @@
       </div>
     </div>
 
-    <!-- ==================== TAB 3: EDGE LAB ANALITIK ==================== -->
+    <!-- ==================== TAB 3: ANALISIS KUANTITATIF & PSIKOLOGI ==================== -->
     <div id="view-analytics" class="hidden space-y-4">
       <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-bold text-white flex items-center gap-2">
               <i data-lucide="radar" class="w-4 h-4 text-cyan-400"></i>
-              Edge Lab — Analitik Kuantitatif &amp; Psikologi
+              Analisis — Evaluasi Edge, Konfirmasi &amp; Psikologi
             </h2>
             <p id="el-sample-info" class="text-xs text-slate-400">Sampel Analisis: 0 transaksi</p>
           </div>
@@ -594,6 +600,11 @@
             </select>
             <select id="el-setup" onchange="renderEdgeLab()" class="bg-slate-900/70 border border-slate-700/60 text-slate-200 rounded-xl px-2.5 py-1.5">
               <option value="ALL">Semua Metode</option>
+            </select>
+            <select id="el-confirm" onchange="renderEdgeLab()" class="bg-slate-900/70 border border-slate-700/60 text-slate-200 rounded-xl px-2.5 py-1.5">
+              <option value="ALL">Semua Konfirmasi</option>
+              <option value="YES">Ada Konfirmasi</option>
+              <option value="NO">Tanpa Konfirmasi</option>
             </select>
             <select id="el-session" onchange="renderEdgeLab()" class="bg-slate-900/70 border border-slate-700/60 text-slate-200 rounded-xl px-2.5 py-1.5">
               <option value="ALL">Semua Sesi</option>
@@ -666,6 +677,24 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+        <div class="glass-card rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-white mb-2.5">Analisa Konfirmasi Entry (Ada vs Tanpa Konfirmasi)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
+                  <th class="py-2">Status &amp; Jenis Konfirmasi</th>
+                  <th class="py-2 text-right">Trade</th>
+                  <th class="py-2 text-right">Win%</th>
+                  <th class="py-2 text-right">Avg R</th>
+                  <th class="py-2 text-right">Net PnL</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-confirm-body" class="divide-y divide-slate-800/50"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="glass-card rounded-2xl p-4">
           <h3 class="text-sm font-bold text-white mb-2.5">Performa Metode / Setup</h3>
           <div class="overflow-x-auto">
@@ -796,8 +825,9 @@
           </button>
         </div>
 
-        <form id="trade-form" onsubmit="saveTradeForm(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-7 space-y-3">
+        <form id="trade-form" onsubmit="saveTradeForm(event)" class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+          <!-- Kolom Kiri: Grafik Candlestick Hitam-Putih + Zona Entry/SL/TP + RSI & Stochastic -->
+          <div class="md:col-span-7 space-y-3 md:sticky md:top-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1 bg-slate-900/70 p-1 rounded-xl border border-slate-700/50 text-[11px] font-bold">
                 <button type="button" data-form-tf="M5" onclick="setFormChartTimeframe('M5')" class="form-tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">M5</button>
@@ -812,24 +842,28 @@
               </div>
             </div>
 
-            <div id="tv-form-container" class="relative w-full h-[340px] sm:h-[430px] rounded-xl overflow-hidden border border-slate-700/50 bg-[#141923]"></div>
+            <div id="tv-form-container" class="relative w-full h-[340px] sm:h-[460px] rounded-xl overflow-hidden border border-slate-700/50 bg-[#141923]"></div>
+
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] num-mono">
-              <div class="bg-slate-900/70 border border-slate-700/50 rounded-xl px-3 py-2">
+              <div class="bg-slate-900/70 border border-blue-500/45 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600 border border-white inline-block shrink-0"></span>
                 <span class="text-sky-400 font-bold">ENTRY:</span> <span id="legend-entry-val" class="text-white">-</span>
               </div>
-              <div class="bg-slate-900/70 border border-slate-700/50 rounded-xl px-3 py-2">
-                <span class="text-amber-400 font-bold">EXIT:</span> <span id="legend-exit-val" class="text-white">-</span>
+              <div class="bg-slate-900/70 border border-red-500/45 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-600 border border-white inline-block shrink-0"></span>
+                <span class="text-rose-400 font-bold">EXIT:</span> <span id="legend-exit-val" class="text-white">-</span>
               </div>
-              <div class="bg-slate-900/70 border border-slate-700/50 rounded-xl px-3 py-2">
+              <div class="bg-slate-900/70 border border-rose-500/35 rounded-xl px-3 py-2">
                 <span class="text-rose-400 font-bold">SL:</span> <span id="legend-sl-val" class="text-white">-</span>
               </div>
-              <div class="bg-slate-900/70 border border-slate-700/50 rounded-xl px-3 py-2">
+              <div class="bg-slate-900/70 border border-teal-500/35 rounded-xl px-3 py-2">
                 <span class="text-emerald-400 font-bold">TP:</span> <span id="legend-tp-val" class="text-white">-</span>
               </div>
             </div>
           </div>
 
-          <div class="lg:col-span-5 space-y-2.5">
+          <!-- Kolom Kanan: Formulir Input Data Transaksi -->
+          <div class="md:col-span-5 space-y-2.5">
             <input id="f-id" type="hidden" />
             <div class="grid grid-cols-3 gap-2">
               <div>
@@ -856,7 +890,7 @@
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Harga Exit</label>
-                <input id="f-exit" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-amber-500" />
+                <input id="f-exit" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-rose-500" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Stop Loss (SL)</label>
@@ -930,6 +964,20 @@
               <label class="block text-slate-400 mb-1">Metode / Setup (Ketik Bebas atau Pilih)</label>
               <input id="f-setup" type="text" list="setup-dynamic-list" placeholder="Contoh: SMC Orderblock, Breakout H1, RSI Divergence..." class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-teal-500" />
               <datalist id="setup-dynamic-list"></datalist>
+            </div>
+
+            <div>
+              <label class="block text-slate-400 mb-1">Konfirmasi Entry (Pilih atau Ketik Bebas)</label>
+              <input id="f-confirm-unified" type="text" list="confirm-dynamic-list" placeholder="Pilih 'Tanpa Konfirmasi' atau jenis konfirmasi..." class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-teal-500" />
+              <datalist id="confirm-dynamic-list">
+                <option value="Tanpa Konfirmasi"></option>
+                <option value="Stochastic Cross (9,3,3) + RSI (14)"></option>
+                <option value="Candlestick Rejection / Pinbar / Engulfing"></option>
+                <option value="Break of Structure (BOS) / CHoCH"></option>
+                <option value="RSI Divergence / Overbought-Oversold"></option>
+                <option value="Support / Resistance / SnD Retest"></option>
+                <option value="EMA Crossover / Trendline Bounce"></option>
+              </datalist>
             </div>
 
             <div>
@@ -1174,15 +1222,15 @@
       };
     }
 
-    // ==================== UTILITAS AMAN ====================
+    // ==================== UTILITAS AMAN & FALLBACK IKON SVG ====================
     function setText(id, val) {
       const el = document.getElementById(id);
       if (el) el.textContent = val;
     }
 
-    function setHtml(id, val) {
+    function setHtml(id, html) {
       const el = document.getElementById(id);
-      if (el) el.innerHTML = val;
+      if (el) el.innerHTML = html;
     }
 
     function escapeHtml(str) {
@@ -1194,34 +1242,93 @@
         .replace(/'/g, '&#39;');
     }
 
-    function showToast(msg, isError = false) {
-      const box = document.getElementById('toast-box');
-      if (!box) return;
-      box.textContent = msg;
-      box.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl text-xs text-white shadow-2xl border ${
-        isError ? 'bg-rose-950/95 border-rose-500/50 text-rose-100' : 'bg-[#1a2130]/95 border-teal-500/40 text-slate-100'
-      }`;
-      box.classList.remove('hidden');
-      clearTimeout(box._timer);
-      box._timer = setTimeout(() => box.classList.add('hidden'), 3600);
-    }
-
-    function formatMoney(num) {
-      const n = Number(num) || 0;
-      const sign = n < 0 ? '-' : '';
-      return `${sign}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    function formatMoney(val) {
+      const num = Number(val) || 0;
+      const abs = Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${num < 0 ? '-' : ''}$${abs}`;
     }
 
     function formatLocalDateTime(isoStr) {
       if (!isoStr) return '-';
       const d = new Date(isoStr);
-      if (isNaN(d.getTime())) return '-';
+      if (isNaN(d.getTime())) return String(isoStr);
       return d.toLocaleString('id-ID', {
         day: '2-digit',
         month: 'short',
-        year: 'numeric',
+        year: '2-digit',
         hour: '2-digit',
         minute: '2-digit'
+      });
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = isError
+        ? 'fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-rose-950 border border-rose-500/50 text-xs text-rose-100 shadow-2xl'
+        : 'fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-slate-900 border border-teal-500/40 text-xs text-white shadow-2xl';
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
+    }
+
+    const FALLBACK_SVG_PATHS = {
+      'candlestick-chart': '<path d="M9 5v4"/><rect width="4" height="6" x="7" y="9" rx="1"/><path d="M9 15v2"/><path d="M17 3v2"/><rect width="4" height="8" x="15" y="5" rx="1"/><path d="M17 13v3"/><path d="M3 3v18h18"/>',
+      'layout-dashboard': '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+      'table-2': '<path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/>',
+      'radar': '<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>',
+      'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+      'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+      'cloud': '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+      'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+      'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+      'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+      'sliders-horizontal': '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+      'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+      'shield-check': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+      'shield-alert': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+      'wallet': '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+      'target': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+      'scale': '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+      'trending-up': '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+      'line-chart': '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',
+      'calendar-days': '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
+      'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+      'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+      'pie-chart': '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+      'award': '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+      'sparkles': '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+      'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+      'hard-drive': '<line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/>',
+      'pencil': '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+      'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+      'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      'history': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>'
+    };
+
+    function refreshIcons() {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        try {
+          lucide.createIcons();
+          return;
+        } catch (e) {}
+      }
+      document.querySelectorAll('[data-lucide]').forEach((el) => {
+        const name = el.getAttribute('data-lucide');
+        const paths = FALLBACK_SVG_PATHS[name];
+        if (!paths) return;
+        const cls = el.getAttribute('class') || 'w-4 h-4';
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('class', cls);
+        svg.innerHTML = paths;
+        el.replaceWith(svg);
       });
     }
 
@@ -1241,14 +1348,22 @@
         plannedRR: 0,
         currentBalance: 0,
         discipline: 4,
-        trendAlign: 'With Trend'
+        trendAlign: 'With Trend',
+        hasConfirmation: true,
+        confirmationType: 'Stochastic Cross (9,3,3) + RSI (14)'
       };
       if (!trade || !trade.notes) return fallback;
       if (typeof trade.notes === 'object') return { ...fallback, ...trade.notes };
       const raw = String(trade.notes).trim();
       if (raw.startsWith('{')) {
         try {
-          return { ...fallback, ...JSON.parse(raw) };
+          const parsed = JSON.parse(raw);
+          return {
+            ...fallback,
+            ...parsed,
+            hasConfirmation: parsed.hasConfirmation !== undefined ? Boolean(parsed.hasConfirmation) : true,
+            confirmationType: parsed.confirmationType || fallback.confirmationType
+          };
         } catch (e) {
           return { ...fallback, text: raw };
         }
@@ -1484,6 +1599,7 @@
       renderDashboard(filtered);
       renderHistoryTable();
       renderEdgeLab();
+      refreshIcons();
     }
 
     // ==================== RISK GUARDRAIL ENGINE ====================
@@ -1963,11 +2079,13 @@
       if (!q) return base;
       return base.filter((t) => {
         const meta = parseTradeMeta(t);
+        const confirmLabel = meta.hasConfirmation ? `ada konfirmasi ${meta.confirmationType || ''}` : 'tanpa konfirmasi';
         return (
           (t.symbol || '').toLowerCase().includes(q) ||
           (t.setup_tag || '').toLowerCase().includes(q) ||
           (t.session_name || '').toLowerCase().includes(q) ||
           (t.emotion_tag || '').toLowerCase().includes(q) ||
+          confirmLabel.toLowerCase().includes(q) ||
           (meta.text || '').toLowerCase().includes(q)
         );
       });
@@ -1985,7 +2103,7 @@
 
       const list = getSearchedFilteredTrades();
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada transaksi ditemukan.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" class="py-8 text-center text-slate-400">Tidak ada transaksi ditemukan.</td></tr>';
         if (pageBar) pageBar.classList.add('hidden');
         return;
       }
@@ -1995,6 +2113,12 @@
         const pnl = Number(t.pnl) || 0;
         const rMult = getTradeRMultiple(t);
         const disc = getTradeDisciplineScore(t);
+        const meta = parseTradeMeta(t);
+        const hasConf = meta.hasConfirmation !== false;
+        const confText = hasConf ? (meta.confirmationType || 'Terkonfirmasi') : 'Tanpa Konfirmasi';
+        const confBadgeCls = hasConf
+          ? 'bg-teal-500/15 text-emerald-300 border-teal-500/30'
+          : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
         const sideCls = (t.side || '').toUpperCase() === 'BUY'
           ? 'bg-teal-500/15 text-emerald-300 border-teal-500/30'
           : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
@@ -2013,6 +2137,10 @@
             <td class="py-2.5 px-3">
               <div class="text-slate-200 font-medium">${escapeHtml(t.setup_tag || '-')}</div>
               <div class="text-[10px] text-slate-400">${escapeHtml(t.session_name || '-')}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="inline-block px-2 py-0.5 rounded-md border text-[10px] font-bold ${confBadgeCls}">${hasConf ? 'Ada Konfirmasi' : 'Tanpa Konfirmasi'}</span>
+              <div class="text-[10px] text-slate-400 mt-0.5 max-w-[165px] truncate" title="${escapeHtml(confText)}">${hasConf ? escapeHtml(confText) : 'Entry langsung / impulsif'}</div>
             </td>
             <td class="py-2.5 px-3">
               <div class="text-slate-300">${escapeHtml(t.emotion_tag || '-')}</div>
@@ -2040,15 +2168,12 @@
         const btnMore = document.getElementById('btn-load-more-history');
         if (btnMore) btnMore.classList.toggle('hidden', slice.length >= list.length);
       }
-
-      if (typeof lucide !== 'undefined' && lucide.createIcons) {
-        try { lucide.createIcons(); } catch (e) {}
-      }
+      refreshIcons();
     }
 
-    // ==================== EDGE LAB ANALITIK KUANTITATIF ====================
+    // ==================== ANALISIS KUANTITATIF ====================
     function resetEdgeLabFilters() {
-      ['el-period', 'el-symbol', 'el-setup', 'el-session'].forEach((id) => {
+      ['el-period', 'el-symbol', 'el-setup', 'el-confirm', 'el-session'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = 'ALL';
       });
@@ -2059,11 +2184,18 @@
       const period = document.getElementById('el-period')?.value || 'ALL';
       const symbol = document.getElementById('el-symbol')?.value || 'ALL';
       const setup = document.getElementById('el-setup')?.value || 'ALL';
+      const confirmFilter = document.getElementById('el-confirm')?.value || 'ALL';
       const session = document.getElementById('el-session')?.value || 'ALL';
 
       let list = filterTradesByPeriod(allTrades, period);
       if (symbol !== 'ALL') list = list.filter((t) => (t.symbol || '').toUpperCase() === symbol);
       if (setup !== 'ALL') list = list.filter((t) => (t.setup_tag || '') === setup);
+      if (confirmFilter !== 'ALL') {
+        list = list.filter((t) => {
+          const hasConf = parseTradeMeta(t).hasConfirmation !== false;
+          return confirmFilter === 'YES' ? hasConf : !hasConf;
+        });
+      }
       if (session !== 'ALL') list = list.filter((t) => (t.session_name || '') === session);
 
       const chrono = [...list].sort((a, b) => new Date(a.closed_at || a.opened_at) - new Date(b.closed_at || b.opened_at));
@@ -2253,6 +2385,11 @@
 
     function renderEdgeLabBreakdowns(trades) {
       const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      setHtml('breakdown-confirm-body', buildBreakdownHtml(trades, (t) => {
+        const meta = parseTradeMeta(t);
+        if (meta.hasConfirmation === false) return 'Tanpa Konfirmasi (Impulsif)';
+        return `Ada: ${meta.confirmationType || 'Terkonfirmasi'}`;
+      }, 'AVG_R'));
       setHtml('breakdown-setup-body', buildBreakdownHtml(trades, (t) => t.setup_tag || 'Tanpa Setup', 'AVG_R'));
       setHtml('breakdown-session-body', buildBreakdownHtml(trades, (t) => t.session_name || 'Lainnya', 'PF'));
       setHtml('breakdown-symbol-body', buildBreakdownHtml(trades, (t) => (t.symbol || 'UNKNOWN').toUpperCase(), 'EXP'));
@@ -2264,7 +2401,7 @@
       }, 'PF'));
     }
 
-    // ==================== CHART ENGINE (MONOCHROME OHLC + RSI 14 + STOCH 9,3,3 + ZONA BERSIH) ====================
+    // ==================== CHART ENGINE (MONOCHROME OHLC + RSI 14 + STOCH 9,3,3 + ZONA & TITIK ENTRY/EXIT) ====================
     function computeRsiSeries(candles, period = 14) {
       const out = [];
       if (candles.length <= period) return out;
@@ -2480,83 +2617,106 @@
 
       const entryIdx = candles.findIndex((b) => b.time === entryTime);
       const exitIdx = candles.findIndex((b) => b.time === exitTime);
+      if (Math.abs(candles[entryIdx]?.time - openSec) > stepSec * 12) {
+        throw new Error('Trade timestamp outside fetched market window');
+      }
       if (entry > 0 && entryIdx >= 0) {
         const refEntry = candles[entryIdx].close || candles[entryIdx].open;
-        const diffRatio = Math.abs(entry - refEntry) / entry;
-        if (diffRatio < 0.08) {
-          const offset = entry - refEntry;
-          candles = candles.map((b) => ({
-            time: b.time,
-            open: Number((b.open + offset).toFixed(5)),
-            high: Number((b.high + offset).toFixed(5)),
-            low: Number((b.low + offset).toFixed(5)),
-            close: Number((b.close + offset).toFixed(5))
-          }));
-          candles[entryIdx].high = Math.max(candles[entryIdx].high, entry);
-          candles[entryIdx].low = Math.min(candles[entryIdx].low, entry);
-          if (exit > 0 && exitIdx >= 0) {
-            candles[exitIdx].high = Math.max(candles[exitIdx].high, exit);
-            candles[exitIdx].low = Math.min(candles[exitIdx].low, exit);
-          }
-        }
+        const offset = entry - refEntry;
+        candles = candles.map((b) => ({
+          time: b.time,
+          open: Number((b.open + offset).toFixed(5)),
+          high: Number((b.high + offset).toFixed(5)),
+          low: Number((b.low + offset).toFixed(5)),
+          close: Number((b.close + offset).toFixed(5))
+        }));
+      }
+      if (exit > 0 && exitIdx >= 0) {
+        const bar = candles[exitIdx];
+        bar.close = exit;
+        bar.high = Math.max(bar.high, exit);
+        bar.low = Math.min(bar.low, exit);
       }
 
-      return { candles, entryTime, exitTime, sourceLabel: `${sourceProvider} (${tf})` };
+      return { candles, entryTime, exitTime, sourceProvider };
     }
 
     function generateSyntheticCandles(trade, tf) {
       const stepSec = tf === 'M5' ? 300 : tf === 'M15' ? 900 : tf === 'H4' ? 14400 : 3600;
+      const openSec = Math.floor(new Date(trade.opened_at || Date.now() - 4 * 3600000).getTime() / 1000);
+      const closeSec = Math.max(openSec + stepSec * 4, Math.floor(new Date(trade.closed_at || Date.now()).getTime() / 1000));
+
       const entry = Number(trade.entry_price) || 2650;
       const exit = Number(trade.exit_price) || entry;
       const meta = parseTradeMeta(trade);
       const sl = Number(meta.sl) || 0;
       const tp = Number(meta.tp) || 0;
-      const openTs = Math.floor(new Date(trade.opened_at || Date.now() - 4 * 3600000).getTime() / 1000);
-      const closeTs = Math.max(openTs + stepSec * 2, Math.floor(new Date(trade.closed_at || Date.now()).getTime() / 1000));
 
-      const totalBars = 110;
-      const exitIdx = 88;
-      const spanBars = Math.min(28, Math.max(4, Math.round((closeTs - openTs) / stepSec)));
-      const entryIdx = Math.max(25, exitIdx - spanBars);
-      const startTs = Math.floor(openTs / stepSec) * stepSec - entryIdx * stepSec;
+      const levels = [entry, exit, sl, tp].filter((v) => v > 0);
+      const hiRef = Math.max(...levels);
+      const loRef = Math.min(...levels);
+      const span = Math.max(hiRef - loRef, entry * 0.0025);
+      const vol = span * 0.16;
 
-      const prices = [entry, exit];
-      if (sl > 0) prices.push(sl);
-      if (tp > 0) prices.push(tp);
-      const spread = Math.max(entry * 0.002, Math.max(...prices) - Math.min(...prices));
-      const vol = spread * 0.16;
+      const totalBars = 95;
+      const entryIdx = 58;
+      const exitIdx = Math.min(totalBars - 8, Math.max(entryIdx + 4, entryIdx + Math.round((closeSec - openSec) / stepSec)));
+      const startTime = Math.floor(openSec / stepSec) * stepSec - entryIdx * stepSec;
 
-      let seed = Math.abs(Math.round(entry * 100)) + (trade.symbol || 'X').charCodeAt(0);
-      const rand = () => {
+      const candles = [];
+      let prevClose = entry - (exit - entry) * 0.45;
+      let seed = Math.abs(Math.round(entry * 100)) % 97 + 13;
+      const nextRand = () => {
         seed = (seed * 9301 + 49297) % 233280;
         return seed / 233280;
       };
 
-      const candles = [];
-      let cur = entry - (exit - entry) * 0.45;
       for (let i = 0; i < totalBars; i++) {
-        const t = startTs + i * stepSec;
-        let target = cur + (rand() - 0.5) * vol * 1.4;
-        if (i === entryIdx) target = entry;
-        else if (i > entryIdx && i < exitIdx) {
+        const t = startTime + i * stepSec;
+        let targetClose = prevClose + (nextRand() - 0.5) * vol * 1.4;
+        if (i < entryIdx) {
+          const prog = i / entryIdx;
+          targetClose = prevClose * 0.7 + (entry - (exit - entry) * 0.25 * (1 - prog)) * 0.3 + (nextRand() - 0.5) * vol;
+        }
+        if (i === entryIdx) targetClose = entry;
+        if (i > entryIdx && i < exitIdx) {
           const prog = (i - entryIdx) / (exitIdx - entryIdx);
-          target = entry + (exit - entry) * prog + (rand() - 0.5) * vol * 0.8;
-        } else if (i === exitIdx) target = exit;
+          const trendPrice = entry + (exit - entry) * prog;
+          targetClose = trendPrice + (nextRand() - 0.5) * vol * 0.9;
+        }
+        if (i === exitIdx) targetClose = exit;
 
-        const o = cur;
-        const c = target;
-        const h = Math.max(o, c) + rand() * vol * 0.7;
-        const l = Math.min(o, c) - rand() * vol * 0.7;
+        const open = i === entryIdx ? entry : prevClose;
+        const close = targetClose;
+        const high = Math.max(open, close) + nextRand() * vol * 0.65;
+        const low = Math.min(open, close) - nextRand() * vol * 0.65;
+
         candles.push({
           time: t,
-          open: Number(o.toFixed(5)),
-          high: Number(h.toFixed(5)),
-          low: Number(l.toFixed(5)),
-          close: Number(c.toFixed(5))
+          open: Number(open.toFixed(5)),
+          high: Number(high.toFixed(5)),
+          low: Number(low.toFixed(5)),
+          close: Number(close.toFixed(5))
         });
-        cur = c;
+        prevClose = close;
       }
-      return { candles, entryTime: candles[entryIdx].time, exitTime: candles[exitIdx].time, sourceLabel: `Simulasi Harga (${tf})` };
+
+      return {
+        candles,
+        entryTime: candles[entryIdx].time,
+        exitTime: candles[exitIdx].time,
+        sourceProvider: 'Simulasi Terkalibrasi'
+      };
+    }
+
+    function renderTradingViewWidget(containerId, trade, tf) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const feed = mapSymbolToMarketFeed(trade.symbol);
+      const interval = tf === 'M5' ? '5' : tf === 'M15' ? '15' : tf === 'H4' ? '240' : '60';
+      const theme = visualTheme === 'warm-light' ? 'light' : 'dark';
+      const iframeSrc = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(feed.tvSymbol)}&interval=${interval}&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=f1f3f6&studies=RSI%40tv-basicstudies%1FStochastic%40tv-basicstudies&theme=${theme}&style=1&timezone=Etc%2FUTC`;
+      container.innerHTML = `<iframe src="${iframeSrc}" style="width:100%;height:100%;border:0;" allowfullscreen></iframe>`;
     }
 
     async function renderTradeChartIntoContainer(containerId, trade, tf) {
@@ -2565,42 +2725,38 @@
 
       const isForm = containerId === 'tv-form-container';
       if ((isForm && useTvEmbedForm) || (!isForm && useTvEmbedReplay)) {
-        const feed = mapSymbolToMarketFeed(trade.symbol);
-        const tvInterval = tf === 'M5' ? '5' : tf === 'M15' ? '15' : tf === 'H4' ? '240' : '60';
-        const tvTheme = visualTheme === 'warm-light' ? 'light' : 'dark';
-        const iframeSrc = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(feed.tvSymbol)}&interval=${tvInterval}&hidesidetoolbar=0&symboledit=1&saveimage=0&theme=${tvTheme}&style=1&timezone=Asia%2FMakassar`;
-        container.innerHTML = `<iframe src="${iframeSrc}" class="w-full h-full border-0" allowtransparency="true" scrolling="no"></iframe>`;
+        renderTradingViewWidget(containerId, trade, tf);
         return;
       }
 
-      container.innerHTML = '<div class="h-full flex items-center justify-center text-slate-400 text-xs gap-2"><span class="w-2 h-2 rounded-full bg-slate-300 animate-ping"></span> Memuat chart pasar...</div>';
-
-      if (typeof LightweightCharts === 'undefined') {
-        container.innerHTML = '<div class="p-6 text-center text-slate-400">Library chart tidak tersedia.</div>';
-        return;
-      }
-
-      let marketData;
-      try {
-        marketData = await fetchRealMarketCandles(trade, tf);
-      } catch (err) {
-        marketData = generateSyntheticCandles(trade, tf);
-      }
-
-      container.innerHTML = '';
       const pal = getChartPalette();
-      const { candles, entryTime, exitTime, sourceLabel } = marketData;
+      container.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-slate-400">Memuat chart &amp; zona transaksi...</div>`;
+
+      let chartData;
+      try {
+        chartData = await fetchRealMarketCandles(trade, tf);
+      } catch (e) {
+        chartData = generateSyntheticCandles(trade, tf);
+      }
+
+      const { candles, entryTime, exitTime } = chartData;
+      const meta = parseTradeMeta(trade);
       const entry = Number(trade.entry_price) || 0;
       const exit = Number(trade.exit_price) || 0;
-      const meta = parseTradeMeta(trade);
       const sl = Number(meta.sl) || 0;
       const tp = Number(meta.tp) || 0;
 
+      if (typeof LightweightCharts === 'undefined') {
+        container.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-rose-300">Library chart gagal dimuat. Coba klik tombol TradingView di atas.</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
       const chart = LightweightCharts.createChart(container, {
         width: container.clientWidth || 640,
-        height: container.clientHeight || 400,
+        height: container.clientHeight || 420,
         layout: {
-          background: { color: pal.chartBg },
+          background: { type: 'solid', color: pal.chartBg },
           textColor: pal.chartText,
           fontSize: 11
         },
@@ -2608,34 +2764,32 @@
           vertLines: { color: pal.grid },
           horzLines: { color: pal.grid }
         },
-        localization: {
-          timeFormatter: (unixSec) => {
-            const d = new Date(unixSec * 1000);
-            return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-          }
-        },
-        timeScale: {
-          timeVisible: true,
-          secondsVisible: false,
-          borderColor: pal.grid
-        },
-        rightPriceScale: { borderColor: pal.grid },
         crosshair: {
           mode: LightweightCharts.CrosshairMode.Normal,
           vertLine: {
-            visible: true,
-            labelVisible: true,
+            color: '#38bdf8',
             width: 1,
             style: 2,
-            color: pal.chartText
+            labelVisible: true
           },
           horzLine: {
-            visible: true,
-            labelVisible: true,
+            color: '#94a3b8',
             width: 1,
             style: 2,
-            color: pal.chartText
+            labelVisible: true
           }
+        },
+        rightPriceScale: {
+          borderColor: pal.grid,
+          scaleMargins: {
+            top: 0.08,
+            bottom: (showRsiIndicator || showStochIndicator) ? 0.34 : 0.08
+          }
+        },
+        timeScale: {
+          borderColor: pal.grid,
+          timeVisible: true,
+          secondsVisible: false
         }
       });
 
@@ -2649,229 +2803,249 @@
       });
       candleSeries.setData(candles);
 
-      const markers = [
-        {
-          time: entryTime,
-          position: (trade.side || '').toUpperCase() === 'BUY' ? 'belowBar' : 'aboveBar',
-          color: '#38bdf8',
-          shape: (trade.side || '').toUpperCase() === 'BUY' ? 'arrowUp' : 'arrowDown',
-          text: `ENTRY ${entry}`
-        },
-        {
-          time: exitTime,
-          position: (trade.side || '').toUpperCase() === 'BUY' ? 'aboveBar' : 'belowBar',
-          color: '#fbbf24',
-          shape: 'circle',
-          text: `EXIT ${exit}`
-        }
-      ];
-      candleSeries.setMarkers(markers);
-
+      // Marker lingkaran bawaan di candle Entry & Exit
+      const markers = [];
       if (entry > 0) {
-        candleSeries.createPriceLine({ price: entry, color: '#38bdf8', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'ENTRY' });
+        markers.push({
+          time: entryTime,
+          position: (trade.side || 'BUY').toUpperCase() === 'BUY' ? 'belowBar' : 'aboveBar',
+          color: '#2563eb',
+          shape: 'circle',
+          text: 'ENTRY'
+        });
       }
       if (exit > 0) {
-        candleSeries.createPriceLine({ price: exit, color: '#fbbf24', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'EXIT' });
+        markers.push({
+          time: exitTime,
+          position: (trade.side || 'BUY').toUpperCase() === 'BUY' ? 'aboveBar' : 'belowBar',
+          color: '#dc2626',
+          shape: 'circle',
+          text: 'EXIT'
+        });
+      }
+      markers.sort((a, b) => a.time - b.time);
+      candleSeries.setMarkers(markers);
+
+      // Price lines sumbu kanan untuk Entry, Exit, SL, TP (warna kalem & menyatu saat zoom/geser)
+      if (entry > 0) {
+        candleSeries.createPriceLine({ price: entry, color: 'rgba(96, 165, 250, 0.72)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'ENTRY' });
+      }
+      if (exit > 0) {
+        candleSeries.createPriceLine({ price: exit, color: 'rgba(248, 113, 113, 0.72)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'EXIT' });
       }
       if (sl > 0) {
-        candleSeries.createPriceLine({ price: sl, color: '#fb7185', lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: 'SL' });
+        candleSeries.createPriceLine({ price: sl, color: 'rgba(225, 112, 128, 0.65)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'SL' });
       }
       if (tp > 0) {
-        candleSeries.createPriceLine({ price: tp, color: '#34d399', lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: 'TP' });
+        candleSeries.createPriceLine({ price: tp, color: 'rgba(74, 184, 146, 0.65)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'TP' });
       }
 
-      const hasOsc = showRsiIndicator || showStochIndicator;
-      chart.priceScale('right').applyOptions({
-        scaleMargins: { top: 0.08, bottom: hasOsc ? 0.30 : 0.08 }
-      });
+      // Panel Osilator Bawah: RSI (14) & Stochastic (9, 3, 3)
+      const rsiData = computeRsiSeries(candles, 14);
+      const { kLine, dLine } = computeStochasticSeries(candles, 9, 3, 3);
+      const rsiMap = new Map(rsiData.map((d) => [d.time, d.value]));
+      const kMap = new Map(kLine.map((d) => [d.time, d.value]));
+      const dMap = new Map(dLine.map((d) => [d.time, d.value]));
 
-      let rsiSeries = null;
-      let kSeries = null;
-      let dSeries = null;
-      const rsiMap = new Map();
-      const kMap = new Map();
-      const dMap = new Map();
-
+      let oscRefSeries = null;
       if (showRsiIndicator) {
-        rsiSeries = chart.addLineSeries({
+        const rsiSeries = chart.addLineSeries({
+          priceScaleId: 'osc',
           color: pal.rsiColor,
-          lineWidth: 1.6,
-          priceScaleId: 'osc',
-          lastValueVisible: false,
-          priceLineVisible: false
+          lineWidth: 1.5,
+          priceLineVisible: false,
+          lastValueVisible: false
         });
-        const rsiData = computeRsiSeries(candles, 14);
-        rsiData.forEach((pt) => rsiMap.set(pt.time, pt.value));
         rsiSeries.setData(rsiData);
+        oscRefSeries = rsiSeries;
       }
-
       if (showStochIndicator) {
-        const { kLine, dLine } = computeStochasticSeries(candles, 9, 3, 3);
-        kSeries = chart.addLineSeries({
-          color: pal.stochKColor,
-          lineWidth: 1.4,
+        const kSeries = chart.addLineSeries({
           priceScaleId: 'osc',
-          lastValueVisible: false,
-          priceLineVisible: false
+          color: pal.stochKColor,
+          lineWidth: 1.5,
+          priceLineVisible: false,
+          lastValueVisible: false
         });
-        dSeries = chart.addLineSeries({
+        const dSeries = chart.addLineSeries({
+          priceScaleId: 'osc',
           color: pal.stochDColor,
           lineWidth: 1.2,
-          priceScaleId: 'osc',
-          lastValueVisible: false,
-          priceLineVisible: false
+          lineStyle: 2,
+          priceLineVisible: false,
+          lastValueVisible: false
         });
-        kLine.forEach((pt) => kMap.set(pt.time, pt.value));
-        dLine.forEach((pt) => dMap.set(pt.time, pt.value));
         kSeries.setData(kLine);
         dSeries.setData(dLine);
+        if (!oscRefSeries) oscRefSeries = kSeries;
       }
 
-      if (hasOsc) {
+      if (oscRefSeries) {
         chart.priceScale('osc').applyOptions({
-          scaleMargins: { top: 0.72, bottom: 0.02 }
+          scaleMargins: { top: 0.72, bottom: 0.03 },
+          borderColor: pal.grid
         });
       }
 
-      const hudBar = document.createElement('div');
-      hudBar.className = 'pointer-events-none absolute top-2 left-2 right-16 z-20 flex flex-wrap items-center gap-1.5 text-[10px] font-bold num-mono';
-
-      const sourceBadge = document.createElement('span');
-      sourceBadge.textContent = sourceLabel;
-      sourceBadge.className = 'px-2 py-0.5 rounded-md border bg-slate-900/85 text-slate-200 border-slate-600/50';
-      hudBar.appendChild(sourceBadge);
-
-      const oscReadoutBadge = document.createElement('span');
-      oscReadoutBadge.className = 'px-2.5 py-0.5 rounded-md border bg-slate-900/90 text-slate-100 border-slate-600/60 shadow-sm';
-      hudBar.appendChild(oscReadoutBadge);
-      container.appendChild(hudBar);
-
+      // Overlay layer untuk kotak zona Entry/SL/TP, garis horizontal putus-putus, titik bulat Entry/Exit & label kursor
       const overlay = document.createElement('div');
-      overlay.className = 'pointer-events-none absolute inset-0 overflow-hidden z-10';
+      overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:30;overflow:hidden;';
       container.appendChild(overlay);
 
-      const oscPointsLayer = document.createElement('div');
-      oscPointsLayer.className = 'pointer-events-none absolute inset-0 overflow-hidden z-20';
-      container.appendChild(oscPointsLayer);
+      const oscHudLayer = document.createElement('div');
+      oscHudLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:35;overflow:hidden;';
+      container.appendChild(oscHudLayer);
 
       let activeCrosshairTime = entryTime;
 
-      const renderOscCrosshairDots = (barTime) => {
-        oscPointsLayer.innerHTML = '';
-        if (!showRsiIndicator && !showStochIndicator) return;
-        const xCoord = chart.timeScale().timeToCoordinate(barTime);
-        if (xCoord === null || xCoord < 0 || xCoord > container.clientWidth - 45) return;
+      const renderOscCrosshairDots = (targetTime) => {
+        oscHudLayer.innerHTML = '';
+        if (!oscRefSeries || (!showRsiIndicator && !showStochIndicator)) return;
+        const x = chart.timeScale().timeToCoordinate(targetTime);
+        if (x === null || isNaN(x)) return;
 
-        const pts = [];
-        if (showRsiIndicator && rsiSeries) {
-          const rVal = rsiMap.get(barTime);
-          if (rVal !== undefined) {
-            const yCoord = rsiSeries.priceToCoordinate(rVal);
-            if (yCoord !== null) {
-              pts.push({ y: yCoord, label: `RSI ${rVal.toFixed(1)}`, dotBg: '#38bdf8', textCls: 'text-sky-200 border-sky-400/60' });
-            }
+        const cWidth = container.clientWidth || 640;
+        const placeLeft = x > cWidth - 150;
+        const labelX = placeLeft ? Math.max(6, x - 118) : x + 8;
+
+        const items = [];
+        if (showRsiIndicator && rsiMap.has(targetTime)) {
+          const v = rsiMap.get(targetTime);
+          const y = oscRefSeries.priceToCoordinate(v);
+          if (y !== null && !isNaN(y)) items.push({ y, text: `RSI ${v.toFixed(1)}`, dotBg: '#38bdf8' });
+        }
+        if (showStochIndicator && kMap.has(targetTime)) {
+          const kv = kMap.get(targetTime);
+          const dv = dMap.get(targetTime);
+          const y = oscRefSeries.priceToCoordinate(kv);
+          if (y !== null && !isNaN(y)) {
+            items.push({
+              y,
+              text: `Stoch ${kv.toFixed(0)}/${dv !== undefined ? dv.toFixed(0) : '-'}`,
+              dotBg: '#f59e0b'
+            });
           }
         }
-        if (showStochIndicator && kSeries) {
-          const kVal = kMap.get(barTime);
-          const dVal = dMap.get(barTime);
-          if (kVal !== undefined) {
-            const yCoord = kSeries.priceToCoordinate(kVal);
-            if (yCoord !== null) {
-              const dTxt = dVal !== undefined ? `/${dVal.toFixed(1)}` : '';
-              pts.push({ y: yCoord, label: `Stoch ${kVal.toFixed(1)}${dTxt}`, dotBg: '#fbbf24', textCls: 'text-amber-200 border-amber-400/60' });
-            }
-          }
-        }
 
-        pts.sort((a, b) => a.y - b.y);
-        let lastLabelY = -999;
-        const placeRight = xCoord < container.clientWidth - 135;
-
-        pts.forEach((pt) => {
+        items.sort((a, b) => a.y - b.y);
+        let lastTop = -999;
+        items.forEach((it) => {
           const dot = document.createElement('div');
-          dot.style.cssText = `position:absolute;left:${xCoord - 4}px;top:${pt.y - 4}px;width:8px;height:8px;border-radius:9999px;background:${pt.dotBg};border:1.5px solid #0f172a;box-shadow:0 0 6px ${pt.dotBg};`;
-          oscPointsLayer.appendChild(dot);
+          dot.style.cssText = `position:absolute;left:${x - 4}px;top:${it.y - 4}px;width:8px;height:8px;border-radius:9999px;background:${it.dotBg};border:1.5px solid #fff;`;
+          oscHudLayer.appendChild(dot);
 
-          let labelY = pt.y - 9;
-          if (Math.abs(labelY - lastLabelY) < 18) {
-            labelY = lastLabelY + 18;
-          }
-          lastLabelY = labelY;
+          let pillTop = it.y - 10;
+          if (Math.abs(pillTop - lastTop) < 18) pillTop = lastTop + 18;
+          lastTop = pillTop;
 
           const pill = document.createElement('div');
-          const leftPos = placeRight ? xCoord + 8 : Math.max(6, xCoord - 94);
-          pill.className = `px-1.5 py-0.2 rounded bg-slate-950/90 border text-[9px] font-bold num-mono whitespace-nowrap shadow ${pt.textCls}`;
-          pill.style.cssText = `position:absolute;left:${leftPos}px;top:${labelY}px;line-height:1.35;`;
-          pill.textContent = pt.label;
-          oscPointsLayer.appendChild(pill);
+          pill.className = 'px-1.5 py-0.5 rounded bg-slate-900/90 text-white text-[10px] font-bold num-mono border border-slate-600/70 shadow';
+          pill.style.cssText = `position:absolute;left:${labelX}px;top:${pillTop}px;white-space:nowrap;`;
+          pill.textContent = it.text;
+          oscHudLayer.appendChild(pill);
         });
       };
 
-      const updateOscHud = (barTime, isEntryDefault = false) => {
-        activeCrosshairTime = barTime;
-        const parts = [];
-        if (isEntryDefault) parts.push('Titik ENTRY');
-        if (showRsiIndicator) {
-          const rVal = rsiMap.get(barTime);
-          parts.push(`RSI(14): ${rVal !== undefined ? rVal.toFixed(1) : '-'}`);
-        }
-        if (showStochIndicator) {
-          const kVal = kMap.get(barTime);
-          const dVal = dMap.get(barTime);
-          parts.push(`Stoch(9,3,3): %K ${kVal !== undefined ? kVal.toFixed(1) : '-'} / %D ${dVal !== undefined ? dVal.toFixed(1) : '-'}`);
-        }
-        if (!parts.length || (!showRsiIndicator && !showStochIndicator)) {
-          oscReadoutBadge.classList.add('hidden');
-        } else {
-          oscReadoutBadge.classList.remove('hidden');
-          oscReadoutBadge.textContent = parts.join('  •  ');
-        }
-        renderOscCrosshairDots(barTime);
-      };
-
-      updateOscHud(entryTime, true);
-
       chart.subscribeCrosshairMove((param) => {
-        if (!param || !param.time) {
-          updateOscHud(entryTime, true);
-          return;
-        }
-        updateOscHud(param.time, false);
+        activeCrosshairTime = param && param.time ? param.time : entryTime;
+        renderOscCrosshairDots(activeCrosshairTime);
       });
 
       const drawZoneBoxes = () => {
         overlay.innerHTML = '';
-        const x1Raw = chart.timeScale().timeToCoordinate(entryTime);
-        const x2Raw = chart.timeScale().timeToCoordinate(exitTime);
-        if (x1Raw === null && x2Raw === null) return;
-        const leftX = Math.max(8, Math.min(x1Raw ?? 60, x2Raw ?? (container.clientWidth - 90)));
-        const rightX = Math.min(container.clientWidth - 70, Math.max(x1Raw ?? 60, x2Raw ?? (container.clientWidth - 90)));
-        const width = Math.max(48, rightX - leftX);
+        const cWidth = container.clientWidth || 640;
+        const chartRightEdge = Math.max(120, cWidth - 64);
+
+        let x1Raw = chart.timeScale().timeToCoordinate(entryTime);
+        let x2Raw = chart.timeScale().timeToCoordinate(exitTime);
+
+        if (x1Raw === null && candles.length) {
+          x1Raw = entryTime <= candles[0].time ? 24 : chartRightEdge - 24;
+        }
+        if (x2Raw === null && candles.length) {
+          x2Raw = exitTime >= candles[candles.length - 1].time ? chartRightEdge - 24 : 24;
+        }
 
         const yEntry = entry > 0 ? candleSeries.priceToCoordinate(entry) : null;
         const yExit = exit > 0 ? candleSeries.priceToCoordinate(exit) : null;
         const ySl = sl > 0 ? candleSeries.priceToCoordinate(sl) : null;
         const yTp = tp > 0 ? candleSeries.priceToCoordinate(tp) : null;
 
+        const xStart = x1Raw !== null ? x1Raw : 64;
+        const xEnd = x2Raw !== null ? x2Raw : chartRightEdge - 64;
+        const leftX = Math.max(8, Math.min(xStart, xEnd));
+        const rightX = Math.min(chartRightEdge - 6, Math.max(xStart, xEnd));
+        const width = Math.max(64, rightX - leftX);
+
         const addBox = (yA, yB, bg, border) => {
-          if (yA === null || yB === null) return;
+          if (yA === null || yB === null || isNaN(yA) || isNaN(yB)) return;
           const top = Math.min(yA, yB);
-          const height = Math.max(6, Math.abs(yB - yA));
+          const height = Math.max(10, Math.abs(yB - yA));
           const div = document.createElement('div');
           div.style.cssText = `position:absolute;left:${leftX}px;top:${top}px;width:${width}px;height:${height}px;background:${bg};border:1px solid ${border};border-radius:4px;`;
           overlay.appendChild(div);
         };
 
-        addBox(yEntry, yTp, 'rgba(62, 180, 137, 0.14)', 'rgba(62, 180, 137, 0.65)');
-        addBox(yEntry, ySl, 'rgba(217, 107, 124, 0.14)', 'rgba(217, 107, 124, 0.65)');
-        addBox(yEntry, yExit, 'rgba(148, 163, 184, 0.12)', 'rgba(148, 163, 184, 0.55)');
+        // 1. Kotak area mencakup Entry -> TP (hijau kalem), Entry -> SL (merah kalem), dan Entry -> Exit (biru kalem)
+        addBox(yEntry, yTp, 'rgba(69, 168, 135, 0.14)', 'rgba(69, 168, 135, 0.45)');
+        addBox(yEntry, ySl, 'rgba(207, 110, 124, 0.14)', 'rgba(207, 110, 124, 0.45)');
+        addBox(yEntry, yExit, 'rgba(96, 165, 250, 0.10)', 'rgba(96, 165, 250, 0.40)');
+
+        // 2. Titik bulat mencolok (Biru untuk Entry, Merah untuk Exit) tepat di titik koordinat
+        if (x1Raw !== null && yEntry !== null && !isNaN(yEntry)) {
+          const clampedX1 = Math.max(10, Math.min(chartRightEdge - 10, x1Raw));
+          const entryDot = document.createElement('div');
+          entryDot.style.cssText = `position:absolute;left:${clampedX1 - 7}px;top:${yEntry - 7}px;width:14px;height:14px;border-radius:9999px;background:#3b82f6;border:2.5px solid #ffffff;box-shadow:0 0 8px rgba(59,130,246,0.75);`;
+          overlay.appendChild(entryDot);
+
+          const entryPin = document.createElement('div');
+          entryPin.className = 'px-1.5 py-0.5 rounded bg-blue-600/90 text-white text-[10px] font-bold num-mono shadow border border-blue-200/80';
+          entryPin.style.cssText = `position:absolute;left:${Math.max(4, clampedX1 - 54)}px;top:${yEntry - 10}px;`;
+          entryPin.textContent = 'ENTRY';
+          overlay.appendChild(entryPin);
+        }
+
+        if (x2Raw !== null && yExit !== null && !isNaN(yExit)) {
+          const clampedX2 = Math.max(10, Math.min(chartRightEdge - 10, x2Raw));
+          const exitDot = document.createElement('div');
+          exitDot.style.cssText = `position:absolute;left:${clampedX2 - 7}px;top:${yExit - 7}px;width:14px;height:14px;border-radius:9999px;background:#e11d48;border:2.5px solid #ffffff;box-shadow:0 0 8px rgba(225,29,72,0.75);`;
+          overlay.appendChild(exitDot);
+
+          const exitPin = document.createElement('div');
+          exitPin.className = 'px-1.5 py-0.5 rounded bg-rose-600/90 text-white text-[10px] font-bold num-mono shadow border border-rose-200/80';
+          exitPin.style.cssText = `position:absolute;left:${Math.min(chartRightEdge - 42, clampedX2 + 12)}px;top:${yExit - 10}px;`;
+          exitPin.textContent = 'EXIT';
+          overlay.appendChild(exitPin);
+        }
+
         renderOscCrosshairDots(activeCrosshairTime);
       };
 
-      drawZoneBoxes();
-      chart.timeScale().subscribeVisibleLogicalRangeChange(drawZoneBoxes);
       chart.timeScale().fitContent();
+      drawZoneBoxes();
+      requestAnimationFrame(drawZoneBoxes);
+      setTimeout(drawZoneBoxes, 120);
+
+      let zoneRafPending = false;
+      const scheduleZoneRedraw = () => {
+        if (zoneRafPending) return;
+        zoneRafPending = true;
+        requestAnimationFrame(() => {
+          zoneRafPending = false;
+          drawZoneBoxes();
+        });
+      };
+
+      chart.timeScale().subscribeVisibleLogicalRangeChange(scheduleZoneRedraw);
+      if (chart.timeScale().subscribeVisibleTimeRangeChange) {
+        chart.timeScale().subscribeVisibleTimeRangeChange(scheduleZoneRedraw);
+      }
+      if (chart.timeScale().subscribeSizeChange) {
+        chart.timeScale().subscribeSizeChange(scheduleZoneRedraw);
+      }
+      ['wheel', 'pointermove', 'pointerup', 'touchmove', 'touchend'].forEach((evtName) => {
+        container.addEventListener(evtName, scheduleZoneRedraw, { passive: true });
+      });
     }
 
     function setFormChartTimeframe(tf) {
@@ -2965,6 +3139,11 @@
     }
 
     // ==================== MODALS: TRADE, REPLAY & CLOUD ====================
+    function isUnconfirmedLabel(val) {
+      const s = String(val || '').trim().toLowerCase();
+      return !s || s === 'tanpa konfirmasi' || s.startsWith('tanpa konfirmasi');
+    }
+
     function openTradeModal(tradeId = null) {
       const modal = document.getElementById('trade-modal');
       if (!modal) return;
@@ -2987,6 +3166,11 @@
       document.getElementById('f-emotion').value = existing?.emotion_tag || 'Tenang & Disiplin';
       document.getElementById('f-trend').value = meta.trendAlign || 'With Trend';
       document.getElementById('f-setup').value = existing?.setup_tag || '';
+      const unifiedConfirmVal = meta.hasConfirmation === false
+        ? 'Tanpa Konfirmasi'
+        : (meta.confirmationType || 'Stochastic Cross (9,3,3) + RSI (14)');
+      const confirmInput = document.getElementById('f-confirm-unified');
+      if (confirmInput) confirmInput.value = unifiedConfirmVal;
       document.getElementById('f-notes').value = meta.text || '';
 
       modal.classList.remove('hidden');
@@ -3014,6 +3198,9 @@
         const emotion = document.getElementById('f-emotion').value || 'Tenang & Disiplin';
         const trendAlign = document.getElementById('f-trend').value || 'With Trend';
         const setup = (document.getElementById('f-setup').value || 'Manual Setup').trim();
+        const rawConfirm = (document.getElementById('f-confirm-unified')?.value || '').trim();
+        const hasConfirmation = !isUnconfirmedLabel(rawConfirm);
+        const confirmationType = hasConfirmation ? rawConfirm : 'Tanpa Konfirmasi';
         const noteText = (document.getElementById('f-notes').value || '').trim();
         const openedVal = document.getElementById('f-opened').value;
         const closedVal = document.getElementById('f-closed').value;
@@ -3026,7 +3213,9 @@
           sl,
           tp,
           discipline,
-          trendAlign
+          trendAlign,
+          hasConfirmation,
+          confirmationType
         });
 
         const payload = {
@@ -3090,10 +3279,13 @@
       const meta = parseTradeMeta(trade);
       const disc = getTradeDisciplineScore(trade);
       const pnl = Number(trade.pnl) || 0;
+      const confirmSummary = meta.hasConfirmation === false
+        ? 'Tanpa Konfirmasi'
+        : `Ada (${meta.confirmationType || 'Terkonfirmasi'})`;
 
       setText('replay-title', `${trade.symbol} (${trade.side}) • ${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}`);
       setText('replay-subtitle', `Open: ${formatLocalDateTime(trade.opened_at)} | Close: ${formatLocalDateTime(trade.closed_at)} | Disiplin: ${disc}/5`);
-      setText('replay-notes-box', `${meta.text || 'Belum ada catatan alasan entry.'}\n\n[Disiplin: ${disc}/5 • Arah Tren: ${meta.trendAlign || 'With Trend'} • Psikologi: ${trade.emotion_tag || '-'}]`);
+      setText('replay-notes-box', `${meta.text || 'Belum ada catatan alasan entry.'}\n\n[Konfirmasi: ${confirmSummary} • Disiplin: ${disc}/5 • Arah Tren: ${meta.trendAlign || 'With Trend'} • Psikologi: ${trade.emotion_tag || '-'}]`);
       setText('replay-coord-string', `TVCOORD|${trade.symbol}|${trade.side}|E:${trade.entry_price}|X:${trade.exit_price}|SL:${meta.sl || 0}|TP:${meta.tp || 0}|D:${disc}`);
 
       const editBtn = document.getElementById('replay-edit-btn');
@@ -3422,6 +3614,7 @@
         const closeTime = new Date(Date.now() - i * 14 * 3600000);
         const openTime = new Date(closeTime.getTime() - 2 * 3600000);
         const disc = isWin ? 5 : (i % 2 === 0 ? 4 : 2);
+        const hasConfirmation = i % 4 !== 0;
 
         allTrades.unshift({
           id: `demo_${Date.now()}_${i}`,
@@ -3443,7 +3636,9 @@
             tp,
             riskUsd: 85,
             discipline: disc,
-            trendAlign: 'With Trend'
+            trendAlign: 'With Trend',
+            hasConfirmation,
+            confirmationType: hasConfirmation ? 'Stochastic Cross (9,3,3) + RSI (14)' : 'Tanpa Konfirmasi'
           })
         });
       }
@@ -3477,9 +3672,8 @@
         }
       });
 
-      if (typeof lucide !== 'undefined' && lucide.createIcons) {
-        try { lucide.createIcons(); } catch (e) {}
-      }
+      refreshIcons();
+      setTimeout(refreshIcons, 300);
     }
 
     Object.assign(window, {
