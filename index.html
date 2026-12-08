@@ -2625,30 +2625,37 @@
         localization: {
           timeFormatter: (unixSec) => {
             const d = new Date(unixSec * 1000);
-            return d.toLocaleString('id-ID', {
-              day: '2-digit',
-              month: 'short',
-              hour: '2-digit',
-              minute: '2-digit'
-            });
+            return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
           }
         },
         timeScale: {
           timeVisible: true,
           secondsVisible: false,
-          borderColor: pal.grid,
-          tickMarkFormatter: (unixSec) => {
-            const d = new Date(unixSec * 1000);
-            return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          }
+          borderColor: pal.grid
         },
-        rightPriceScale: { borderColor: pal.grid }
+        rightPriceScale: { borderColor: pal.grid },
+        crosshair: {
+          mode: LightweightCharts.CrosshairMode.Normal,
+          vertLine: {
+            visible: true,
+            labelVisible: true,
+            width: 1,
+            style: 2,
+            color: pal.chartText
+          },
+          horzLine: {
+            visible: true,
+            labelVisible: true,
+            width: 1,
+            style: 2,
+            color: pal.chartText
+          }
+        }
       });
 
       const candleSeries = chart.addCandlestickSeries({
         upColor: pal.candleUp,
         downColor: pal.candleDown,
-        borderVisible: true,
         borderUpColor: pal.candleUpBorder,
         borderDownColor: pal.candleDownBorder,
         wickUpColor: pal.wickColor,
@@ -2656,43 +2663,80 @@
       });
       candleSeries.setData(candles);
 
-      const hasOsc = showRsiIndicator || showStochIndicator;
-      candleSeries.priceScale().applyOptions({
-        scaleMargins: { top: 0.08, bottom: hasOsc ? 0.34 : 0.08 }
-      });
+      const markers = [
+        {
+          time: entryTime,
+          position: (trade.side || '').toUpperCase() === 'BUY' ? 'belowBar' : 'aboveBar',
+          color: '#38bdf8',
+          shape: (trade.side || '').toUpperCase() === 'BUY' ? 'arrowUp' : 'arrowDown',
+          text: `ENTRY ${entry}`
+        },
+        {
+          time: exitTime,
+          position: (trade.side || '').toUpperCase() === 'BUY' ? 'aboveBar' : 'belowBar',
+          color: '#fbbf24',
+          shape: 'circle',
+          text: `EXIT ${exit}`
+        }
+      ];
+      candleSeries.setMarkers(markers);
 
       if (entry > 0) {
-        candleSeries.createPriceLine({ price: entry, color: '#6cb2e0', lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: 'ENTRY' });
+        candleSeries.createPriceLine({ price: entry, color: '#38bdf8', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'ENTRY' });
       }
       if (exit > 0) {
-        candleSeries.createPriceLine({ price: exit, color: '#dfb063', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: 'EXIT' });
+        candleSeries.createPriceLine({ price: exit, color: '#fbbf24', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'EXIT' });
       }
       if (sl > 0) {
-        candleSeries.createPriceLine({ price: sl, color: '#e07a8a', lineWidth: 2, lineStyle: 1, axisLabelVisible: true, title: 'SL' });
+        candleSeries.createPriceLine({ price: sl, color: '#fb7185', lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: 'SL' });
       }
       if (tp > 0) {
-        candleSeries.createPriceLine({ price: tp, color: '#4cc39b', lineWidth: 2, lineStyle: 1, axisLabelVisible: true, title: 'TP' });
+        candleSeries.createPriceLine({ price: tp, color: '#34d399', lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: 'TP' });
       }
 
-      candleSeries.setMarkers([
-        { time: entryTime, position: 'belowBar', color: '#6cb2e0', shape: 'arrowUp', text: `ENTRY ${entry}` },
-        { time: exitTime, position: 'aboveBar', color: '#dfb063', shape: 'arrowDown', text: `EXIT ${exit}` }
-      ]);
+      const hasOsc = showRsiIndicator || showStochIndicator;
+      chart.priceScale('right').applyOptions({
+        scaleMargins: { top: 0.08, bottom: hasOsc ? 0.30 : 0.08 }
+      });
+
+      let rsiSeries = null;
+      let kSeries = null;
+      let dSeries = null;
+      const rsiMap = new Map();
+      const kMap = new Map();
+      const dMap = new Map();
 
       if (showRsiIndicator) {
-        const rsiSeries = chart.addLineSeries({
+        rsiSeries = chart.addLineSeries({
           color: pal.rsiColor,
           lineWidth: 1.6,
           priceScaleId: 'osc',
-          title: 'RSI(14)'
+          lastValueVisible: false,
+          priceLineVisible: false
         });
-        rsiSeries.setData(computeRsiSeries(candles, 14));
+        const rsiData = computeRsiSeries(candles, 14);
+        rsiData.forEach((pt) => rsiMap.set(pt.time, pt.value));
+        rsiSeries.setData(rsiData);
       }
 
       if (showStochIndicator) {
         const { kLine, dLine } = computeStochasticSeries(candles, 9, 3, 3);
-        const kSeries = chart.addLineSeries({ color: pal.stochKColor, lineWidth: 1.4, priceScaleId: 'osc', title: '%K(9)' });
-        const dSeries = chart.addLineSeries({ color: pal.stochDColor, lineWidth: 1.2, priceScaleId: 'osc', title: '%D(3)' });
+        kSeries = chart.addLineSeries({
+          color: pal.stochKColor,
+          lineWidth: 1.4,
+          priceScaleId: 'osc',
+          lastValueVisible: false,
+          priceLineVisible: false
+        });
+        dSeries = chart.addLineSeries({
+          color: pal.stochDColor,
+          lineWidth: 1.2,
+          priceScaleId: 'osc',
+          lastValueVisible: false,
+          priceLineVisible: false
+        });
+        kLine.forEach((pt) => kMap.set(pt.time, pt.value));
+        dLine.forEach((pt) => dMap.set(pt.time, pt.value));
         kSeries.setData(kLine);
         dSeries.setData(dLine);
       }
@@ -2703,14 +2747,112 @@
         });
       }
 
-      const sourceBadge = document.createElement('div');
+      const hudBar = document.createElement('div');
+      hudBar.className = 'pointer-events-none absolute top-2 left-2 right-16 z-20 flex flex-wrap items-center gap-1.5 text-[10px] font-bold num-mono';
+
+      const sourceBadge = document.createElement('span');
       sourceBadge.textContent = sourceLabel;
-      sourceBadge.className = 'pointer-events-none absolute top-2 left-2 z-20 px-2 py-0.5 rounded-md text-[10px] font-bold border bg-slate-900/80 text-slate-200 border-slate-600/50';
-      container.appendChild(sourceBadge);
+      sourceBadge.className = 'px-2 py-0.5 rounded-md border bg-slate-900/85 text-slate-200 border-slate-600/50';
+      hudBar.appendChild(sourceBadge);
+
+      const oscReadoutBadge = document.createElement('span');
+      oscReadoutBadge.className = 'px-2.5 py-0.5 rounded-md border bg-slate-900/90 text-slate-100 border-slate-600/60 shadow-sm';
+      hudBar.appendChild(oscReadoutBadge);
+      container.appendChild(hudBar);
 
       const overlay = document.createElement('div');
       overlay.className = 'pointer-events-none absolute inset-0 overflow-hidden z-10';
       container.appendChild(overlay);
+
+      const oscPointsLayer = document.createElement('div');
+      oscPointsLayer.className = 'pointer-events-none absolute inset-0 overflow-hidden z-20';
+      container.appendChild(oscPointsLayer);
+
+      let activeCrosshairTime = entryTime;
+
+      const renderOscCrosshairDots = (barTime) => {
+        oscPointsLayer.innerHTML = '';
+        if (!showRsiIndicator && !showStochIndicator) return;
+        const xCoord = chart.timeScale().timeToCoordinate(barTime);
+        if (xCoord === null || xCoord < 0 || xCoord > container.clientWidth - 45) return;
+
+        const pts = [];
+        if (showRsiIndicator && rsiSeries) {
+          const rVal = rsiMap.get(barTime);
+          if (rVal !== undefined) {
+            const yCoord = rsiSeries.priceToCoordinate(rVal);
+            if (yCoord !== null) {
+              pts.push({ y: yCoord, label: `RSI ${rVal.toFixed(1)}`, dotBg: '#38bdf8', textCls: 'text-sky-200 border-sky-400/60' });
+            }
+          }
+        }
+        if (showStochIndicator && kSeries) {
+          const kVal = kMap.get(barTime);
+          const dVal = dMap.get(barTime);
+          if (kVal !== undefined) {
+            const yCoord = kSeries.priceToCoordinate(kVal);
+            if (yCoord !== null) {
+              const dTxt = dVal !== undefined ? `/${dVal.toFixed(1)}` : '';
+              pts.push({ y: yCoord, label: `Stoch ${kVal.toFixed(1)}${dTxt}`, dotBg: '#fbbf24', textCls: 'text-amber-200 border-amber-400/60' });
+            }
+          }
+        }
+
+        pts.sort((a, b) => a.y - b.y);
+        let lastLabelY = -999;
+        const placeRight = xCoord < container.clientWidth - 135;
+
+        pts.forEach((pt) => {
+          const dot = document.createElement('div');
+          dot.style.cssText = `position:absolute;left:${xCoord - 4}px;top:${pt.y - 4}px;width:8px;height:8px;border-radius:9999px;background:${pt.dotBg};border:1.5px solid #0f172a;box-shadow:0 0 6px ${pt.dotBg};`;
+          oscPointsLayer.appendChild(dot);
+
+          let labelY = pt.y - 9;
+          if (Math.abs(labelY - lastLabelY) < 18) {
+            labelY = lastLabelY + 18;
+          }
+          lastLabelY = labelY;
+
+          const pill = document.createElement('div');
+          const leftPos = placeRight ? xCoord + 8 : Math.max(6, xCoord - 94);
+          pill.className = `px-1.5 py-0.2 rounded bg-slate-950/90 border text-[9px] font-bold num-mono whitespace-nowrap shadow ${pt.textCls}`;
+          pill.style.cssText = `position:absolute;left:${leftPos}px;top:${labelY}px;line-height:1.35;`;
+          pill.textContent = pt.label;
+          oscPointsLayer.appendChild(pill);
+        });
+      };
+
+      const updateOscHud = (barTime, isEntryDefault = false) => {
+        activeCrosshairTime = barTime;
+        const parts = [];
+        if (isEntryDefault) parts.push('Titik ENTRY');
+        if (showRsiIndicator) {
+          const rVal = rsiMap.get(barTime);
+          parts.push(`RSI(14): ${rVal !== undefined ? rVal.toFixed(1) : '-'}`);
+        }
+        if (showStochIndicator) {
+          const kVal = kMap.get(barTime);
+          const dVal = dMap.get(barTime);
+          parts.push(`Stoch(9,3,3): %K ${kVal !== undefined ? kVal.toFixed(1) : '-'} / %D ${dVal !== undefined ? dVal.toFixed(1) : '-'}`);
+        }
+        if (!parts.length || (!showRsiIndicator && !showStochIndicator)) {
+          oscReadoutBadge.classList.add('hidden');
+        } else {
+          oscReadoutBadge.classList.remove('hidden');
+          oscReadoutBadge.textContent = parts.join('  •  ');
+        }
+        renderOscCrosshairDots(barTime);
+      };
+
+      updateOscHud(entryTime, true);
+
+      chart.subscribeCrosshairMove((param) => {
+        if (!param || !param.time) {
+          updateOscHud(entryTime, true);
+          return;
+        }
+        updateOscHud(param.time, false);
+      });
 
       const drawZoneBoxes = () => {
         overlay.innerHTML = '';
@@ -2738,6 +2880,7 @@
         addBox(yEntry, yTp, 'rgba(62, 180, 137, 0.14)', 'rgba(62, 180, 137, 0.65)');
         addBox(yEntry, ySl, 'rgba(217, 107, 124, 0.14)', 'rgba(217, 107, 124, 0.65)');
         addBox(yEntry, yExit, 'rgba(148, 163, 184, 0.12)', 'rgba(148, 163, 184, 0.55)');
+        renderOscCrosshairDots(activeCrosshairTime);
       };
 
       drawZoneBoxes();
