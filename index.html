@@ -536,89 +536,8 @@
             <button type="button" onclick="exportCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/60 text-xs font-medium text-slate-200 flex items-center gap-1.5">
               <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i> Export CSV
             </button>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto history-scroll-container rounded-xl border border-slate-700/40">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-900/70 text-slate-400 border-b border-slate-700/40 uppercase text-[11px] tracking-wider">
-                <th class="py-3 px-3">Waktu Close (Lokal)</th>
-                <th class="py-3 px-3">Pair</th>
-                <th class="py-3 px-3">Arah</th>
-                <th class="py-3 px-3 text-right">Lot</th>
-                <th class="py-3 px-3 text-right">Entry &rarr; Exit</th>
-                <th class="py-3 px-3 text-right">R:R</th>
-                <th class="py-3 px-3">Setup &amp; Sesi</th>
-                <th class="py-3 px-3">Psikologi &amp; Disiplin</th>
-                <th class="py-3 px-3 text-right">Net PnL</th>
-                <th class="py-3 px-3 text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="trades-table-body" class="divide-y divide-slate-800/50"></tbody>
-          </table>
-        </div>
-
-        <div id="history-pagination-bar" class="hidden mt-3 flex flex-col sm:flex-row items-center justify-between gap-2 bg-slate-900/60 border border-slate-700/40 rounded-xl px-3.5 py-2.5 text-xs">
-          <span id="history-page-info" class="text-slate-400 num-mono">Menampilkan 0 dari 0 transaksi</span>
-          <button id="btn-load-more-history" type="button" onclick="loadMoreHistoryRows()" class="px-3.5 py-1.5 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/35 text-emerald-300 font-semibold transition">
-            Muat 50 Lagi
-          </button>
-        </div>
-        <div id="history-scroll-sentinel" class="h-2 w-full"></div>
-      </div>
-    </div>
-
-    <!-- ==================== TAB 3: EDGE LAB ==================== -->
-    <div id="view-analytics" class="hidden space-y-6">
-      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <i data-lucide="radar" class="w-4 h-4 text-cyan-400"></i>
-              Edge Lab — Analitik Kuantitatif &amp; Statistik Profesional
-            </h2>
-            <p class="text-xs text-slate-400">Filter ringkas untuk mengevaluasi SQN, Sharpe, Sortino, Kelly &amp; performa per strategi</p>
-          </div>
-          <span id="el-sample-info" class="text-xs text-slate-400 num-mono">Sampel Analisis: 0 transaksi</span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs pt-1">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Periode</label>
-            <select id="el-period" onchange="renderEdgeLab()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-2 text-slate-200 focus:outline-none focus:border-sky-500">
-              <option value="ALL">Semua Waktu</option>
-              <option value="7D">7 Hari</option>
-              <option value="30D">30 Hari</option>
-              <option value="90D">3 Bulan</option>
-              <option value="YTD">Tahun Ini (YTD)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Pair / Aset</label>
-            <select id="el-symbol" onchange="renderEdgeLab()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-2 text-slate-200 focus:outline-none focus:border-sky-500">
-              <option value="ALL">Semua Pair</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Metode / Setup</label>
-            <select id="el-setup" onchange="renderEdgeLab()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-2 text-slate-200 focus:outline-none focus:border-sky-500">
-              <option value="ALL">Semua Metode</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Sesi Market</label>
-            <select id="el-session" onchange="renderEdgeLab()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-2 text-slate-200 focus:outline-none focus:border-sky-500">
-              <option value="ALL">Semua Sesi</option>
-              <option value="Asia">Asia</option>
-              <option value="London">London</option>
-              <option value="London-NY Overlap">London-NY Overlap</option>
-              <option value="New York">New York</option>
-            </select>
-          </div>
-          <div class="col-span-2 sm:col-span-1 flex items-end">
-            <button type="button" onclick="resetEdgeLabFilters()" class="w-full py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/60 text-slate-200 font-medium inline-flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-cyan-400"></i> Reset
+            <button type="button" onclick="openLocalClearModal()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-medium text-amber-300 flex items-center gap-1.5" title="Hapus data yang tersimpan di browser/HP ini saja (Cloud tetap aman)">
+              <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> Bersihkan Lokal
             </button>
           </div>
         </div>
@@ -1059,15 +978,15 @@
             <p id="delete-db-confirm-text" class="text-[11px] text-rose-200">Yakin ingin menghapus data transaksi? Tindakan ini tidak dapat dibatalkan.</p>
             <div class="flex items-center justify-end gap-2">
               <button type="button" onclick="toggleDeleteDbConfirm(false)" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-semibold">Batal</button>
-              <button type="button" onclick="executeDatabaseWipe()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold">Ya, Hapus Data</button>
-            </div>
-          </div>
-          <div id="delete-db-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div id="delete-db-buttons" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="toggleDeleteDbConfirm(true, 'LOCAL_ONLY')" class="py-2 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-semibold flex items-center justify-center gap-1.5" title="Hanya menghapus cache lokal di perangkat ini, data Cloud Supabase tetap aman">
+              <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> Hapus Lokal Saja
+            </button>
             <button type="button" onclick="toggleDeleteDbConfirm(true, 'OLD_1Y')" class="py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold flex items-center justify-center gap-1.5">
-              <i data-lucide="history" class="w-3.5 h-3.5"></i> Hapus Data &gt; 1 Tahun
+              <i data-lucide="history" class="w-3.5 h-3.5"></i> Hapus &gt; 1 Tahun
             </button>
             <button type="button" onclick="toggleDeleteDbConfirm(true, 'ALL')" class="py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold flex items-center justify-center gap-1.5">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Semua Database
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Semua (Lokal+Cloud)
             </button>
           </div>
         </div>
@@ -3131,6 +3050,11 @@
       document.getElementById('cloud-modal')?.classList.remove('hidden');
     }
 
+    function openLocalClearModal() {
+      openCloudModal();
+      toggleDeleteDbConfirm(true, 'LOCAL_ONLY');
+    }
+
     function closeCloudModal() {
       document.getElementById('cloud-modal')?.classList.add('hidden');
     }
@@ -3280,9 +3204,13 @@
 
       if (show) {
         if (txt) {
-          txt.textContent = mode === 'OLD_1Y'
-            ? 'Yakin ingin menghapus transaksi yang berusia lebih dari 1 tahun (365 hari) di perangkat lokal maupun Cloud?'
-            : 'Yakin ingin menghapus SELURUH database transaksi di perangkat lokal maupun Cloud? Tindakan ini tidak dapat dibatalkan.';
+          if (mode === 'LOCAL_ONLY') {
+            txt.textContent = 'Yakin ingin menghapus data riwayat & cache yang tersimpan secara LOKAL di perangkat/browser ini saja? Data Anda di Cloud Supabase tetap aman dan bisa ditarik kembali kapan saja.';
+          } else if (mode === 'OLD_1Y') {
+            txt.textContent = 'Yakin ingin menghapus transaksi yang berusia lebih dari 1 tahun (365 hari) di perangkat lokal maupun Cloud?';
+          } else {
+            txt.textContent = 'Yakin ingin menghapus SELURUH database transaksi di perangkat lokal maupun Cloud? Tindakan ini tidak dapat dibatalkan.';
+          }
         }
         box.classList.remove('hidden');
         btns.classList.add('hidden');
@@ -3294,7 +3222,16 @@
 
     async function executeDatabaseWipe() {
       try {
-        if (pendingDeleteMode === 'OLD_1Y') {
+        if (pendingDeleteMode === 'LOCAL_ONLY') {
+          allTrades = [];
+          mt5ActualBalance = 0;
+          marketCandleCache.clear();
+          try {
+            localStorage.removeItem(STORAGE_KEY_TRADES);
+            localStorage.removeItem(STORAGE_KEY_MT5_BAL);
+          } catch (e) {}
+          showToast('Data riwayat lokal di perangkat ini berhasil dihapus (Cloud tetap aman).');
+        } else if (pendingDeleteMode === 'OLD_1Y') {
           const cutoffIso = new Date(Date.now() - 365 * 86400000).toISOString();
           const cutoffMs = new Date(cutoffIso).getTime();
           const beforeCount = allTrades.length;
@@ -3510,6 +3447,7 @@
       pushAllLocalToCloud,
       toggleDeleteDbConfirm,
       executeDatabaseWipe,
+      openLocalClearModal,
       openImportModal,
       closeImportModal,
       exportCSV,
