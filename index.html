@@ -230,15 +230,15 @@
 
   <!-- ==================== TOP NAVBAR ==================== -->
   <header class="sticky top-0 z-40 border-b border-slate-700/40 bg-[#151a24]/95 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-teal-500/90 to-sky-500/90 flex items-center justify-center text-slate-950 font-extrabold shadow-sm">
-          <i data-lucide="candlestick-chart" class="w-5 h-5"></i>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2.5 min-w-0 max-w-full">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-teal-500/90 to-sky-500/90 flex items-center justify-center text-slate-950 font-extrabold shadow-sm">
+          <i data-lucide="candlestick-chart" class="w-4 h-4 sm:w-5 sm:h-5"></i>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-base sm:text-lg tracking-tight text-white truncate">TradeVault <span class="text-emerald-400">Pro</span></span>
-            <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/60 shrink-0">
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <span class="font-bold text-sm sm:text-lg tracking-tight text-white whitespace-nowrap">TradeVault <span class="text-emerald-400">Pro</span></span>
+            <span id="cloud-status-badge" class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/60 shrink-0">
               <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
               <span id="cloud-status-text">Local Mode</span>
             </span>
@@ -259,23 +259,23 @@
         </button>
       </nav>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div class="flex items-center bg-[#1b2230] p-1 rounded-xl border border-slate-700/45 gap-1">
-          <button type="button" onclick="toggleVisualTheme()" id="btn-theme-toggle" title="Ganti Mode Warna Nyaman di Mata" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+      <div class="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
+        <div class="flex items-center bg-[#1b2230] p-1 rounded-xl border border-slate-700/45 gap-0.5 sm:gap-1">
+          <button type="button" onclick="toggleVisualTheme()" id="btn-theme-toggle" title="Ganti Mode Warna Nyaman di Mata" class="px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
             <i id="theme-toggle-icon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
             <span id="theme-toggle-label" class="hidden xl:inline">Mode Terang</span>
           </button>
-          <button type="button" onclick="openCloudModal()" title="Cloud Sync & Database" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+          <button type="button" onclick="openCloudModal()" title="Cloud Sync & Database" class="px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
             <i data-lucide="cloud" class="w-3.5 h-3.5 text-cyan-400"></i>
             <span class="hidden sm:inline">Cloud</span>
           </button>
-          <button type="button" onclick="openImportModal()" title="Import CSV / Demo" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+          <button type="button" onclick="openImportModal()" title="Import CSV / Demo" class="px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
             <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i>
             <span class="hidden sm:inline">Import</span>
           </button>
         </div>
 
-        <button type="button" onclick="openTradeModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+        <button type="button" onclick="openTradeModal()" class="px-3 sm:px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition shrink-0">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Catat Trade</span>
         </button>
