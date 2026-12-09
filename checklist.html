@@ -47,6 +47,21 @@
       border-color: rgba(45, 212, 191, 0.45);
       color: #5eead4;
     }
+    .side-choice-btn.active-auto {
+      background-color: rgba(148, 163, 184, 0.22);
+      border-color: rgba(148, 163, 184, 0.55);
+      color: #ffffff;
+    }
+    .side-choice-btn.active-buy {
+      background-color: rgba(16, 185, 129, 0.2);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #6ee7b7;
+    }
+    .side-choice-btn.active-sell {
+      background-color: rgba(244, 63, 94, 0.2);
+      border-color: rgba(251, 113, 133, 0.55);
+      color: #fda4af;
+    }
 
     /* ==================== WARM ALABASTER LIGHT MODE ==================== */
     body.theme-warm-light {
@@ -110,6 +125,21 @@
       background-color: rgba(31, 99, 75, 0.16) !important;
       border-color: rgba(31, 99, 75, 0.42) !important;
       color: #1f634b !important;
+    }
+    body.theme-warm-light .side-choice-btn.active-auto {
+      background-color: rgba(82, 88, 99, 0.16) !important;
+      border-color: rgba(82, 88, 99, 0.45) !important;
+      color: #252930 !important;
+    }
+    body.theme-warm-light .side-choice-btn.active-buy {
+      background-color: rgba(31, 99, 75, 0.18) !important;
+      border-color: rgba(31, 99, 75, 0.48) !important;
+      color: #1f634b !important;
+    }
+    body.theme-warm-light .side-choice-btn.active-sell {
+      background-color: rgba(158, 53, 69, 0.16) !important;
+      border-color: rgba(158, 53, 69, 0.45) !important;
+      color: #9e3545 !important;
     }
   </style>
 </head>
@@ -184,15 +214,24 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div>
             <label for="inputSymbol" class="block text-slate-400 font-medium mb-1">Pair / Aset (Opsional)</label>
-            <input id="inputSymbol" type="text" placeholder="Contoh: XAUUSD, USTEC" class="w-full bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-2 text-white uppercase focus:outline-none focus:border-teal-400" />
+            <input id="inputSymbol" type="text" list="symbolHistoryList" autocomplete="off" placeholder="Contoh: XAUUSD, USTEC" class="w-full bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-2 text-white uppercase focus:outline-none focus:border-teal-400" />
+            <datalist id="symbolHistoryList"></datalist>
+            <div id="recentSymbolChips" class="flex flex-wrap gap-1 mt-1.5"></div>
           </div>
           <div>
-            <label for="inputSide" class="block text-slate-400 font-medium mb-1">Rencana Arah</label>
-            <select id="inputSide" class="w-full bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400">
-              <option value="">Auto / Fleksibel</option>
-              <option value="BUY">BUY</option>
-              <option value="SELL">SELL</option>
-            </select>
+            <label class="block text-slate-400 font-medium mb-1">Rencana Arah</label>
+            <input id="inputSide" type="hidden" value="" />
+            <div id="sideChoiceGroup" class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-side="" onclick="selectPlannedSide('')" class="side-choice-btn active-auto py-2 px-2 rounded-xl bg-slate-900/75 border border-slate-700/70 text-slate-300 font-bold text-center transition">
+                Auto
+              </button>
+              <button type="button" data-side="BUY" onclick="selectPlannedSide('BUY')" class="side-choice-btn py-2 px-2 rounded-xl bg-slate-900/75 border border-slate-700/70 text-slate-300 font-bold text-center transition">
+                BUY
+              </button>
+              <button type="button" data-side="SELL" onclick="selectPlannedSide('SELL')" class="side-choice-btn py-2 px-2 rounded-xl bg-slate-900/75 border border-slate-700/70 text-slate-300 font-bold text-center transition">
+                SELL
+              </button>
+            </div>
           </div>
           <div>
             <label for="inputPlanNote" class="block text-slate-400 font-medium mb-1">Catatan Setup / Plan</label>
@@ -324,6 +363,87 @@
     const RECENT_PAGE_SIZE = 6;
     let editingChecklistId = null;
     let isWarmLightTheme = false;
+    const SYMBOL_STORAGE_KEY = "trade_jurnal_checklist_symbols_v1";
+
+    function getSavedSymbols() {
+      const set = new Set();
+      try {
+        const localRaw = JSON.parse(localStorage.getItem(SYMBOL_STORAGE_KEY) || "[]");
+        if (Array.isArray(localRaw)) {
+          localRaw.forEach(s => {
+            const clean = String(s || "").trim().toUpperCase();
+            if (clean) set.add(clean);
+          });
+        }
+      } catch (_) {}
+
+      recentRowsCache.forEach(r => {
+        const clean = String((r && r.symbol) || "").trim().toUpperCase();
+        if (clean) set.add(clean);
+      });
+
+      availableTradesCache.forEach(t => {
+        const clean = String((t && t.symbol) || "").trim().toUpperCase();
+        if (clean && clean !== "ACCOUNT_BALANCE") set.add(clean);
+      });
+
+      return Array.from(set);
+    }
+
+    function rememberSymbol(sym) {
+      const clean = String(sym || "").trim().toUpperCase();
+      if (!clean) return;
+      try {
+        const existing = JSON.parse(localStorage.getItem(SYMBOL_STORAGE_KEY) || "[]");
+        const list = Array.isArray(existing) ? existing.map(x => String(x || "").trim().toUpperCase()).filter(Boolean) : [];
+        const next = [clean, ...list.filter(x => x !== clean)].slice(0, 25);
+        localStorage.setItem(SYMBOL_STORAGE_KEY, JSON.stringify(next));
+      } catch (_) {}
+      renderSymbolSuggestions();
+    }
+
+    function applySuggestedSymbol(sym) {
+      const symEl = document.getElementById("inputSymbol");
+      if (symEl) {
+        symEl.value = String(sym || "").toUpperCase();
+        symEl.focus();
+      }
+    }
+
+    function renderSymbolSuggestions() {
+      const datalistEl = document.getElementById("symbolHistoryList");
+      const chipsEl = document.getElementById("recentSymbolChips");
+      const symbols = getSavedSymbols();
+
+      if (datalistEl) {
+        datalistEl.innerHTML = symbols
+          .map(sym => `<option value="${escapeHtml(sym)}"></option>`)
+          .join("");
+      }
+
+      if (chipsEl) {
+        const topChips = symbols.slice(0, 6);
+        chipsEl.innerHTML = topChips
+          .map(sym => `<button type="button" onclick="applySuggestedSymbol('${escapeHtml(sym)}')" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold num-mono text-slate-300 border border-slate-700/70 transition">${escapeHtml(sym)}</button>`)
+          .join("");
+      }
+    }
+
+    function selectPlannedSide(sideVal) {
+      const normalized = (sideVal === "BUY" || sideVal === "SELL") ? sideVal : "";
+      const hiddenEl = document.getElementById("inputSide");
+      if (hiddenEl) hiddenEl.value = normalized;
+
+      document.querySelectorAll("#sideChoiceGroup .side-choice-btn").forEach(btn => {
+        const btnSide = btn.getAttribute("data-side") || "";
+        btn.classList.remove("active-auto", "active-buy", "active-sell");
+        if (btnSide === normalized) {
+          if (normalized === "BUY") btn.classList.add("active-buy");
+          else if (normalized === "SELL") btn.classList.add("active-sell");
+          else btn.classList.add("active-auto");
+        }
+      });
+    }
 
     function applyChecklistTheme(lightMode) {
       isWarmLightTheme = Boolean(lightMode);
@@ -440,6 +560,7 @@
       for (const [category, entries] of grouped.entries()) {
         if (!entries.length) continue;
         const catChecked = entries.filter(e => Boolean(e.item.checked)).length;
+        const allCheckedInCat = catChecked === entries.length;
         const rowsHtml = entries.map(entry => {
           const item = entry.item;
           const idx = entry.idx;
@@ -458,9 +579,18 @@
 
         htmlParts.push(`
           <div class="glass-sub rounded-xl p-3 space-y-1">
-            <div class="flex items-center justify-between text-[11px] font-bold text-slate-300 pb-1 border-b border-slate-800/80">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-300 pb-1.5 border-b border-slate-800/80">
               <span>${escapeHtml(category)}</span>
-              <span class="num-mono text-emerald-300">${catChecked}/${entries.length}</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleCategoryChecklist('${escapeHtml(category)}', ${!allCheckedInCat})" class="px-2 py-0.5 rounded-md text-[10px] font-semibold border transition ${
+                  allCheckedInCat
+                    ? "bg-slate-800/90 border-slate-700 text-slate-300 hover:bg-slate-700"
+                    : "bg-teal-500/15 border-teal-500/35 text-emerald-300 hover:bg-teal-500/25"
+                }">
+                  ${allCheckedInCat ? "Batal Semua" : "Centang Semua"}
+                </button>
+                <span class="num-mono text-emerald-300">${catChecked}/${entries.length}</span>
+              </div>
             </div>
             <div class="space-y-0.5">${rowsHtml}</div>
           </div>
@@ -472,6 +602,16 @@
       if (window.lucide && typeof window.lucide.createIcons === "function") {
         window.lucide.createIcons();
       }
+    }
+
+    function toggleCategoryChecklist(category, targetState) {
+      currentItems.forEach(item => {
+        const itemCat = item.category || "Struktur & Setup";
+        if (itemCat === category) {
+          item.checked = Boolean(targetState);
+        }
+      });
+      renderChecklistGroups();
     }
 
     function toggleChecklistItem(index, isChecked) {
@@ -515,10 +655,9 @@
       editingChecklistId = null;
       currentItems = cloneDefaultItems();
       const symEl = document.getElementById("inputSymbol");
-      const sideEl = document.getElementById("inputSide");
       const noteEl = document.getElementById("inputPlanNote");
       if (symEl) symEl.value = "";
-      if (sideEl) sideEl.value = "";
+      selectPlannedSide("");
       if (noteEl) noteEl.value = "";
 
       const badge = document.getElementById("editModeIndicator");
@@ -536,10 +675,9 @@
 
       editingChecklistId = row.id;
       const symEl = document.getElementById("inputSymbol");
-      const sideEl = document.getElementById("inputSide");
       const noteEl = document.getElementById("inputPlanNote");
       if (symEl) symEl.value = row.symbol || "";
-      if (sideEl) sideEl.value = row.side || "";
+      selectPlannedSide(row.side || "");
       if (noteEl) noteEl.value = row.plan_note || "";
 
       const parsedItems = Array.isArray(row.checklist_items) && row.checklist_items.length
@@ -578,6 +716,8 @@
         const sideRaw = String(((document.getElementById("inputSide") || {}).value) || "").trim().toUpperCase();
         const planNote = String(((document.getElementById("inputPlanNote") || {}).value) || "").trim();
         const summary = computeChecklistSummary(currentItems);
+
+        if (symRaw) rememberSymbol(symRaw);
 
         const payload = {
           symbol: symRaw || null,
@@ -1010,6 +1150,7 @@
         if (txt) txt.textContent = "Cloud Terhubung";
 
         recentRowsCache = Array.isArray(data) ? data : [];
+        renderSymbolSuggestions();
         updateHistoryCountsAndStats();
         renderFilteredRecentList();
       } catch (err) {
@@ -1033,6 +1174,8 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       applyChecklistTheme(false);
+      selectPlannedSide("");
+      renderSymbolSuggestions();
       renderChecklistGroups();
       loadRecentChecklists();
       if (window.lucide && typeof window.lucide.createIcons === "function") {
