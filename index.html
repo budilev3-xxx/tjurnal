@@ -291,6 +291,10 @@
             <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i>
             <span class="hidden sm:inline">Import</span>
           </button>
+          <a href="checklist.html" title="Buka Halaman Pre-Entry Checklist" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-slate-800/80 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span class="hidden sm:inline">Checklist</span>
+          </a>
         </div>
 
         <button type="button" onclick="openTradeModal()" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-sm transition">
@@ -1084,6 +1088,18 @@
               <textarea id="f-notes" rows="3" placeholder="Tuliskan alasan entry, konfirmasi struktur harga, RSI(14), Stochastic(9,3,3), atau pelajaran dari trade ini..." class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl p-2.5 text-white focus:outline-none focus:border-teal-500"></textarea>
             </div>
 
+            <!-- STATUS & DETAIL PRE-ENTRY CHECKLIST -->
+            <div id="f-checklist-panel" class="p-3 rounded-xl bg-slate-900/75 border border-slate-700/60 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-bold text-slate-300">Pre-Entry Checklist:</span>
+                  <span id="f-checklist-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600/60">Belum Terisi (not_filled)</span>
+                </div>
+                <a href="checklist.html" class="text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 underline underline-offset-2">Isi Checklist</a>
+              </div>
+              <div id="f-checklist-items-list" class="text-[11px] text-slate-400">Belum ada data checklist yang cocok untuk transaksi ini.</div>
+            </div>
+
             <div class="flex items-center justify-end gap-2 pt-1">
               <button type="button" onclick="closeTradeModal()" class="px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 font-semibold">Batal</button>
               <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold shadow-md">Simpan Transaksi</button>
@@ -1307,6 +1323,11 @@
     let useTvEmbedForm = false;
     let useTvEmbedReplay = false;
     const marketCandleCache = new Map();
+    const checklistByIdMap = new Map();
+
+    const TRADES_TABLE = 'trades';
+    const TRADE_ID_FIELD = 'id';
+    const OPEN_TIME_FIELD = 'opened_at';
 
     // State Bar Replay
     let replayState = {
@@ -1675,6 +1696,185 @@
       const meta = parseTradeMeta(trade);
       const val = Number(meta.discipline);
       return !isNaN(val) && val >= 1 && val <= 5 ? val : 4;
+    }
+
+    /**
+     * Menormalisasi status checklist menjadi 'complete', 'partial', atau 'not_filled'
+     * tanpa mengubah field sinkronisasi MT5.
+     */
+    function normalizeChecklistStatus(rawStatus) {
+      const s = String(rawStatus || '').toLowerCase().trim();
+      if (s === 'complete' || s === 'completed' || s === 'full') return 'complete';
+      if (s === 'partial') return 'partial';
+      return 'not_filled';
+    }
+
+    function getChecklistBadgeInfo(status) {
+      const norm = normalizeChecklistStatus(status);
+      if (norm === 'complete') {
+        return {
+          status: 'complete',
+          label: 'Complete (100%)',
+          cls: 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/20 text-emerald-300 border border-teal-500/40'
+        };
+      }
+      if (norm === 'partial') {
+        return {
+          status: 'partial',
+          label: 'Partial (Sebagian)',
+          cls: 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40'
+        };
+      }
+      return {
+        status: 'not_filled',
+        label: 'Not Filled (Belum Terisi)',
+        cls: 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35'
+      };
+    }
+
+    function renderChecklistDetailsInForm(trade) {
+      const badgeEl = document.getElementById('f-checklist-badge');
+      const listEl = document.getElementById('f-checklist-items-list');
+      if (!badgeEl || !listEl) return;
+
+      const status = normalizeChecklistStatus(trade?.checklist_status);
+      const badge = getChecklistBadgeInfo(status);
+      badgeEl.className = badge.cls;
+      badgeEl.textContent = badge.label;
+
+      const chkId = trade?.checklist_id;
+      const chkRecord = chkId ? checklistByIdMap.get(String(chkId)) : null;
+      const items = Array.isArray(chkRecord?.checklist_items) ? chkRecord.checklist_items : null;
+
+      if (!items || !items.length) {
+        if (chkId) {
+          listEl.textContent = `Terhubung ke Checklist ID #${chkId} (${status}).`;
+        } else {
+          listEl.textContent = status === 'not_filled'
+            ? 'Belum ada checklist pre-entry yang cocok dengan waktu & pair transaksi ini.'
+            : `Status checklist tercatat: ${status}.`;
+        }
+        return;
+      }
+
+      listEl.innerHTML = `
+        <div class="text-[10px] text-slate-400 mb-1.5">
+          Dicocokkan dari checklist ${chkRecord.created_at ? formatLocalDateTime(chkRecord.created_at) : ''} (${chkRecord.checked_items ?? items.filter(i => i.checked).length}/${chkRecord.total_items ?? items.length} item)
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          ${items.map((it) => {
+            const ok = Boolean(it.checked);
+            return `
+              <div class="flex items-start gap-1.5 p-1.5 rounded-lg bg-slate-950/60 border border-slate-800">
+                <span class="font-mono font-bold ${ok ? 'text-emerald-400' : 'text-rose-400'}">${ok ? '✓' : '✕'}</span>
+                <span class="${ok ? 'text-slate-200' : 'text-slate-400'} leading-snug">${escapeHtml(it.label || it.id || 'Item')}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /**
+     * Mencocokkan checklist berstatus 'pending' ke trade yang sudah close berdasarkan
+     * rentang waktu open trade, pair/symbol, dan arah (side) tanpa menimpa data MT5.
+     */
+    async function matchPendingChecklistsToTrades(trades) {
+      if (!Array.isArray(trades) || !trades.length) return trades;
+
+      if (!sbClient) {
+        trades.forEach((tr) => {
+          tr.checklist_status = normalizeChecklistStatus(tr.checklist_status);
+        });
+        return trades;
+      }
+
+      try {
+        const { data: allChecklists, error: allErr } = await sbClient
+          .from('pre_entry_checklists')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(200);
+
+        if (!allErr && Array.isArray(allChecklists)) {
+          allChecklists.forEach((c) => {
+            if (c && c.id !== undefined) checklistByIdMap.set(String(c.id), c);
+          });
+        }
+
+        const pendingList = Array.isArray(allChecklists)
+          ? allChecklists.filter((c) => c && c.match_status === 'pending')
+          : [];
+
+        const usedChecklistIds = new Set();
+
+        for (const trade of trades) {
+          const tradeKey = trade[TRADE_ID_FIELD];
+          if (trade.checklist_id) {
+            trade.checklist_status = normalizeChecklistStatus(trade.checklist_status);
+            continue;
+          }
+
+          const openRaw = trade[OPEN_TIME_FIELD] || trade.opened_at;
+          const openMs = new Date(openRaw).getTime();
+          if (!Number.isFinite(openMs)) {
+            trade.checklist_status = normalizeChecklistStatus(trade.checklist_status);
+            continue;
+          }
+
+          const candidate = pendingList.find((chk) => {
+            if (usedChecklistIds.has(chk.id)) return false;
+            const chkMs = new Date(chk.created_at).getTime();
+            if (!Number.isFinite(chkMs)) return false;
+            const diffMinutes = (openMs - chkMs) / 60000;
+            const timeOk = diffMinutes >= -1 && diffMinutes <= 180;
+            const symbolOk = !chk.symbol || !trade.symbol || normalizeBrokerSymbol(chk.symbol) === normalizeBrokerSymbol(trade.symbol);
+            const sideOk = !chk.side || !trade.side || String(chk.side).toUpperCase() === String(trade.side).toUpperCase();
+            return timeOk && symbolOk && sideOk;
+          });
+
+          if (candidate) {
+            usedChecklistIds.add(candidate.id);
+            const mappedStatus = candidate.completion_status === 'complete'
+              ? 'complete'
+              : candidate.completion_status === 'partial'
+                ? 'partial'
+                : 'not_filled';
+
+            await sbClient
+              .from('pre_entry_checklists')
+              .update({
+                match_status: 'matched',
+                matched_trade_key: String(tradeKey),
+                matched_at: new Date().toISOString()
+              })
+              .eq('id', candidate.id);
+
+            if (tradeKey !== undefined && tradeKey !== null) {
+              await sbClient
+                .from(TRADES_TABLE)
+                .update({
+                  checklist_id: candidate.id,
+                  checklist_status: mappedStatus
+                })
+                .eq(TRADE_ID_FIELD, tradeKey);
+            }
+
+            trade.checklist_id = candidate.id;
+            trade.checklist_status = mappedStatus;
+            checklistByIdMap.set(String(candidate.id), { ...candidate, match_status: 'matched', matched_trade_key: String(tradeKey) });
+          } else {
+            trade.checklist_status = normalizeChecklistStatus(trade.checklist_status);
+          }
+        }
+      } catch (err) {
+        console.warn('Gagal mencocokkan pre_entry_checklists:', err?.message || err);
+        trades.forEach((tr) => {
+          tr.checklist_status = normalizeChecklistStatus(tr.checklist_status);
+        });
+      }
+
+      return trades;
     }
 
     function isTradeOffPlan(trade) {
@@ -4215,6 +4415,7 @@
           ? 'Tanpa Konfirmasi'
           : (meta.confirmationType || 'Stochastic Cross (9,3,3) + RSI (14)');
         document.getElementById('f-notes').value = meta.text || '';
+        renderChecklistDetailsInForm(trade);
         setText('form-chart-status', `Mode Edit • ID ${trade.id}`);
       } else {
         const nowIso = new Date().toISOString();
@@ -4240,6 +4441,7 @@
         document.getElementById('f-setup').value = 'SMC Orderblock';
         document.getElementById('f-confirm-unified').value = 'Stochastic Cross (9,3,3) + RSI (14)';
         document.getElementById('f-notes').value = '';
+        renderChecklistDetailsInForm({ checklist_status: 'not_filled' });
         setText('form-chart-status', 'Transaksi Baru');
       }
 
@@ -4312,6 +4514,8 @@
         setup_tag: (document.getElementById('f-setup')?.value || 'Manual Entry').trim(),
         opened_at: openedInput ? new Date(openedInput).toISOString() : new Date().toISOString(),
         closed_at: closedInput ? new Date(closedInput).toISOString() : new Date().toISOString(),
+        checklist_id: existingTrade?.checklist_id ?? null,
+        checklist_status: normalizeChecklistStatus(existingTrade?.checklist_status),
         notes: JSON.stringify(metaObj)
       };
 
@@ -4534,7 +4738,10 @@
           validRows.forEach((cloudRow) => {
             const localRow = mergedMap.get(String(cloudRow.id));
             if (!localRow) {
-              mergedMap.set(String(cloudRow.id), cloudRow);
+              mergedMap.set(String(cloudRow.id), {
+                ...cloudRow,
+                checklist_status: normalizeChecklistStatus(cloudRow.checklist_status)
+              });
             } else {
               const localMeta = parseTradeMeta(localRow);
               const cloudMeta = parseTradeMeta(cloudRow);
@@ -4564,13 +4771,17 @@
               };
               mergedMap.set(String(cloudRow.id), {
                 ...cloudRow,
+                checklist_id: cloudRow.checklist_id ?? localRow.checklist_id ?? null,
+                checklist_status: normalizeChecklistStatus(cloudRow.checklist_status || localRow.checklist_status),
                 setup_tag: (localRow.setup_tag && localRow.setup_tag !== 'MT5 Sync' && localRow.setup_tag !== 'MT5 Auto-Sync') ? localRow.setup_tag : (cloudRow.setup_tag || localRow.setup_tag),
                 emotion_tag: (localRow.emotion_tag && localRow.emotion_tag !== 'Netral') ? localRow.emotion_tag : (cloudRow.emotion_tag || localRow.emotion_tag),
                 notes: JSON.stringify(mergedMeta)
               });
             }
           });
-          allTrades = Array.from(mergedMap.values()).sort((a, b) => new Date(b.closed_at || b.opened_at) - new Date(a.closed_at || a.opened_at));
+          let mergedList = Array.from(mergedMap.values()).sort((a, b) => new Date(b.closed_at || b.opened_at) - new Date(a.closed_at || a.opened_at));
+          mergedList = await matchPendingChecklistsToTrades(mergedList);
+          allTrades = mergedList;
 
           if (detectedMt5Bal > 0) {
             mt5ActualBalance = detectedMt5Bal;
