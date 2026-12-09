@@ -1690,19 +1690,16 @@
     function getTradeRMultiple(trade) {
       const pnl = Number(trade.pnl) || 0;
       const meta = parseTradeMeta(trade);
-      if (meta.riskUsd > 0) return pnl / meta.riskUsd;
-
       const entry = Number(trade.entry_price) || 0;
       const exit = Number(trade.exit_price) || 0;
       const sl = Number(meta.sl) || 0;
       const side = String(trade.side || 'BUY').toUpperCase();
 
+      // Prioritaskan perhitungan dari SL aktual jika SL diisi & valid (terutama setelah diedit manual)
       if (entry > 0 && sl > 0 && Math.abs(exit - entry) > 0) {
         const slDist = Math.abs(entry - sl);
         const moveDist = Math.abs(exit - entry);
-        // Cek apakah SL masih merupakan SL awal yang valid (bukan trailing stop yang sudah digeser melewati entry)
         const isInitialSlValid = side === 'BUY' ? sl < entry : sl > entry;
-        // Cegah distorsi ekstrem jika SL lama / trailing stop terlalu rapat (< 0.03% dari harga entry)
         const minReasonableSlDist = entry * 0.0003;
 
         if (isInitialSlValid && slDist >= minReasonableSlDist) {
@@ -1711,6 +1708,8 @@
           return Math.max(-5, Math.min(10, rawR));
         }
       }
+
+      if (meta.riskUsd > 0) return pnl / meta.riskUsd;
       return pnl > 0.005 ? 1.0 : pnl < -0.005 ? -1.0 : 0;
     }
 
@@ -3803,11 +3802,15 @@
 
         const existing = id ? allTrades.find((t) => String(t.id) === String(id)) : null;
         const prevMeta = parseTradeMeta(existing);
+        // Reset riskUsd lama jika SL diubah manual agar R:R dihitung ulang dari SL yang baru
+        const slChanged = existing && Number(prevMeta.sl || 0) !== sl;
+        const updatedRiskUsd = slChanged ? 0 : (prevMeta.riskUsd || 0);
         const notesJson = JSON.stringify({
           ...prevMeta,
           text: noteText,
           sl,
           tp,
+          riskUsd: updatedRiskUsd,
           discipline,
           trendAlign,
           hasConfirmation,
