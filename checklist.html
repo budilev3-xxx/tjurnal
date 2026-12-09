@@ -101,7 +101,6 @@
       background-color: #04131a;
     }
 
-    /* ==================== WARM ALABASTER / STONE LIGHT MODE (SELARAS INDEX.HTML) ==================== */
     body.theme-warm-light {
       --bg-canvas: #e7e3da;
       --bg-elevated: #f5f2ea;
@@ -252,7 +251,7 @@
       </div>
     </header>
 
-    <!-- ==================== GRID UTAMA (KIRI: SETUP & CHECKLIST | KANAN: KESIAPAN & SIMPAN) ==================== -->
+    <!-- ==================== GRID UTAMA ==================== -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
       <!-- KOLOM KIRI (7 KOLOM) -->
@@ -260,12 +259,14 @@
 
         <!-- Kartu Rencana Trade -->
         <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-white flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-              Rencana Eksekusi (Opsional)
+              <span id="formModeTitle">Rencana Eksekusi (Opsional)</span>
             </h2>
-            <span class="text-[11px] text-slate-400">Membantu pencocokan otomatis</span>
+            <button type="button" id="cancelEditBtn" onclick="cancelEditMode()" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition cursor-pointer">
+              Batal Edit
+            </button>
           </div>
 
           <!-- Preset Pair Cepat -->
@@ -302,7 +303,7 @@
             <input id="planNoteInput" type="text" placeholder="Contoh: Retest POI H1 + RSI bounce dari area oversold + sesi London" class="w-full px-3.5 py-2.5 rounded-xl glass-sub text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition" />
           </div>
 
-          <!-- Kalkulator Risiko & R:R Mini (Opsional / Bantu Perencanaan) -->
+          <!-- Kalkulator Risiko & R:R Mini -->
           <div class="pt-2 border-t border-slate-800/80">
             <div class="flex items-center justify-between mb-2">
               <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Kalkulator Rencana R:R (Opsional)</span>
@@ -362,7 +363,7 @@
         </section>
       </div>
 
-      <!-- KOLOM KANAN (5 KOLOM: SKOR KESIAPAN, SIMPAN & RIWAYAT SINKRON) -->
+      <!-- KOLOM KANAN (5 KOLOM) -->
       <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-6">
 
         <!-- Panel Kesiapan & Aksi Simpan -->
@@ -380,7 +381,6 @@
             </span>
           </div>
 
-          <!-- Progress Bar Modern -->
           <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
             <div id="readinessBar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-sky-400 to-emerald-400 transition-all duration-300"></div>
           </div>
@@ -401,24 +401,21 @@
           <div id="feedbackMsg" class="text-xs font-medium min-h-[18px]"></div>
         </section>
 
-        <!-- Panel Riwayat Checklist & Status Pencocokan -->
+        <!-- Panel Riwayat Checklist (Default: Pending saja; Matched dipindah ke tab Matched) -->
         <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-bold text-white">Riwayat Checklist</h2>
-              <p class="text-[11px] text-slate-400">Status <code class="text-sky-300">pending</code> akan dicocokkan saat Pull di Jurnal</p>
+              <p id="historySubtitle" class="text-[11px] text-slate-400">Menampilkan checklist berstatus <code class="text-amber-300">pending</code></p>
             </div>
             <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800" id="historyFilterPills">
-              <button type="button" data-filter="all" class="pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-300 cursor-pointer">Semua</button>
-              <button type="button" data-filter="pending" class="pill-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">Pending</button>
+              <button type="button" data-filter="pending" class="pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 cursor-pointer">Pending</button>
               <button type="button" data-filter="matched" class="pill-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">Matched</button>
             </div>
           </div>
 
-          <!-- Ringkasan Statistik Kecil -->
-          <div id="recentStats" class="grid grid-cols-4 gap-2 text-center num-mono"></div>
+          <div id="recentStats" class="grid grid-cols-3 gap-2 text-center num-mono"></div>
 
-          <!-- Daftar Item -->
           <div id="recentList" class="space-y-2 max-h-[380px] overflow-y-auto pr-0.5 text-xs text-slate-400">
             Memuat riwayat checklist...
           </div>
@@ -479,7 +476,8 @@
     let stateItems = structuredClone(DEFAULT_ITEMS);
     let activeCategoryFilter = "ALL";
     let recentRowsCache = [];
-    let activeHistoryFilter = "all";
+    let activeHistoryFilter = "pending";
+    let editingChecklistId = null;
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -493,6 +491,108 @@
       if (checkedCount === 0) return "empty";
       if (checkedCount === totalCount) return "complete";
       return "partial";
+    }
+
+    function updateSaveButtonLabel() {
+      const saveBtn = document.getElementById("saveBtn");
+      const titleEl = document.getElementById("formModeTitle");
+      const cancelBtn = document.getElementById("cancelEditBtn");
+      if (editingChecklistId) {
+        if (saveBtn) saveBtn.textContent = "Perbarui Checklist";
+        if (titleEl) titleEl.textContent = "Edit Checklist Pending";
+        if (cancelBtn) cancelBtn.classList.remove("hidden");
+      } else {
+        if (saveBtn) saveBtn.textContent = "Simpan Checklist Sebelum Entry";
+        if (titleEl) titleEl.textContent = "Rencana Eksekusi (Opsional)";
+        if (cancelBtn) cancelBtn.classList.add("hidden");
+      }
+    }
+
+    function cancelEditMode() {
+      editingChecklistId = null;
+      stateItems = structuredClone(DEFAULT_ITEMS);
+      document.getElementById("symbolInput").value = "";
+      document.getElementById("planNoteInput").value = "";
+      document.getElementById("planEntryInput").value = "";
+      document.getElementById("planSlInput").value = "";
+      document.getElementById("planTpInput").value = "";
+      document.getElementById("feedbackMsg").textContent = "";
+      document.getElementById("checkAllBtn").textContent = "Centang Semua";
+      syncSideButtons("");
+      updatePlannedRrPreview();
+      updateSaveButtonLabel();
+      renderChecklist();
+    }
+
+    function startEditChecklist(id) {
+      const row = recentRowsCache.find(r => String(r.id) === String(id));
+      if (!row) return;
+
+      editingChecklistId = row.id;
+      document.getElementById("symbolInput").value = row.symbol || "";
+      document.getElementById("planNoteInput").value = row.plan_note || "";
+      document.getElementById("planEntryInput").value = "";
+      document.getElementById("planSlInput").value = "";
+      document.getElementById("planTpInput").value = "";
+      syncSideButtons(row.side || "");
+
+      const savedItems = Array.isArray(row.checklist_items) ? row.checklist_items : [];
+      if (savedItems.length > 0) {
+        stateItems = savedItems.map((it, idx) => ({
+          id: it.id || `item_${idx}`,
+          category: it.category || "Struktur & Setup",
+          label: it.label || `Butir #${idx + 1}`,
+          desc: it.desc || "",
+          checked: Boolean(it.checked)
+        }));
+      } else {
+        stateItems = structuredClone(DEFAULT_ITEMS);
+      }
+
+      const allChecked = stateItems.length > 0 && stateItems.every(i => i.checked);
+      document.getElementById("checkAllBtn").textContent = allChecked ? "Batal Centang" : "Centang Semua";
+
+      const msg = document.getElementById("feedbackMsg");
+      if (msg) {
+        msg.className = "text-xs font-medium text-amber-300";
+        msg.textContent = `Mode edit aktif untuk checklist ${row.symbol || "tanpa pair"}. Ubah lalu klik Perbarui Checklist.`;
+      }
+
+      updatePlannedRrPreview();
+      updateSaveButtonLabel();
+      renderChecklist();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteChecklist(id) {
+      const row = recentRowsCache.find(r => String(r.id) === String(id));
+      const label = row?.symbol ? `${row.symbol} (${row.checked_items}/${row.total_items})` : "checklist ini";
+      if (!confirm(`Hapus riwayat ${label}?`)) return;
+
+      const msg = document.getElementById("feedbackMsg");
+      const { error } = await db
+        .from("pre_entry_checklists")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        if (msg) {
+          msg.className = "text-xs font-semibold text-rose-400";
+          msg.textContent = `Gagal menghapus: ${error.message}`;
+        }
+        return;
+      }
+
+      if (editingChecklistId && String(editingChecklistId) === String(id)) {
+        cancelEditMode();
+      }
+
+      if (msg) {
+        msg.className = "text-xs font-semibold text-emerald-400";
+        msg.textContent = "Checklist berhasil dihapus.";
+      }
+
+      loadRecentChecklists();
     }
 
     function updatePlannedRrPreview() {
@@ -627,16 +727,11 @@
     function renderRecentStats(rows) {
       const statsBox = document.getElementById("recentStats");
       if (!statsBox) return;
-      const total = rows.length;
       const pendingCnt = rows.filter(r => r.match_status === "pending").length;
       const matchedCnt = rows.filter(r => r.match_status === "matched").length;
       const completeCnt = rows.filter(r => r.completion_status === "complete").length;
 
       statsBox.innerHTML = `
-        <div class="glass-sub rounded-xl py-2 px-1">
-          <div class="text-[10px] text-slate-400">Total</div>
-          <div class="text-sm font-bold text-white">${total}</div>
-        </div>
         <div class="glass-sub rounded-xl py-2 px-1">
           <div class="text-[10px] text-slate-400">Pending</div>
           <div class="text-sm font-bold text-amber-400">${pendingCnt}</div>
@@ -654,15 +749,22 @@
 
     function renderFilteredRecentList() {
       const box = document.getElementById("recentList");
+      const sub = document.getElementById("historySubtitle");
       if (!box) return;
 
-      const filtered = recentRowsCache.filter(r => {
-        if (activeHistoryFilter === "all") return true;
-        return r.match_status === activeHistoryFilter;
-      });
+      const isMatchedView = activeHistoryFilter === "matched";
+      if (sub) {
+        sub.innerHTML = isMatchedView
+          ? `Menampilkan checklist yang sudah <code class="text-emerald-300">matched</code> dengan trade`
+          : `Menampilkan checklist berstatus <code class="text-amber-300">pending</code>`;
+      }
+
+      const filtered = recentRowsCache.filter(r => r.match_status === activeHistoryFilter);
 
       if (!filtered.length) {
-        box.innerHTML = `<div class="glass-sub rounded-xl p-4 text-center text-xs text-slate-400">Tidak ada checklist pada filter ini.</div>`;
+        box.innerHTML = `<div class="glass-sub rounded-xl p-4 text-center text-xs text-slate-400">${
+          isMatchedView ? "Belum ada checklist yang berstatus matched." : "Tidak ada checklist pending saat ini."
+        }</div>`;
         return;
       }
 
@@ -688,15 +790,23 @@
         const noteAppend = row.plan_note ? ` • <span class="text-slate-300">${escapeHtml(row.plan_note)}</span>` : "";
 
         return `
-          <div class="glass-sub rounded-xl p-3 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
+          <div class="glass-sub rounded-xl p-3 flex items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-white num-mono">${pair}</span>
                 <span class="text-[11px] font-semibold num-mono text-sky-300">${row.checked_items}/${row.total_items} (${statusLabel})</span>
+                <span class="px-2 py-0.2 rounded-full text-[10px] font-bold border ${badgeCls}">${escapeHtml(row.match_status)}</span>
               </div>
               <div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(dt)}${noteAppend}</div>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${badgeCls}">${escapeHtml(row.match_status)}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="startEditChecklist('${escapeHtml(String(row.id))}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition cursor-pointer">
+                Edit
+              </button>
+              <button type="button" onclick="deleteChecklist('${escapeHtml(String(row.id))}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition cursor-pointer">
+                Hapus
+              </button>
+            </div>
           </div>
         `;
       }).join("");
@@ -708,7 +818,7 @@
         .from("pre_entry_checklists")
         .select("*")
         .order("created_at", { ascending: false })
-        .limit(15);
+        .limit(30);
 
       if (error) {
         box.innerHTML = `<div class="glass-sub rounded-xl p-3 text-rose-300 text-xs">Gagal memuat: ${escapeHtml(error.message)}</div>`;
@@ -731,7 +841,7 @@
       const msg = document.getElementById("feedbackMsg");
       btn.disabled = true;
       msg.className = "text-xs font-medium text-sky-300";
-      msg.textContent = "Menyimpan checklist ke Supabase...";
+      msg.textContent = editingChecklistId ? "Memperbarui checklist..." : "Menyimpan checklist ke Supabase...";
 
       const total = stateItems.length;
       const checked = stateItems.filter(i => i.checked).length;
@@ -760,22 +870,40 @@
         checklist_items: stateItems,
         total_items: total,
         checked_items: checked,
-        completion_status: completionStatus,
-        match_status: "pending"
+        completion_status: completionStatus
       };
 
-      const { error } = await db.from("pre_entry_checklists").insert(payload);
+      let errResult = null;
+      if (editingChecklistId) {
+        const { error } = await db
+          .from("pre_entry_checklists")
+          .update(payload)
+          .eq("id", editingChecklistId);
+        errResult = error;
+      } else {
+        const { error } = await db
+          .from("pre_entry_checklists")
+          .insert({
+            ...payload,
+            match_status: "pending"
+          });
+        errResult = error;
+      }
 
       btn.disabled = false;
-      if (error) {
+      if (errResult) {
         msg.className = "text-xs font-semibold text-rose-400";
-        msg.textContent = `Gagal menyimpan: ${error.message}`;
+        msg.textContent = `Gagal menyimpan: ${errResult.message}`;
         return;
       }
 
+      const wasEditing = Boolean(editingChecklistId);
       msg.className = "text-xs font-semibold text-emerald-400";
-      msg.textContent = "Checklist tersimpan! Silakan eksekusi posisi di MT5, lalu klik Tarik dari Cloud (Pull) di jurnal setelah close.";
+      msg.textContent = wasEditing
+        ? "Checklist berhasil diperbarui."
+        : "Checklist tersimpan! Silakan eksekusi posisi di MT5, lalu klik Tarik dari Cloud (Pull) di jurnal setelah close.";
 
+      editingChecklistId = null;
       stateItems = structuredClone(DEFAULT_ITEMS);
       document.getElementById("symbolInput").value = "";
       document.getElementById("sideSelect").value = "";
@@ -787,6 +915,7 @@
       document.getElementById("checkAllBtn").textContent = "Centang Semua";
       syncSideButtons("");
       updatePlannedRrPreview();
+      updateSaveButtonLabel();
       renderChecklist();
       loadRecentChecklists();
     }
@@ -845,12 +974,17 @@
 
     document.querySelectorAll("#historyFilterPills .pill-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        activeHistoryFilter = btn.getAttribute("data-filter") || "all";
+        activeHistoryFilter = btn.getAttribute("data-filter") || "pending";
         document.querySelectorAll("#historyFilterPills .pill-btn").forEach(b => {
           const isSel = b === btn;
-          b.className = isSel
-            ? "pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-300 cursor-pointer"
-            : "pill-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer";
+          const f = b.getAttribute("data-filter");
+          if (isSel) {
+            b.className = f === "matched"
+              ? "pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/20 text-emerald-300 cursor-pointer"
+              : "pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 cursor-pointer";
+          } else {
+            b.className = "pill-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer";
+          }
         });
         renderFilteredRecentList();
       });
@@ -893,20 +1027,10 @@
 
     document.getElementById("saveBtn").addEventListener("click", saveChecklist);
     document.getElementById("resetBtn").addEventListener("click", () => {
-      stateItems = structuredClone(DEFAULT_ITEMS);
-      document.getElementById("symbolInput").value = "";
-      document.getElementById("planNoteInput").value = "";
-      document.getElementById("planEntryInput").value = "";
-      document.getElementById("planSlInput").value = "";
-      document.getElementById("planTpInput").value = "";
-      document.getElementById("customItemDesc").value = "";
-      document.getElementById("feedbackMsg").textContent = "";
-      document.getElementById("checkAllBtn").textContent = "Centang Semua";
-      syncSideButtons("");
-      updatePlannedRrPreview();
-      renderChecklist();
+      cancelEditMode();
     });
 
+    updateSaveButtonLabel();
     renderChecklist();
     loadRecentChecklists();
   </script>
