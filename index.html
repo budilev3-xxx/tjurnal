@@ -4546,57 +4546,85 @@
 
     async function pullTradesFromCloud(notify = true) {
       if (!sbClient || !currentUser) return;
+      const PAGE_SIZE = 1000;
+      const MAX_PAGES = 50; // Pengaman batas maksimum 50.000 baris per proses pull
+      let fromIdx = 0;
+      let pageNum = 0;
+      let allRows = [];
+
       try {
-        const { data, error } = await sbClient
-          .from('trades')
-          .select('*')
-          .eq('user_id', currentUser.id)
-          .order('closed_at', { ascending: false })
-          .limit(1000);
-        if (error) throw error;
-        if (Array.isArray(data)) {
-          const validTrades = [];
-          let latestBalanceRow = null;
+        while (pageNum < MAX_PAGES) {
+          pageNum++;
+          const toIdx = fromIdx + PAGE_SIZE - 1;
 
-          for (const row of data) {
-            if (row.symbol === 'ACCOUNT_BALANCE') {
-              if (!latestBalanceRow) latestBalanceRow = row;
-            } else {
-              validTrades.push(row);
+          if (notify && pageNum > 1) {
+            showToast(`Menarik data Cloud halaman ke-${pageNum} (${allRows.length} baris terkumpul)...`);
+          }
+
+          const { data, error } = await sbClient
+            .from('trades')
+            .select('*')
+            .eq('user_id', currentUser.id)
+            .order('closed_at', { ascending: false })
+            .range(fromIdx, toIdx);
+
+          if (error) throw error;
+
+          const batchRows = Array.isArray(data) ? data : [];
+          if (!batchRows.length) break;
+
+          allRows = allRows.concat(batchRows);
+
+          // Jika jumlah baris kurang dari PAGE_SIZE, berarti sudah mencapai baris terakhir
+          if (batchRows.length < PAGE_SIZE) break;
+
+          fromIdx += PAGE_SIZE;
+        }
+
+        const validTrades = [];
+        let latestBalanceRow = null;
+
+        for (const row of allRows) {
+          if (row.symbol === 'ACCOUNT_BALANCE') {
+            if (!latestBalanceRow) latestBalanceRow = row;
+          } else {
+            validTrades.push(row);
+          }
+        }
+
+        await matchPendingChecklistsToTrades(validTrades);
+        allTrades = validTrades;
+
+        let detectedMt5Bal = 0;
+        if (latestBalanceRow) {
+          const balMeta = parseTradeMeta(latestBalanceRow);
+          detectedMt5Bal = Number(balMeta.currentBalance || latestBalanceRow.exit_price || latestBalanceRow.entry_price) || 0;
+        }
+        if (!detectedMt5Bal) {
+          for (const row of validTrades) {
+            const m = parseTradeMeta(row);
+            if (Number(m.currentBalance) > 0) {
+              detectedMt5Bal = Number(m.currentBalance);
+              break;
             }
           }
+        }
 
-          await matchPendingChecklistsToTrades(validTrades);
-          allTrades = validTrades;
+        if (detectedMt5Bal > 0) {
+          mt5ActualBalance = detectedMt5Bal;
+          try {
+            localStorage.setItem(STORAGE_KEY_MT5_BAL, String(mt5ActualBalance));
+          } catch (e) {}
+        }
 
-          let detectedMt5Bal = 0;
-          if (latestBalanceRow) {
-            const balMeta = parseTradeMeta(latestBalanceRow);
-            detectedMt5Bal = Number(balMeta.currentBalance || latestBalanceRow.exit_price || latestBalanceRow.entry_price) || 0;
-          }
-          if (!detectedMt5Bal) {
-            for (const row of validTrades) {
-              const m = parseTradeMeta(row);
-              if (Number(m.currentBalance) > 0) {
-                detectedMt5Bal = Number(m.currentBalance);
-                break;
-              }
-            }
-          }
-
-          if (detectedMt5Bal > 0) {
-            mt5ActualBalance = detectedMt5Bal;
-            try {
-              localStorage.setItem(STORAGE_KEY_MT5_BAL, String(mt5ActualBalance));
-            } catch (e) {}
-          }
-
-          saveLocalTrades();
-          applyFilters();
-          if (notify) showToast(`Berhasil menarik ${validTrades.length} transaksi dari Cloud.`);
+        saveLocalTrades();
+        applyFilters();
+        if (notify) {
+          const pageInfo = pageNum > 1 ? ` (${pageNum} halaman)` : '';
+          showToast(`Berhasil menarik ${validTrades.length} transaksi dari Cloud${pageInfo}.`);
         }
       } catch (e) {
-        if (notify) showToast('Gagal menarik data Cloud.', true);
+        if (notify) showToast('Gagal menarik data Cloud: ' + (e?.message || e), true);
       }
     }
 
