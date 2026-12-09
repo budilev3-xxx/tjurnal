@@ -1686,14 +1686,21 @@
 
     function getTradePlannedRR(trade) {
       const meta = parseTradeMeta(trade);
-      if (Number(meta.plannedRR) > 0) return Number(meta.plannedRR);
       const entry = Number(trade.entry_price) || 0;
-      const sl = Number(meta.sl) || 0;
-      const tp = Number(meta.tp) || 0;
-      if (entry > 0 && sl > 0 && tp > 0 && Math.abs(entry - sl) > 0) {
-        return Math.abs(tp - entry) / Math.abs(entry - sl);
+      const sl = Number(meta.initialSl || meta.sl) || 0;
+      const tp = Number(meta.initialTp || meta.tp) || 0;
+      const side = String(trade.side || 'BUY').toUpperCase();
+
+      if (entry > 0 && sl > 0 && tp > 0) {
+        const isInitialSlValid = side === 'BUY' ? sl < entry : sl > entry;
+        const slDist = Math.abs(entry - sl);
+        if (isInitialSlValid && slDist >= entry * 0.0005) {
+          const rawPlan = Math.abs(tp - entry) / slDist;
+          if (rawPlan <= 10) return rawPlan;
+        }
       }
-      return 0;
+      const storedPlan = Number(meta.plannedRR) || 0;
+      return storedPlan > 0 && storedPlan <= 10 ? storedPlan : 0;
     }
 
     function getTradeRMultiple(trade) {
@@ -1709,18 +1716,21 @@
         const moveDist = Math.abs(exit - entry);
         // Pastikan SL adalah SL awal di sisi risiko (di bawah entry untuk BUY, di atas entry untuk SELL)
         const isInitialSlValid = side === 'BUY' ? sl < entry : sl > entry;
-        const minReasonableSlDist = entry * 0.0005;
+        // Abaikan jarak SL yang terlalu sempit (< 0.08% dari harga entry, ciri SL hasil trailing/BE dekat entry)
+        const minReasonableSlDist = entry * 0.0008;
 
         if (isInitialSlValid && slDist >= minReasonableSlDist) {
           const sign = pnl >= 0 ? 1 : -1;
           const rawR = sign * (moveDist / slDist);
-          return Math.max(-5, Math.min(8, rawR));
+          return Math.max(-4, Math.min(6, rawR));
         }
       }
 
-      if (meta.riskUsd > 0) {
+      if (meta.riskUsd > 0 && Math.abs(pnl) > 0) {
         const rByUsd = pnl / meta.riskUsd;
-        return Math.max(-5, Math.min(8, rByUsd));
+        if (Math.abs(rByUsd) <= 6) {
+          return Math.max(-4, Math.min(6, rByUsd));
+        }
       }
       return pnl > 0.005 ? 1.0 : pnl < -0.005 ? -1.0 : 0;
     }
