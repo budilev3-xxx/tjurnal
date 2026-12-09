@@ -327,10 +327,6 @@
               <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
               <span class="truncate">Filter &amp; Sesi</span>
             </span>
-            <span id="mobile-mode-pill" class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-800/90 text-slate-300 border border-slate-700/60 shrink-0">
-              <span id="mobile-mode-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-              <span id="mobile-mode-text">Local</span>
-            </span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
@@ -3885,8 +3881,6 @@
       const dot = document.getElementById('cloud-status-dot');
       const dotMobile = document.getElementById('cloud-status-dot-mobile');
       const txt = document.getElementById('cloud-status-text');
-      const mDot = document.getElementById('mobile-mode-dot');
-      const mTxt = document.getElementById('mobile-mode-text');
 
       if (user) {
         outBox?.classList.add('hidden');
@@ -3896,16 +3890,12 @@
         if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-teal-400';
         if (dotMobile) dotMobile.className = 'sm:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-teal-400 ring-1 ring-[#1b2230]';
         if (txt) txt.textContent = 'Cloud Connected';
-        if (mDot) mDot.className = 'w-1.5 h-1.5 rounded-full bg-teal-400';
-        if (mTxt) mTxt.textContent = 'Cloud Connected';
       } else {
         outBox?.classList.remove('hidden');
         inBox?.classList.add('hidden');
         if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
         if (dotMobile) dotMobile.className = 'sm:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-1 ring-[#1b2230]';
         if (txt) txt.textContent = 'Local Mode';
-        if (mDot) mDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-        if (mTxt) mTxt.textContent = 'Local Mode';
       }
     }
 
