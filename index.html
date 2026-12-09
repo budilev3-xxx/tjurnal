@@ -111,11 +111,14 @@
       color: #525863 !important;
     }
     body.theme-warm-light .bg-slate-950,
+    body.theme-warm-light .bg-slate-950\/60,
     body.theme-warm-light .bg-slate-900,
     body.theme-warm-light .bg-slate-900\/95,
     body.theme-warm-light .bg-slate-900\/90,
     body.theme-warm-light .bg-slate-900\/80,
+    body.theme-warm-light .bg-slate-900\/75,
     body.theme-warm-light .bg-slate-900\/70,
+    body.theme-warm-light .bg-slate-900\/65,
     body.theme-warm-light .bg-slate-900\/60,
     body.theme-warm-light .bg-slate-900\/50,
     body.theme-warm-light .bg-slate-900\/35,
@@ -132,6 +135,8 @@
       border-color: rgba(87, 83, 78, 0.24) !important;
       color: #252930 !important;
     }
+    body.theme-warm-light .border-slate-800,
+    body.theme-warm-light .border-slate-700,
     body.theme-warm-light .border-slate-700\/60,
     body.theme-warm-light .border-slate-700\/50,
     body.theme-warm-light .border-slate-700\/40,
@@ -179,7 +184,8 @@
       background-color: rgba(150, 99, 22, 0.15) !important;
       border-color: rgba(150, 99, 22, 0.34) !important;
     }
-    body.theme-warm-light .bg-sky-500\/15 {
+    body.theme-warm-light .bg-sky-500\/15,
+    body.theme-warm-light .bg-cyan-500\/15 {
       background-color: rgba(43, 103, 148, 0.15) !important;
       border-color: rgba(43, 103, 148, 0.34) !important;
     }
@@ -205,6 +211,28 @@
     }
     body.theme-warm-light tr:hover {
       background-color: rgba(214, 208, 196, 0.55) !important;
+    }
+    /* Penyesuaian khusus modal Bar Replay & Form Chart saat mode cerah */
+    body.theme-warm-light #replay-modal,
+    body.theme-warm-light #trade-modal,
+    body.theme-warm-light #cloud-modal,
+    body.theme-warm-light #import-modal {
+      background-color: rgba(45, 49, 56, 0.45) !important;
+    }
+    body.theme-warm-light #tv-replay-container,
+    body.theme-warm-light #tv-form-container {
+      background-color: #fbf9f4 !important;
+      border-color: rgba(87, 83, 78, 0.28) !important;
+    }
+    body.theme-warm-light #bar-replay-toolbar {
+      background-color: #ebe6db !important;
+      border-color: rgba(87, 83, 78, 0.24) !important;
+    }
+    body.theme-warm-light #replay-bar-slider {
+      background-color: #cfc8b8 !important;
+    }
+    body.theme-warm-light #btn-replay-play {
+      color: #ffffff !important;
     }
 
     .num-mono {
@@ -1353,6 +1381,7 @@
     function applyVisualTheme(theme) {
       visualTheme = theme === 'warm-light' ? 'warm-light' : 'soft-dark';
       document.body.classList.toggle('theme-warm-light', visualTheme === 'warm-light');
+      document.documentElement.classList.toggle('dark', visualTheme !== 'warm-light');
       try {
         localStorage.setItem(STORAGE_KEY_THEME, visualTheme);
       } catch (e) {}
@@ -1361,6 +1390,14 @@
       const lbl = document.getElementById('theme-toggle-label');
       if (icon) icon.setAttribute('data-lucide', visualTheme === 'warm-light' ? 'moon' : 'sun');
       if (lbl) lbl.textContent = visualTheme === 'warm-light' ? 'Mode Gelap' : 'Mode Terang';
+
+      if (!document.getElementById('trade-modal')?.classList.contains('hidden')) {
+        refreshFormChartNow();
+      }
+      if (!document.getElementById('replay-modal')?.classList.contains('hidden') && activeReplayTrade) {
+        renderTradeChartIntoContainer('tv-replay-container', activeReplayTrade, replayChartTf);
+      }
+
       refreshIcons();
     }
 
@@ -1380,7 +1417,7 @@
           infoBar: 'rgba(36, 95, 138, 0.85)',
           tick: '#525863',
           grid: 'rgba(87, 83, 78, 0.14)',
-          chartBg: '#f5f2ea',
+          chartBg: '#fbf9f4',
           chartText: '#252930',
           candleUp: '#1f7a5c',
           candleDown: '#b83e52',
@@ -1574,7 +1611,9 @@
       'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
       'play': '<polygon points="6 3 20 12 6 21 6 3"/>',
       'pause': '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
-      'play-circle': '<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>'
+      'play-circle': '<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>',
+      'list-checks': '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+      'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
     };
 
     function refreshIcons() {
@@ -1629,7 +1668,8 @@
         mfeR: null,
         candles: null,
         candlesByTf: null,
-        candleTf: ''
+        candleTf: '',
+        preferredTf: ''
       };
       if (!trade) return fallback;
 
@@ -1640,7 +1680,6 @@
       const resolveParsed = (obj) => {
         const rawSl = Number(obj.sl ?? obj.stop_loss ?? obj.stopLoss ?? obj.SL ?? directSl) || 0;
         const rawTp = Number(obj.tp ?? obj.take_profit ?? obj.takeProfit ?? obj.TP ?? directTp) || 0;
-        // Prioritaskan initialSl / initialTp pertama kali jika sudah terkunci
         const slVal = Number(obj.initialSl ?? obj.initial_sl ?? rawSl) || rawSl;
         const tpVal = Number(obj.initialTp ?? obj.initial_tp ?? rawTp) || rawTp;
         const riskVal = Number(obj.riskUsd ?? obj.risk_usd ?? obj.risk ?? obj.initialRisk ?? directRisk) || 0;
@@ -1660,7 +1699,8 @@
           mfeR: obj.mfeR !== undefined && obj.mfeR !== null && obj.mfeR !== '' ? Number(obj.mfeR) : null,
           candles: Array.isArray(obj.candles) ? obj.candles : (Array.isArray(obj.ohlc) ? obj.ohlc : null),
           candlesByTf: (obj.candlesByTf && typeof obj.candlesByTf === 'object') ? obj.candlesByTf : null,
-          candleTf: obj.candleTf || obj.tf || ''
+          candleTf: obj.candleTf || obj.tf || '',
+          preferredTf: obj.preferredTf || ''
         };
       };
 
@@ -1698,10 +1738,6 @@
       return !isNaN(val) && val >= 1 && val <= 5 ? val : 4;
     }
 
-    /**
-     * Menormalisasi status checklist menjadi 'complete', 'partial', atau 'not_filled'
-     * tanpa mengubah field sinkronisasi MT5.
-     */
     function normalizeChecklistStatus(rawStatus) {
       const s = String(rawStatus || '').toLowerCase().trim();
       if (s === 'complete' || s === 'completed' || s === 'full') return 'complete';
@@ -1775,10 +1811,6 @@
       `;
     }
 
-    /**
-     * Mencocokkan checklist berstatus 'pending' ke trade yang sudah close berdasarkan
-     * rentang waktu open trade, pair/symbol, dan arah (side) tanpa menimpa data MT5.
-     */
     async function matchPendingChecklistsToTrades(trades) {
       if (!Array.isArray(trades) || !trades.length) return trades;
 
@@ -1827,7 +1859,7 @@
             const chkMs = new Date(chk.created_at).getTime();
             if (!Number.isFinite(chkMs)) return false;
             const diffMinutes = (openMs - chkMs) / 60000;
-            const timeOk = diffMinutes >= -1 && diffMinutes <= 180;
+            const timeOk = diffMinutes >= -60 && diffMinutes <= 1440;
             const symbolOk = !chk.symbol || !trade.symbol || normalizeBrokerSymbol(chk.symbol) === normalizeBrokerSymbol(trade.symbol);
             const sideOk = !chk.side || !trade.side || String(chk.side).toUpperCase() === String(trade.side).toUpperCase();
             return timeOk && symbolOk && sideOk;
@@ -1916,9 +1948,7 @@
       if (entry > 0 && sl > 0 && Math.abs(exit - entry) > 0) {
         const slDist = Math.abs(entry - sl);
         const moveDist = Math.abs(exit - entry);
-        // Pastikan SL adalah SL awal di sisi risiko (di bawah entry untuk BUY, di atas entry untuk SELL)
         const isInitialSlValid = side === 'BUY' ? sl < entry : sl > entry;
-        // Abaikan jarak SL yang terlalu sempit (< 0.08% dari harga entry, ciri SL hasil trailing/BE dekat entry)
         const minReasonableSlDist = entry * 0.0008;
 
         if (isInitialSlValid && slDist >= minReasonableSlDist) {
@@ -3279,6 +3309,18 @@
       return 3600;
     }
 
+    function detectPreferredTimeframe(trade) {
+      const meta = parseTradeMeta(trade);
+      if (meta.preferredTf && ['M5', 'M15', 'H1', 'H4'].includes(meta.preferredTf)) return meta.preferredTf;
+      const oMs = new Date(trade?.opened_at || 0).getTime();
+      const cMs = new Date(trade?.closed_at || 0).getTime();
+      const durSec = Math.max(0, (cMs - oMs) / 1000);
+      if (durSec > 0 && durSec <= 7200) return 'M5';
+      if (durSec > 7200 && durSec <= 28800) return 'M15';
+      if (durSec >= 172800) return 'H4';
+      return 'H1';
+    }
+
     function normalizeBrokerSymbol(rawSym) {
       let s = String(rawSym || 'XAUUSD').toUpperCase().trim();
       s = s.replace(/(\.M|\.PRO|\.ECN|\.RAW|\.STD|\.MICRO|_SB|_ECN|#|\+)$/i, '').replace(/[^A-Z0-9]/g, '');
@@ -3352,10 +3394,6 @@
       return ['USTEC', 'NAS100', 'NDX100', 'US100', 'NASDAQ', 'US500', 'SPX500', 'SP500', 'US30', 'DJ30', 'WS30', 'GER40', 'DE40', 'DAX40', 'UK100', 'JP225'].includes(clean);
     }
 
-    /**
-     * Memparsing array candle asli yang dikirim EA MT5 (mendukung candlesByTf per timeframe ideal
-     * maupun format single-array candles lama)
-     */
     function extractMt5CandlesFromTrade(trade, tf) {
       const meta = parseTradeMeta(trade);
       const targetTf = String(tf || 'H1').toUpperCase();
@@ -3414,7 +3452,6 @@
       parsed.sort((a, b) => a.time - b.time);
 
       let finalCandles = parsed;
-      // Agregasi (resample) jika target timeframe lebih besar (misal H1 -> H4)
       if (targetSec > sourceSec) {
         const bucketMap = new Map();
         for (let i = 0; i < parsed.length; i++) {
@@ -3467,8 +3504,11 @@
     }
 
     /**
-     * Menghasilkan rangkaian candle dengan struktur pergerakan market yang alami,
-     * proporsional, dan bersih untuk seluruh pair/indeks tanpa distorsi tajam.
+- Menghasilkan candle sintetis berdasarkan selang waktu Entry & Exit:
+- - M5 menyimpan hingga 60 bar (5 jam): penuh tanpa jeda jika durasi <= 4 jam,
+- atau terpotong di sekitar titik Entry (30 bar) & Exit (30 bar) jika durasi > 4 jam.
+- - M15 menyimpan penuh jika <= 8 jam, atau terpotong di sekitar Entry & Exit jika > 8 jam.
+- - H1 & H4 mencakup penuh seluruh durasi transaksi.
      */
     function generateSyntheticCandles(trade, tf) {
       const cleanSymbol = normalizeBrokerSymbol(trade.symbol || 'EURUSD');
@@ -3491,40 +3531,24 @@
       const tick = Number((1 / Math.pow(10, precision)).toFixed(precision));
       const roundPrice = (val) => Number(Number(val).toFixed(precision));
 
-      const openDate = trade.opened_at ? new Date(trade.opened_at) : new Date(Date.now() - secPerBar * 55 * 1000);
-      const closeDate = trade.closed_at ? new Date(trade.closed_at) : new Date(openDate.getTime() + secPerBar * 18 * 1000);
+      const openDate = trade.opened_at ? new Date(trade.opened_at) : new Date(Date.now() - secPerBar * 20 * 1000);
+      const closeDate = trade.closed_at ? new Date(trade.closed_at) : new Date(openDate.getTime() + secPerBar * 12 * 1000);
 
-      const rawOpenSec = Number.isFinite(openDate.getTime()) ? Math.floor(openDate.getTime() / 1000) : Math.floor(Date.now() / 1000) - secPerBar * 55;
-      const rawCloseSec = Number.isFinite(closeDate.getTime()) ? Math.max(rawOpenSec + secPerBar * 3, Math.floor(closeDate.getTime() / 1000)) : rawOpenSec + secPerBar * 18;
+      const rawOpenSec = Number.isFinite(openDate.getTime()) ? Math.floor(openDate.getTime() / 1000) : Math.floor(Date.now() / 1000) - secPerBar * 20;
+      const rawCloseSec = Number.isFinite(closeDate.getTime()) ? Math.max(rawOpenSec + secPerBar * 2, Math.floor(closeDate.getTime() / 1000)) : rawOpenSec + secPerBar * 12;
 
       const entryTime = Math.floor(rawOpenSec / secPerBar) * secPerBar;
       const exitTime = Math.max(entryTime + secPerBar * 2, Math.floor(rawCloseSec / secPerBar) * secPerBar);
-
-      const tfBarBudget = tf === 'M5'
-        ? { pre: 62, post: 25, max: 100 }
-        : tf === 'M15'
-          ? { pre: 40, post: 20, max: 70 }
-          : tf === 'H4'
-            ? { pre: 30, post: 15, max: 55 }
-            : { pre: 38, post: 17, max: 65 };
-
-      const preBars = tfBarBudget.pre;
-      const postBars = tfBarBudget.post;
-      const startTime = entryTime - preBars * secPerBar;
-      const totalBars = Math.min(tfBarBudget.max, Math.max(preBars + postBars + 6, Math.round((exitTime - startTime) / secPerBar) + postBars));
-
-      const entryIdx = Math.max(2, Math.min(totalBars - 3, Math.round((entryTime - startTime) / secPerBar)));
-      const exitIdx = Math.max(entryIdx + 2, Math.min(totalBars - 2, Math.round((exitTime - startTime) / secPerBar)));
-      const tradeBars = Math.max(2, exitIdx - entryIdx);
+      const holdSec = Math.max(0, exitTime - entryTime);
 
       const tfScale = Math.sqrt(secPerBar / 3600);
       const defaultPct = isGold
         ? 0.0012
         : (is24hCfd ? 0.0014 : (isCrypto ? 0.0028 : (isJpy ? 0.0008 : 0.00075)));
       const defaultBarRange = anchorPrice * defaultPct * tfScale;
-
       const tradeMove = (hasEntry && hasExit) ? Math.abs(exitNum - entryNum) : 0;
-      const impliedBarRange = tradeMove > 0 ? (tradeMove / Math.sqrt(tradeBars)) * 0.65 : defaultBarRange;
+      const approxBars = Math.max(4, Math.round(holdSec / secPerBar));
+      const impliedBarRange = tradeMove > 0 ? (tradeMove / Math.sqrt(approxBars)) * 0.65 : defaultBarRange;
       const avgBarRange = Math.max(
         tick * 4,
         Math.min(defaultBarRange * 2.4, Math.max(defaultBarRange * 0.65, impliedBarRange))
@@ -3542,9 +3566,92 @@
       };
       const randNorm = () => (rand() + rand() + rand() - 1.5) * 1.15;
 
+      const buildSegmentCandles = (segStart, segEnd, pinTime, pinPrice, isExitSeg = false) => {
+        const count = Math.max(6, Math.round((segEnd - segStart) / secPerBar) + 1);
+        const closes = new Array(count);
+        const pinIdx = Math.max(1, Math.min(count - 2, Math.round((pinTime - segStart) / secPerBar)));
+        const baseAnchor = Number.isFinite(pinPrice) && pinPrice > 0 ? pinPrice : anchorPrice;
+
+        closes[0] = Math.max(tick * 5, roundPrice(baseAnchor + randNorm() * avgBarRange * 2.5));
+        closes[pinIdx] = roundPrice(baseAnchor);
+
+        for (let k = 1; k < pinIdx; k++) {
+          const rem = pinIdx - k;
+          const drift = (closes[pinIdx] - closes[k - 1]) / (rem + 1);
+          closes[k] = Math.max(tick * 5, roundPrice(closes[k - 1] + drift + randNorm() * avgBarRange * 0.68));
+        }
+
+        const postTarget = (!isExitSeg && hasExit) ? exitNum : closes[pinIdx];
+        for (let k = pinIdx + 1; k < count; k++) {
+          const pull = (postTarget - closes[k - 1]) * (isExitSeg ? 0.04 : 0.08);
+          closes[k] = Math.max(tick * 5, roundPrice(closes[k - 1] + pull + randNorm() * avgBarRange * 0.68));
+        }
+
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          const t = segStart + i * secPerBar;
+          const openPrice = i === 0 ? roundPrice(closes[0] - randNorm() * avgBarRange * 0.3) : closes[i - 1];
+          const closePrice = closes[i];
+          const bodyHigh = Math.max(openPrice, closePrice);
+          const bodyLow = Math.min(openPrice, closePrice);
+          const wickBudget = Math.max(tick * 2, avgBarRange * 0.45);
+          const highPrice = roundPrice(bodyHigh + wickBudget * (0.2 + rand() * 0.8));
+          const lowPrice = Math.max(tick, roundPrice(bodyLow - wickBudget * (0.2 + rand() * 0.8)));
+          out.push({
+            time: t,
+            open: openPrice,
+            high: Math.max(openPrice, closePrice, highPrice),
+            low: Math.min(openPrice, closePrice, lowPrice),
+            close: closePrice
+          });
+        }
+        return out;
+      };
+
+      // 1. Jika M5 dan selang waktu > 4 jam: potong menjadi 30 bar di sekitar Entry & 30 bar di sekitar Exit (total 60 bar = 5 jam)
+      if (tf === 'M5' && holdSec > 14400) {
+        const entryWin = buildSegmentCandles(entryTime - 15 * secPerBar, entryTime + 14 * secPerBar, entryTime, entryNum, false);
+        const exitWin = buildSegmentCandles(exitTime - 15 * secPerBar, exitTime + 14 * secPerBar, exitTime, exitNum, true);
+        const lastEntryT = entryWin[entryWin.length - 1].time;
+        return {
+          candles: [...entryWin, ...exitWin.filter((c) => c.time > lastEntryT)],
+          entryTime,
+          exitTime,
+          isSegmented: true
+        };
+      }
+
+      // 2. Jika M15 dan selang waktu > 8 jam: potong di sekitar Entry & Exit
+      if (tf === 'M15' && holdSec > 28800) {
+        const entryWin = buildSegmentCandles(entryTime - 12 * secPerBar, entryTime + 11 * secPerBar, entryTime, entryNum, false);
+        const exitWin = buildSegmentCandles(exitTime - 12 * secPerBar, exitTime + 11 * secPerBar, exitTime, exitNum, true);
+        const lastEntryT = entryWin[entryWin.length - 1].time;
+        return {
+          candles: [...entryWin, ...exitWin.filter((c) => c.time > lastEntryT)],
+          entryTime,
+          exitTime,
+          isSegmented: true
+        };
+      }
+
+      // 3. Selang waktu pendek (tersambung penuh): M5 maksimal 60 bar (5 jam), TF lain proporsional
+      const tfBarBudget = tf === 'M5'
+        ? { pre: 10, post: 6, max: 60 }
+        : tf === 'M15'
+          ? { pre: 16, post: 10, max: 64 }
+          : tf === 'H4'
+            ? { pre: 28, post: 12, max: 110 }
+            : { pre: 30, post: 14, max: 120 };
+
+      const startTime = entryTime - tfBarBudget.pre * secPerBar;
+      const rawTotalBars = Math.round((exitTime - startTime) / secPerBar) + tfBarBudget.post;
+      const totalBars = Math.min(tfBarBudget.max, Math.max(tfBarBudget.pre + tfBarBudget.post + 4, rawTotalBars));
+
+      const entryIdx = Math.max(2, Math.min(totalBars - 3, Math.round((entryTime - startTime) / secPerBar)));
+      const exitIdx = Math.max(entryIdx + 2, Math.min(totalBars - 2, Math.round((exitTime - startTime) / secPerBar)));
+
       const closes = new Array(totalBars);
-      const startDrift = randNorm() * avgBarRange * 4.5;
-      closes[0] = Math.max(tick * 5, roundPrice(anchorPrice + startDrift));
+      closes[0] = Math.max(tick * 5, roundPrice(anchorPrice + randNorm() * avgBarRange * 3.5));
       if (hasEntry) closes[entryIdx] = roundPrice(entryNum);
       if (hasExit) closes[exitIdx] = roundPrice(exitNum);
 
@@ -3587,23 +3694,15 @@
         const time = startTime + i * secPerBar;
         const barDate = new Date(time * 1000);
         const utcHour = barDate.getUTCHours();
-
         const sessionScale = (utcHour >= 7 && utcHour <= 19) ? 1.1 : 0.82;
-        const openPrice = i === 0
-          ? roundPrice(closes[0] - randNorm() * avgBarRange * 0.35)
-          : closes[i - 1];
+        const openPrice = i === 0 ? roundPrice(closes[0] - randNorm() * avgBarRange * 0.35) : closes[i - 1];
         const closePrice = closes[i];
-
         const bodyHigh = Math.max(openPrice, closePrice);
         const bodyLow = Math.min(openPrice, closePrice);
         const bodyLen = bodyHigh - bodyLow;
-
         const wickBudget = Math.max(tick * 2, avgBarRange * 0.45 * sessionScale);
-        const upperWick = wickBudget * (0.15 + rand() * 0.85) + bodyLen * (0.05 + rand() * 0.25);
-        const lowerWick = wickBudget * (0.15 + rand() * 0.85) + bodyLen * (0.05 + rand() * 0.25);
-
-        const highPrice = roundPrice(bodyHigh + upperWick);
-        const lowPrice = Math.max(tick, roundPrice(bodyLow - lowerWick));
+        const highPrice = roundPrice(bodyHigh + wickBudget * (0.15 + rand() * 0.85) + bodyLen * (0.05 + rand() * 0.25));
+        const lowPrice = Math.max(tick, roundPrice(bodyLow - wickBudget * (0.15 + rand() * 0.85) - bodyLen * (0.05 + rand() * 0.25)));
 
         candles.push({
           time,
@@ -3614,7 +3713,7 @@
         });
       }
 
-      return { candles, entryTime, exitTime };
+      return { candles, entryTime, exitTime, isSegmented: false };
     }
 
     function computeRsiSeries(candles, period = 14) {
@@ -3692,456 +3791,278 @@
             <div class="absolute bottom-3 left-3 right-3 sm:right-auto z-20 pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-slate-700/80 rounded-xl p-2.5 text-[11px] shadow-xl max-w-md">
               <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-800">
                 <span class="font-bold text-white flex items-center gap-1.5">
-                  <span class="px-1.5 py-0.5 rounded text-[10px] ${sideUp === 'BUY' ? 'bg-sky-500/20 text-sky-300' : 'bg-rose-500/20 text-rose-300'}">${escapeHtml(sideUp)}</span>
-                  <span>${escapeHtml(tvSym)} (${escapeHtml(tf)})</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${sideUp === 'BUY' ? 'bg-sky-500/20 text-sky-300' : 'bg-rose-500/20 text-rose-300'}">${escapeHtml(sideUp)}</span>
+                  <span>${escapeHtml(tvSym)}</span>
                 </span>
-                <button type="button" onclick="copyTradeCoordinatesToClipboard()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-600/70 text-[10px] font-semibold">Salin Level</button>
+                <span class="text-[10px] text-amber-300 font-semibold">Koordinat Eksekusi</span>
               </div>
-              <div class="grid grid-cols-2 gap-x-4 gap-y-1 num-mono">
-                <div><span class="text-sky-400 font-bold">Entry:</span> <span class="text-white">${escapeHtml(String(entryTxt))}</span></div>
-                <div><span class="text-rose-400 font-bold">Exit:</span> <span class="text-white">${escapeHtml(String(exitTxt))}</span></div>
-                <div><span class="text-rose-300 font-bold">SL:</span> <span class="text-slate-200">${escapeHtml(String(slTxt))}</span></div>
-                <div><span class="text-emerald-400 font-bold">TP:</span> <span class="text-slate-200">${escapeHtml(String(tpTxt))}</span></div>
-              </div>
-              <div class="mt-1.5 pt-1.5 border-t border-slate-800/80 text-[10px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
-                <span>Open: <strong class="text-white">${escapeHtml(openTxt)}</strong></span>
-                <span>Close: <strong class="text-white">${escapeHtml(closeTxt)}</strong></span>
+              <div class="grid grid-cols-2 gap-x-3 gap-y-1 num-mono">
+                <div class="text-sky-300"><strong>ENTRY:</strong> ${escapeHtml(String(entryTxt))}</div>
+                <div class="text-rose-300"><strong>EXIT:</strong> ${escapeHtml(String(exitTxt))}</div>
+                <div class="text-rose-400"><strong>SL:</strong> ${escapeHtml(String(slTxt))}</div>
+                <div class="text-emerald-400"><strong>TP:</strong> ${escapeHtml(String(tpTxt))}</div>
+                <div class="col-span-2 text-[10px] text-slate-400 pt-0.5 border-t border-slate-800/80">
+                  Open: <span class="text-slate-200">${escapeHtml(openTxt)}</span> &rarr; Close: <span class="text-slate-200">${escapeHtml(closeTxt)}</span>
+                </div>
               </div>
             </div>
           </div>
         `;
+        if (isForm) setText('form-chart-status', `TradingView Live (${tvSym}) + Overlay Koordinat`);
         return;
       }
-
-      const cacheKey = `${trade.id || trade.symbol}_${tf}_${trade.entry_price}_${trade.exit_price}_${trade.opened_at}_${trade.closed_at}`;
-      let chartData = marketCandleCache.get(cacheKey);
-      if (!chartData) {
-        const mt5Real = extractMt5CandlesFromTrade(trade, tf);
-        chartData = mt5Real || generateSyntheticCandles(trade, tf);
-        marketCandleCache.set(cacheKey, chartData);
-      }
-
-      const { candles, entryTime, exitTime, isRealMt5, sourceTf } = chartData;
-      const statusLabel = isRealMt5
-        ? `Data Candle Asli MT5 (${sourceTf || tf})`
-        : `Struktur Candle (${tf})`;
-      if (isForm) {
-        setText('form-chart-status', statusLabel);
-      } else {
-        const subEl = document.getElementById('replay-subtitle');
-        if (subEl) {
-          const baseSub = subEl.textContent.replace(/\s*•\s*(Data Candle Asli MT5|Struktur Candle)\s*\([^)]+\)/g, '');
-          subEl.textContent = `${baseSub} • ${statusLabel}`;
-        }
-      }
-
-      const meta = parseTradeMeta(trade);
-      const entry = Number(trade.entry_price) || 0;
-      const exit = Number(trade.exit_price) || 0;
-      const sl = Number(meta.sl) || 0;
-      const tp = Number(meta.tp) || 0;
-      const pricePrecision = getPricePrecisionForSymbol(trade.symbol, entry || candles[0]?.close || 1);
-      const minMove = Number((1 / Math.pow(10, pricePrecision)).toFixed(pricePrecision));
 
       if (typeof LightweightCharts === 'undefined') {
-        container.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-rose-300">Library chart gagal dimuat. Coba klik tombol TradingView di atas.</div>`;
+        container.innerHTML = '<div class="h-full flex items-center justify-center text-slate-400 text-xs">Library chart sedang dimuat...</div>';
         return;
+      }
+
+      if (!isForm) {
+        stopReplayPlayback();
       }
 
       container.innerHTML = '';
+      const mt5Extracted = extractMt5CandlesFromTrade(trade, tf);
+      const candlePack = mt5Extracted || generateSyntheticCandles(trade, tf);
+      const { candles, entryTime, exitTime } = candlePack;
+      const meta = parseTradeMeta(trade);
+      const entryPrice = Number(trade.entry_price) || 0;
+      const exitPrice = Number(trade.exit_price) || 0;
+      const slPrice = Number(meta.sl) || 0;
+      const tpPrice = Number(meta.tp) || 0;
+      const isProfitTrade = (Number(trade.pnl) || 0) >= 0;
+
+      if (isForm) {
+        if (mt5Extracted) {
+          setText('form-chart-status', `Candle Asli MT5 • ${tf} (${candles.length} bar)`);
+        } else {
+          const segNote = candlePack.isSegmented ? ' • Terpotong Entry & Exit (60 bar)' : '';
+          setText('form-chart-status', `Simulasi Struktur Harga (${tf}${segNote})`);
+        }
+      }
+
+      const rsiData = computeRsiSeries(candles, 14);
+      const { kLine, dLine } = computeStochasticSeries(candles, 9, 3, 3);
+
       const chart = LightweightCharts.createChart(container, {
-        width: container.clientWidth || 640,
-        height: container.clientHeight || 420,
+        width: container.clientWidth || 600,
+        height: container.clientHeight || 400,
         layout: {
-          background: { type: 'solid', color: pal.chartBg },
-          textColor: pal.chartText,
-          fontSize: 11
+          background: { color: pal.chartBg },
+          textColor: pal.chartText
         },
         grid: {
           vertLines: { color: pal.grid },
           horzLines: { color: pal.grid }
         },
-        crosshair: {
-          mode: LightweightCharts.CrosshairMode.Normal,
-          vertLine: {
-            color: '#38bdf8',
-            width: 1,
-            style: 2,
-            labelVisible: true
-          },
-          horzLine: {
-            color: '#94a3b8',
-            width: 1,
-            style: 2,
-            labelVisible: true
-          }
+        leftPriceScale: {
+          visible: true,
+          borderColor: pal.grid
         },
         rightPriceScale: {
-          borderColor: pal.grid,
-          scaleMargins: {
-            top: 0.08,
-            bottom: (showRsiIndicator || showStochIndicator) ? 0.34 : 0.08
-          }
+          visible: true,
+          borderColor: pal.grid
         },
         timeScale: {
-          borderColor: pal.grid,
           timeVisible: true,
           secondsVisible: false,
-          rightOffset: 4,
-          barSpacing: 8,
-          minBarSpacing: 2
+          borderColor: pal.grid
+        },
+        crosshair: {
+          mode: LightweightCharts.CrosshairMode.Normal,
+          vertLine: { visible: false },
+          horzLine: {
+            color: pal.tick,
+            width: 1,
+            style: LightweightCharts.LineStyle.Dashed
+          }
         }
       });
 
       const candleSeries = chart.addCandlestickSeries({
+        priceScaleId: 'right',
         upColor: pal.candleUp,
         downColor: pal.candleDown,
         borderUpColor: pal.candleUpBorder,
         borderDownColor: pal.candleDownBorder,
         wickUpColor: pal.wickColor,
-        wickDownColor: pal.wickColor,
-        priceFormat: {
-          type: 'price',
-          precision: pricePrecision,
-          minMove
-        }
+        wickDownColor: pal.wickColor
       });
 
-      const rsiData = computeRsiSeries(candles, 14);
-      const { kLine, dLine } = computeStochasticSeries(candles, 9, 3, 3);
-      const rsiMap = new Map(rsiData.map((d) => [d.time, d.value]));
-      const kMap = new Map(kLine.map((d) => [d.time, d.value]));
-      const dMap = new Map(dLine.map((d) => [d.time, d.value]));
+      // Seri koordinat khusus agar titik Entry & Exit tepat berada di harga dan waktu eksekusi
+      const coordPointSeries = chart.addLineSeries({
+        priceScaleId: 'right',
+        color: 'rgba(0, 0, 0, 0)',
+        lineWidth: 0,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        crosshairMarkerVisible: false
+      });
 
-      let oscRefSeries = null;
+      // Seri sumbu kiri khusus label garis putus-putus SL (merah) & TP (hijau)
+      const leftRefSeries = chart.addLineSeries({
+        priceScaleId: 'left',
+        color: 'rgba(0, 0, 0, 0)',
+        lineWidth: 0,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        crosshairMarkerVisible: false
+      });
+
+      // Sinkronkan skala harga sumbu kiri dengan sumbu kanan agar garis SL & TP sejajar presisi
+      if (candles.length) {
+        const minPrice = Math.min(...candles.map((c) => c.low), entryPrice || Infinity, exitPrice || Infinity, slPrice || Infinity, tpPrice || Infinity);
+        const maxPrice = Math.max(...candles.map((c) => c.high), entryPrice || -Infinity, exitPrice || -Infinity, slPrice || -Infinity, tpPrice || -Infinity);
+        leftRefSeries.setData([
+          { time: candles[0].time, value: minPrice },
+          { time: candles[candles.length - 1].time, value: maxPrice }
+        ]);
+      }
+
+      // Garis putus-putus Entry & Exit dengan nilai di sumbu kanan
+      if (entryPrice > 0) {
+        candleSeries.createPriceLine({
+          price: entryPrice,
+          color: 'rgba(37, 99, 235, 0.58)',
+          lineWidth: 1,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          axisLabelVisible: true,
+          title: 'ENTRY'
+        });
+      }
+      if (exitPrice > 0) {
+        candleSeries.createPriceLine({
+          price: exitPrice,
+          color: isProfitTrade ? 'rgba(16, 185, 129, 0.58)' : 'rgba(220, 38, 38, 0.58)',
+          lineWidth: 1,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          axisLabelVisible: true,
+          title: 'EXIT'
+        });
+      }
+
+      // Garis putus-putus SL (merah) & TP (hijau) dengan nilai di sumbu kiri
+      if (slPrice > 0) {
+        leftRefSeries.createPriceLine({
+          price: slPrice,
+          color: 'rgba(220, 38, 38, 0.78)',
+          lineWidth: 1,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          axisLabelVisible: true,
+          title: 'SL'
+        });
+      }
+      if (tpPrice > 0) {
+        leftRefSeries.createPriceLine({
+          price: tpPrice,
+          color: 'rgba(16, 185, 129, 0.78)',
+          lineWidth: 1,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          axisLabelVisible: true,
+          title: 'TP'
+        });
+      }
+
       let rsiSeries = null;
       let kSeries = null;
       let dSeries = null;
 
       if (showRsiIndicator) {
         rsiSeries = chart.addLineSeries({
-          priceScaleId: 'osc',
           color: pal.rsiColor,
           lineWidth: 1.5,
-          priceLineVisible: false,
-          lastValueVisible: false
+          priceScaleId: 'osc',
+          title: 'RSI(14)'
         });
-        oscRefSeries = rsiSeries;
       }
       if (showStochIndicator) {
         kSeries = chart.addLineSeries({
-          priceScaleId: 'osc',
           color: pal.stochKColor,
-          lineWidth: 1.5,
-          priceLineVisible: false,
-          lastValueVisible: false
+          lineWidth: 1.3,
+          priceScaleId: 'osc',
+          title: '%K'
         });
         dSeries = chart.addLineSeries({
-          priceScaleId: 'osc',
           color: pal.stochDColor,
-          lineWidth: 1.2,
-          lineStyle: 2,
-          priceLineVisible: false,
-          lastValueVisible: false
+          lineWidth: 1.3,
+          priceScaleId: 'osc',
+          title: '%D'
         });
-        if (!oscRefSeries) oscRefSeries = kSeries;
       }
-
-      if (oscRefSeries) {
+      if (showRsiIndicator || showStochIndicator) {
         chart.priceScale('osc').applyOptions({
-          scaleMargins: { top: 0.72, bottom: 0.03 },
-          borderColor: pal.grid
+          scaleMargins: { top: 0.76, bottom: 0.02 },
+          borderVisible: false
+        });
+        candleSeries.priceScale().applyOptions({
+          scaleMargins: { top: 0.06, bottom: 0.27 }
+        });
+        leftRefSeries.priceScale().applyOptions({
+          scaleMargins: { top: 0.06, bottom: 0.27 }
         });
       }
 
-      if (entry > 0) {
-        candleSeries.createPriceLine({ price: entry, color: 'rgba(96, 165, 250, 0.72)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'ENTRY' });
-      }
-      if (exit > 0) {
-        candleSeries.createPriceLine({ price: exit, color: 'rgba(248, 113, 113, 0.72)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'EXIT' });
-      }
-      if (sl > 0) {
-        candleSeries.createPriceLine({ price: sl, color: 'rgba(225, 112, 128, 0.65)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'SL' });
-      }
-      if (tp > 0) {
-        candleSeries.createPriceLine({ price: tp, color: 'rgba(74, 184, 146, 0.65)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'TP' });
-      }
+      const applyBarSlice = (barCount) => {
+        const safeCount = Math.max(1, Math.min(candles.length, barCount));
+        const slicedCandles = candles.slice(0, safeCount);
+        const lastTime = slicedCandles[slicedCandles.length - 1].time;
 
-      const overlay = document.createElement('div');
-      overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:30;overflow:hidden;';
-      container.appendChild(overlay);
+        candleSeries.setData(slicedCandles);
 
-      const oscHudLayer = document.createElement('div');
-      oscHudLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:35;overflow:hidden;';
-      container.appendChild(oscHudLayer);
-
-      let activeCrosshairTime = entryTime;
-      let visibleCandlesCount = candles.length;
-
-      const renderOscCrosshairDots = (targetTime) => {
-        oscHudLayer.innerHTML = '';
-        if (!oscRefSeries || (!showRsiIndicator && !showStochIndicator)) return;
-        const x = chart.timeScale().timeToCoordinate(targetTime);
-        if (x === null || isNaN(x)) return;
-
-        const cWidth = container.clientWidth || 640;
-        const placeLeft = x > cWidth - 150;
-        const labelX = placeLeft ? Math.max(6, x - 118) : x + 8;
-
-        const items = [];
-        if (showRsiIndicator && rsiMap.has(targetTime)) {
-          const v = rsiMap.get(targetTime);
-          const y = oscRefSeries.priceToCoordinate(v);
-          if (y !== null && !isNaN(y)) items.push({ y, text: `RSI ${v.toFixed(1)}`, dotBg: '#38bdf8' });
+        // Titik koordinat Entry & Exit yang mencolok tepat di posisi harga & bar eksekusi
+        const coordPoints = [];
+        const markers = [];
+        if (entryTime <= lastTime && entryPrice > 0) {
+          coordPoints.push({ time: entryTime, value: entryPrice });
+          markers.push({
+            time: entryTime,
+            position: 'inBar',
+            color: '#2563eb',
+            shape: 'circle',
+            size: 2.3,
+            text: `● ENTRY ${entryPrice}`
+          });
         }
-        if (showStochIndicator && kMap.has(targetTime)) {
-          const kv = kMap.get(targetTime);
-          const dv = dMap.get(targetTime);
-          const y = oscRefSeries.priceToCoordinate(kv);
-          if (y !== null && !isNaN(y)) {
-            items.push({
-              y,
-              text: `Stoch ${kv.toFixed(0)}/${dv !== undefined ? dv.toFixed(0) : '-'}`,
-              dotBg: '#f59e0b'
-            });
+        if (exitTime <= lastTime && exitPrice > 0) {
+          if (!coordPoints.length || coordPoints[0].time !== exitTime) {
+            coordPoints.push({ time: exitTime, value: exitPrice });
           }
+          markers.push({
+            time: exitTime,
+            position: 'inBar',
+            color: isProfitTrade ? '#10b981' : '#dc2626',
+            shape: 'circle',
+            size: 2.3,
+            text: `● EXIT ${exitPrice}`
+          });
         }
+        coordPoints.sort((a, b) => a.time - b.time);
+        coordPointSeries.setData(coordPoints);
 
-        items.sort((a, b) => a.y - b.y);
-        let lastTop = -999;
-        items.forEach((it) => {
-          const dot = document.createElement('div');
-          dot.style.cssText = `position:absolute;left:${x - 4}px;top:${it.y - 4}px;width:8px;height:8px;border-radius:9999px;background:${it.dotBg};border:1.5px solid #fff;`;
-          oscHudLayer.appendChild(dot);
-
-          let pillTop = it.y - 10;
-          if (Math.abs(pillTop - lastTop) < 18) pillTop = lastTop + 18;
-          lastTop = pillTop;
-
-          const pill = document.createElement('div');
-          pill.className = 'px-1.5 py-0.5 rounded bg-slate-900/90 text-white text-[10px] font-bold num-mono border border-slate-600/70 shadow';
-          pill.style.cssText = `position:absolute;left:${labelX}px;top:${pillTop}px;white-space:nowrap;`;
-          pill.textContent = it.text;
-          oscHudLayer.appendChild(pill);
-        });
-      };
-
-      chart.subscribeCrosshairMove((param) => {
-        activeCrosshairTime = param && param.time ? param.time : entryTime;
-        renderOscCrosshairDots(activeCrosshairTime);
-      });
-
-      const drawZoneBoxes = () => {
-        overlay.innerHTML = '';
-        const slice = candles.slice(0, visibleCandlesCount);
-        if (!slice.length) return;
-        const lastVisibleTime = slice[slice.length - 1].time;
-        const hasReachedEntry = lastVisibleTime >= entryTime;
-        const hasReachedExit = lastVisibleTime >= exitTime;
-
-        const cWidth = container.clientWidth || 640;
-        const cHeight = container.clientHeight || 420;
-        const chartRightEdge = Math.max(120, cWidth - 64);
-        const chartBottomEdge = Math.max(100, cHeight - 28);
-
-        let x1Raw = chart.timeScale().timeToCoordinate(entryTime);
-        let x2Raw = hasReachedExit ? chart.timeScale().timeToCoordinate(exitTime) : chart.timeScale().timeToCoordinate(lastVisibleTime);
-
-        if (x1Raw === null && slice.length) {
-          x1Raw = entryTime <= slice[0].time ? 24 : chartRightEdge - 24;
-        }
-        if (x2Raw === null && slice.length) {
-          x2Raw = chartRightEdge - 24;
-        }
-
-        const yEntry = entry > 0 ? candleSeries.priceToCoordinate(entry) : null;
-        const yExit = exit > 0 ? candleSeries.priceToCoordinate(exit) : null;
-        const ySl = sl > 0 ? candleSeries.priceToCoordinate(sl) : null;
-        const yTp = tp > 0 ? candleSeries.priceToCoordinate(tp) : null;
-
-        const xStart = x1Raw !== null ? x1Raw : 64;
-        const xEnd = x2Raw !== null ? x2Raw : chartRightEdge - 64;
-        const leftX = Math.max(8, Math.min(xStart, xEnd));
-        const rightX = Math.min(chartRightEdge - 6, Math.max(xStart, xEnd));
-        const width = Math.max(36, rightX - leftX);
-
-        // Garis putus-putus horizontal penuh melintasi grafik
-        const addDashedHLine = (yVal, borderColor, labelText, badgeBg) => {
-          if (yVal === null || isNaN(yVal) || yVal < 4 || yVal > chartBottomEdge) return;
-          const hLine = document.createElement('div');
-          hLine.style.cssText = `position:absolute;left:0;top:${yVal}px;width:${chartRightEdge}px;height:0;border-top:1.5px dashed ${borderColor};opacity:0.9;`;
-          overlay.appendChild(hLine);
-
-          if (labelText) {
-            const lbl = document.createElement('div');
-            lbl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold num-mono text-white shadow';
-            lbl.style.cssText = `position:absolute;left:6px;top:${Math.max(4, yVal - 15)}px;background:${badgeBg};`;
-            lbl.textContent = labelText;
-            overlay.appendChild(lbl);
-          }
-        };
-
-        // Garis putus-putus vertikal penuh untuk waktu Open & Close
-        const addDashedVLine = (xVal, borderColor, timeLabel, badgeBg) => {
-          if (xVal === null || isNaN(xVal) || xVal < 4 || xVal > chartRightEdge - 4) return;
-          const vLine = document.createElement('div');
-          vLine.style.cssText = `position:absolute;left:${xVal}px;top:0;width:0;height:${chartBottomEdge}px;border-left:1.5px dashed ${borderColor};opacity:0.88;`;
-          overlay.appendChild(vLine);
-
-          if (timeLabel) {
-            const tTag = document.createElement('div');
-            tTag.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold num-mono text-white shadow border border-white/25';
-            tTag.style.cssText = `position:absolute;left:${Math.max(4, Math.min(chartRightEdge - 92, xVal - 42))}px;top:${Math.max(8, chartBottomEdge - 22)}px;background:${badgeBg};white-space:nowrap;`;
-            tTag.textContent = timeLabel;
-            overlay.appendChild(tTag);
-          }
-        };
-
-        const addBox = (yA, yB, bg, border) => {
-          if (yA === null || yB === null || isNaN(yA) || isNaN(yB)) return;
-          const top = Math.min(yA, yB);
-          const height = Math.max(10, Math.abs(yB - yA));
-          const div = document.createElement('div');
-          div.style.cssText = `position:absolute;left:${leftX}px;top:${top}px;width:${width}px;height:${height}px;background:${bg};border:1px solid ${border};border-radius:4px;`;
-          overlay.appendChild(div);
-        };
-
-        addDashedHLine(yEntry, '#3b82f6', entry > 0 ? `ENTRY ${entry}` : '', 'rgba(37, 99, 235, 0.9)');
-        addDashedHLine(yExit, '#e11d48', exit > 0 ? `EXIT ${exit}` : '', 'rgba(225, 29, 72, 0.9)');
-        addDashedHLine(ySl, '#fb7185', sl > 0 ? `SL ${sl}` : '', 'rgba(190, 18, 60, 0.85)');
-        addDashedHLine(yTp, '#34d399', tp > 0 ? `TP ${tp}` : '', 'rgba(5, 150, 105, 0.85)');
-
-        const openShort = trade.opened_at
-          ? new Date(trade.opened_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-          : '';
-        const closeShort = trade.closed_at
-          ? new Date(trade.closed_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-          : '';
-
-        if (hasReachedEntry) {
-          addDashedVLine(x1Raw, '#3b82f6', openShort ? `OPEN ${openShort}` : 'OPEN', 'rgba(37, 99, 235, 0.92)');
-          addBox(yEntry, yTp, 'rgba(69, 168, 135, 0.14)', 'rgba(69, 168, 135, 0.45)');
-          addBox(yEntry, ySl, 'rgba(207, 110, 124, 0.14)', 'rgba(207, 110, 124, 0.45)');
-          if (hasReachedExit) {
-            addDashedVLine(x2Raw, '#e11d48', closeShort ? `CLOSE ${closeShort}` : 'CLOSE', 'rgba(225, 29, 72, 0.92)');
-            addBox(yEntry, yExit, 'rgba(96, 165, 250, 0.10)', 'rgba(96, 165, 250, 0.40)');
-          }
-        }
-
-        if (hasReachedEntry && x1Raw !== null && yEntry !== null && !isNaN(yEntry)) {
-          const clampedX1 = Math.max(10, Math.min(chartRightEdge - 10, x1Raw));
-          const entryDot = document.createElement('div');
-          entryDot.style.cssText = `position:absolute;left:${clampedX1 - 7}px;top:${yEntry - 7}px;width:14px;height:14px;border-radius:9999px;background:#3b82f6;border:2.5px solid #ffffff;box-shadow:0 0 8px rgba(59,130,246,0.75);`;
-          overlay.appendChild(entryDot);
-
-          const entryPin = document.createElement('div');
-          entryPin.className = 'px-1.5 py-0.5 rounded bg-blue-600/90 text-white text-[10px] font-bold num-mono shadow border border-blue-200/80';
-          entryPin.style.cssText = `position:absolute;left:${Math.max(4, clampedX1 - 54)}px;top:${yEntry - 10}px;`;
-          entryPin.textContent = 'ENTRY';
-          overlay.appendChild(entryPin);
-        }
-
-        if (hasReachedExit && x2Raw !== null && yExit !== null && !isNaN(yExit)) {
-          const clampedX2 = Math.max(10, Math.min(chartRightEdge - 10, x2Raw));
-          const exitDot = document.createElement('div');
-          exitDot.style.cssText = `position:absolute;left:${clampedX2 - 7}px;top:${yExit - 7}px;width:14px;height:14px;border-radius:9999px;background:#e11d48;border:2.5px solid #ffffff;box-shadow:0 0 8px rgba(225,29,72,0.75);`;
-          overlay.appendChild(exitDot);
-
-          const exitPin = document.createElement('div');
-          exitPin.className = 'px-1.5 py-0.5 rounded bg-rose-600/90 text-white text-[10px] font-bold num-mono shadow border border-rose-200/80';
-          exitPin.style.cssText = `position:absolute;left:${Math.min(chartRightEdge - 42, clampedX2 + 12)}px;top:${yExit - 10}px;`;
-          exitPin.textContent = 'EXIT';
-          overlay.appendChild(exitPin);
-        }
-
-        renderOscCrosshairDots(activeCrosshairTime);
-      };
-
-      const applyVisibleBarSlice = (count, shouldFit = false) => {
-        visibleCandlesCount = Math.max(1, Math.min(candles.length, count));
-        const slice = candles.slice(0, visibleCandlesCount);
-        const lastTime = slice[slice.length - 1].time;
-        candleSeries.setData(slice);
+        markers.sort((a, b) => a.time - b.time);
+        candleSeries.setMarkers(markers);
 
         if (rsiSeries) {
-          rsiSeries.setData(rsiData.filter((d) => d.time <= lastTime));
+          rsiSeries.setData(rsiData.filter((pt) => pt.time <= lastTime));
         }
-        if (kSeries) {
-          kSeries.setData(kLine.filter((d) => d.time <= lastTime));
-        }
-        if (dSeries) {
-          dSeries.setData(dLine.filter((d) => d.time <= lastTime));
+        if (kSeries && dSeries) {
+          kSeries.setData(kLine.filter((pt) => pt.time <= lastTime));
+          dSeries.setData(dLine.filter((pt) => pt.time <= lastTime));
         }
 
         if (!isForm) {
-          replayState.currentIndex = visibleCandlesCount;
-          const slider = document.getElementById('replay-bar-slider');
-          if (slider) {
-            slider.max = String(candles.length);
-            slider.value = String(visibleCandlesCount);
-          }
-          setText('replay-bar-counter', `${visibleCandlesCount} / ${candles.length}`);
+          updateReplayUiProgress(safeCount, candles.length);
         }
-
-        const markers = [];
-        if (entry > 0 && lastTime >= entryTime) {
-          markers.push({
-            time: entryTime,
-            position: (trade.side || 'BUY').toUpperCase() === 'BUY' ? 'belowBar' : 'aboveBar',
-            color: '#2563eb',
-            shape: 'circle',
-            text: 'ENTRY'
-          });
-        }
-        if (exit > 0 && lastTime >= exitTime) {
-          markers.push({
-            time: exitTime,
-            position: (trade.side || 'BUY').toUpperCase() === 'BUY' ? 'aboveBar' : 'belowBar',
-            color: '#dc2626',
-            shape: 'circle',
-            text: 'EXIT'
-          });
-        }
-        candleSeries.setMarkers(markers);
-        if (shouldFit) {
-          const totalLen = candles.length;
-          const entryIdx = candles.findIndex((c) => c.time >= entryTime);
-          const exitIdx = candles.findIndex((c) => c.time >= exitTime);
-          const containerW = container.clientWidth || 640;
-
-          if (totalLen <= 105) {
-            // Pas-kan seluruh bar yang tersedia agar langsung proporsional tanpa perlu scroll horizontal
-            const idealSpacing = Math.max(4, Math.min(14, (containerW - 76) / Math.max(20, totalLen + 4)));
-            chart.timeScale().applyOptions({ barSpacing: idealSpacing, rightOffset: 3 });
-            chart.timeScale().setVisibleLogicalRange({
-              from: -1,
-              to: totalLen + 2
-            });
-          } else if (entryIdx >= 0 && exitIdx >= entryIdx) {
-            const tradeSpan = Math.max(6, exitIdx - entryIdx);
-            const leftPad = Math.max(18, Math.round(tradeSpan * 1.1));
-            const rawFrom = Math.max(0, entryIdx - leftPad);
-            const rightBars = Math.max(12, Math.round((exitIdx - rawFrom) * 0.35));
-            const rawTo = Math.min(totalLen + 2, exitIdx + rightBars);
-            const visibleCount = Math.max(25, rawTo - rawFrom);
-            const idealSpacing = Math.max(4, Math.min(13, (containerW - 76) / visibleCount));
-            chart.timeScale().applyOptions({ barSpacing: idealSpacing, rightOffset: 3 });
-            chart.timeScale().setVisibleLogicalRange({
-              from: rawFrom,
-              to: rawTo
-            });
-          } else {
-            chart.timeScale().fitContent();
-          }
-        }
-        drawZoneBoxes();
       };
 
-      if (!isForm) {
-        stopReplayPlayback();
+      if (isForm) {
+        applyBarSlice(candles.length);
+        chart.timeScale().fitContent();
+      } else {
         replayState.fullCandles = candles;
         replayState.entryTime = entryTime;
         replayState.exitTime = exitTime;
+        replayState.currentIndex = candles.length;
         replayState.chart = chart;
         replayState.candleSeries = candleSeries;
         replayState.rsiSeries = rsiSeries;
@@ -4150,48 +4071,31 @@
         replayState.rsiData = rsiData;
         replayState.kLine = kLine;
         replayState.dLine = dLine;
-        replayState.applySliceFn = applyVisibleBarSlice;
+        replayState.applySliceFn = applyBarSlice;
+
+        applyBarSlice(candles.length);
+        chart.timeScale().fitContent();
       }
 
-      applyVisibleBarSlice(candles.length, true);
-      requestAnimationFrame(drawZoneBoxes);
-      setTimeout(drawZoneBoxes, 120);
-
-      let zoneRafPending = false;
-      const scheduleZoneRedraw = () => {
-        if (zoneRafPending) return;
-        zoneRafPending = true;
-        requestAnimationFrame(() => {
-          zoneRafPending = false;
-          drawZoneBoxes();
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          if (container.clientWidth > 0 && container.clientHeight > 0) {
+            chart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
+          }
         });
-      };
-
-      chart.timeScale().subscribeVisibleLogicalRangeChange(scheduleZoneRedraw);
-      if (chart.timeScale().subscribeVisibleTimeRangeChange) {
-        chart.timeScale().subscribeVisibleTimeRangeChange(scheduleZoneRedraw);
+        ro.observe(container);
       }
-      if (chart.timeScale().subscribeSizeChange) {
-        chart.timeScale().subscribeSizeChange(scheduleZoneRedraw);
-      }
-      ['wheel', 'pointermove', 'pointerup', 'touchmove', 'touchend'].forEach((evtName) => {
-        container.addEventListener(evtName, scheduleZoneRedraw, { passive: true });
-      });
     }
 
     // ==================== KONTROL INTERAKTIF BAR REPLAY ====================
-    function updateReplayPlayButtonUi() {
-      const btn = document.getElementById('btn-replay-play');
-      const icon = document.getElementById('icon-replay-play');
-      const lbl = document.getElementById('label-replay-play');
-      if (lbl) lbl.textContent = replayState.isPlaying ? 'Pause' : 'Play';
-      if (icon) icon.setAttribute('data-lucide', replayState.isPlaying ? 'pause' : 'play');
-      if (btn) {
-        btn.className = replayState.isPlaying
-          ? 'px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold flex items-center gap-1 shadow-sm'
-          : 'px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold flex items-center gap-1 shadow-sm';
+    function updateReplayUiProgress(currentBar, totalBars) {
+      const slider = document.getElementById('replay-bar-slider');
+      if (slider) {
+        slider.min = '1';
+        slider.max = String(Math.max(1, totalBars));
+        slider.value = String(currentBar);
       }
-      refreshIcons();
+      setText('replay-bar-counter', `${currentBar} / ${totalBars}`);
     }
 
     function stopReplayPlayback() {
@@ -4200,81 +4104,84 @@
         clearInterval(replayState.timerId);
         replayState.timerId = null;
       }
-      updateReplayPlayButtonUi();
+      const icon = document.getElementById('icon-replay-play');
+      const lbl = document.getElementById('label-replay-play');
+      if (icon) icon.setAttribute('data-lucide', 'play');
+      if (lbl) lbl.textContent = 'Play';
+      refreshIcons();
     }
 
     function toggleReplayPlayback() {
-      if (!replayState.applySliceFn || !replayState.fullCandles.length) return;
+      if (!replayState.fullCandles.length || !replayState.applySliceFn) return;
       if (replayState.isPlaying) {
         stopReplayPlayback();
         return;
       }
 
       if (replayState.currentIndex >= replayState.fullCandles.length) {
-        replayJumpToEntry();
+        const entryIdx = replayState.fullCandles.findIndex((c) => c.time >= replayState.entryTime);
+        replayState.currentIndex = entryIdx > 2 ? entryIdx - 2 : 1;
+        replayState.applySliceFn(replayState.currentIndex);
       }
 
       replayState.isPlaying = true;
-      updateReplayPlayButtonUi();
+      const icon = document.getElementById('icon-replay-play');
+      const lbl = document.getElementById('label-replay-play');
+      if (icon) icon.setAttribute('data-lucide', 'pause');
+      if (lbl) lbl.textContent = 'Pause';
+      refreshIcons();
+
       replayState.timerId = setInterval(() => {
-        if (!replayState.isPlaying) return;
         if (replayState.currentIndex >= replayState.fullCandles.length) {
           stopReplayPlayback();
           return;
         }
-        replayState.applySliceFn(replayState.currentIndex + 1, false);
+        replayState.currentIndex += 1;
+        replayState.applySliceFn(replayState.currentIndex);
       }, replayState.speedMs);
     }
 
     function replayStepBar(delta) {
-      if (!replayState.applySliceFn || !replayState.fullCandles.length) return;
+      if (!replayState.fullCandles.length || !replayState.applySliceFn) return;
       stopReplayPlayback();
-      const nextIdx = Math.max(1, Math.min(replayState.fullCandles.length, replayState.currentIndex + delta));
-      replayState.applySliceFn(nextIdx, false);
-    }
-
-    function onReplaySliderChange(val) {
-      if (!replayState.applySliceFn || !replayState.fullCandles.length) return;
-      stopReplayPlayback();
-      const idx = parseInt(val, 10) || 1;
-      replayState.applySliceFn(idx, false);
+      replayState.currentIndex = Math.max(1, Math.min(replayState.fullCandles.length, replayState.currentIndex + delta));
+      replayState.applySliceFn(replayState.currentIndex);
     }
 
     function replayJumpToEntry() {
-      if (!replayState.applySliceFn || !replayState.fullCandles.length) return;
+      if (!replayState.fullCandles.length || !replayState.applySliceFn) return;
       stopReplayPlayback();
       const entryIdx = replayState.fullCandles.findIndex((c) => c.time >= replayState.entryTime);
-      const targetIdx = entryIdx >= 0 ? entryIdx : Math.max(0, Math.floor(replayState.fullCandles.length * 0.5));
-      const startCount = Math.min(replayState.fullCandles.length, targetIdx + 1);
-      replayState.applySliceFn(startCount, false);
-
-      if (replayState.chart && replayState.chart.timeScale) {
-        const halfWindow = 22;
-        replayState.chart.timeScale().setVisibleLogicalRange({
-          from: targetIdx - halfWindow,
-          to: targetIdx + halfWindow
-        });
-      }
+      replayState.currentIndex = entryIdx > 2 ? entryIdx - 2 : Math.max(1, entryIdx + 1);
+      replayState.applySliceFn(replayState.currentIndex);
     }
 
     function replayShowAllBars() {
-      if (!replayState.applySliceFn || !replayState.fullCandles.length) return;
+      if (!replayState.fullCandles.length || !replayState.applySliceFn) return;
       stopReplayPlayback();
-      replayState.applySliceFn(replayState.fullCandles.length, true);
+      replayState.currentIndex = replayState.fullCandles.length;
+      replayState.applySliceFn(replayState.currentIndex);
+      if (replayState.chart) replayState.chart.timeScale().fitContent();
+    }
+
+    function onReplaySliderChange(val) {
+      if (!replayState.fullCandles.length || !replayState.applySliceFn) return;
+      stopReplayPlayback();
+      replayState.currentIndex = Math.max(1, Math.min(replayState.fullCandles.length, parseInt(val, 10) || 1));
+      replayState.applySliceFn(replayState.currentIndex);
     }
 
     function updateReplaySpeed(msVal) {
-      const parsed = parseInt(msVal, 10);
-      replayState.speedMs = !isNaN(parsed) && parsed > 0 ? parsed : 420;
+      replayState.speedMs = Math.max(50, parseInt(msVal, 10) || 420);
       if (replayState.isPlaying) {
         stopReplayPlayback();
         toggleReplayPlayback();
       }
     }
 
-    function toggleChartIndicator(which) {
-      if (which === 'rsi') showRsiIndicator = !showRsiIndicator;
-      if (which === 'stoch') showStochIndicator = !showStochIndicator;
+    function toggleChartIndicator(ind) {
+      if (ind === 'rsi') showRsiIndicator = !showRsiIndicator;
+      if (ind === 'stoch') showStochIndicator = !showStochIndicator;
       if (!document.getElementById('trade-modal')?.classList.contains('hidden')) refreshFormChartNow();
       if (!document.getElementById('replay-modal')?.classList.contains('hidden') && activeReplayTrade) {
         renderTradeChartIntoContainer('tv-replay-container', activeReplayTrade, replayChartTf);
@@ -4284,169 +4191,88 @@
     function toggleTradingViewEmbed(target) {
       if (target === 'form') {
         useTvEmbedForm = !useTvEmbedForm;
-        const btn = document.getElementById('btn-tv-form');
-        if (btn) {
-          btn.textContent = useTvEmbedForm ? 'Chart Koordinat' : 'TradingView';
-          btn.className = useTvEmbedForm
-            ? 'px-2.5 py-1 rounded-lg bg-teal-500/20 text-emerald-300 border border-teal-500/40 font-semibold'
-            : 'px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 font-semibold';
-        }
         refreshFormChartNow();
       } else {
         useTvEmbedReplay = !useTvEmbedReplay;
-        const btn = document.getElementById('btn-tv-replay');
-        if (btn) {
-          btn.textContent = useTvEmbedReplay ? 'Chart Koordinat' : 'TradingView';
-          btn.className = useTvEmbedReplay
-            ? 'px-2.5 py-1 rounded-lg bg-teal-500/20 text-emerald-300 border border-teal-500/40 font-semibold'
-            : 'px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 font-semibold';
-        }
         if (activeReplayTrade) renderTradeChartIntoContainer('tv-replay-container', activeReplayTrade, replayChartTf);
       }
     }
 
-    function copyTradeCoordinatesToClipboard() {
-      const trade = (!document.getElementById('replay-modal')?.classList.contains('hidden') && activeReplayTrade)
-        ? activeReplayTrade
-        : buildDraftTradeFromForm();
-      const meta = parseTradeMeta(trade);
-      const summary = [
-        `${normalizeBrokerSymbol(trade.symbol)} (${String(trade.side || 'BUY').toUpperCase()})`,
-        `Entry: ${trade.entry_price || '-'} | Exit: ${trade.exit_price || '-'}`,
-        `SL: ${meta.sl || '-'} | TP: ${meta.tp || '-'}`,
-        `Open: ${formatLocalDateTime(trade.opened_at)} | Close: ${formatLocalDateTime(trade.closed_at)}`
-      ].join('\n');
-
-      const ta = document.createElement('textarea');
-      ta.value = summary;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Koordinat Entry, Exit, SL, TP & waktu berhasil disalin.');
-      } catch (e) {
-        showToast('Gagal menyalin koordinat.', true);
-      }
-      document.body.removeChild(ta);
-    }
-
-    function buildDraftTradeFromForm() {
-      const existingId = document.getElementById('f-id')?.value;
-      const existingTrade = existingId ? allTrades.find((t) => String(t.id) === String(existingId)) : null;
-      const prevMeta = existingTrade ? parseTradeMeta(existingTrade) : {};
-
-      const entry = parseFloat(document.getElementById('f-entry')?.value) || 0;
-      const exit = parseFloat(document.getElementById('f-exit')?.value) || 0;
-      const sl = parseFloat(document.getElementById('f-sl')?.value) || 0;
-      const tp = parseFloat(document.getElementById('f-tp')?.value) || 0;
-      const openedRaw = document.getElementById('f-opened')?.value;
-      const closedRaw = document.getElementById('f-closed')?.value;
-
-      return {
-        id: existingId || 'draft',
-        symbol: (document.getElementById('f-symbol')?.value || 'XAUUSD').toUpperCase(),
-        side: document.getElementById('f-side')?.value || 'BUY',
-        entry_price: entry,
-        exit_price: exit,
-        opened_at: openedRaw ? new Date(openedRaw).toISOString() : new Date().toISOString(),
-        closed_at: closedRaw ? new Date(closedRaw).toISOString() : new Date().toISOString(),
-        notes: JSON.stringify({
-          ...prevMeta,
-          sl,
-          tp
-        })
-      };
-    }
-
-    function updateFormLegendValues(draft) {
-      const meta = parseTradeMeta(draft);
-      setText('legend-entry-val', draft.entry_price ? String(draft.entry_price) : '-');
-      setText('legend-exit-val', draft.exit_price ? String(draft.exit_price) : '-');
-      setText('legend-sl-val', meta.sl ? String(meta.sl) : '-');
-      setText('legend-tp-val', meta.tp ? String(meta.tp) : '-');
+    function scheduleFormChartRefresh() {
+      clearTimeout(formChartRefreshTimer);
+      formChartRefreshTimer = setTimeout(refreshFormChartNow, 250);
     }
 
     function refreshFormChartNow() {
-      const draft = buildDraftTradeFromForm();
-      updateFormLegendValues(draft);
-      renderTradeChartIntoContainer('tv-form-container', draft, formChartTf);
+      const existingId = document.getElementById('f-id')?.value || '';
+      const existingTrade = existingId ? allTrades.find((x) => String(x.id) === String(existingId)) : null;
+
+      const tempTrade = {
+        ...(existingTrade || {}),
+        symbol: document.getElementById('f-symbol')?.value || 'XAUUSD',
+        side: document.getElementById('f-side')?.value || 'BUY',
+        entry_price: parseFloat(document.getElementById('f-entry')?.value) || 0,
+        exit_price: parseFloat(document.getElementById('f-exit')?.value) || 0,
+        pnl: parseFloat(document.getElementById('f-pnl')?.value) || 0,
+        opened_at: document.getElementById('f-opened')?.value || new Date().toISOString(),
+        closed_at: document.getElementById('f-closed')?.value || new Date().toISOString(),
+        notes: existingTrade ? existingTrade.notes : JSON.stringify({
+          sl: parseFloat(document.getElementById('f-sl')?.value) || 0,
+          tp: parseFloat(document.getElementById('f-tp')?.value) || 0
+        })
+      };
+      const slVal = parseFloat(document.getElementById('f-sl')?.value) || 0;
+      const tpVal = parseFloat(document.getElementById('f-tp')?.value) || 0;
+      if (tempTrade.notes && typeof tempTrade.notes === 'string' && tempTrade.notes.startsWith('{')) {
+        try {
+          const parsedN = JSON.parse(tempTrade.notes);
+          parsedN.sl = slVal;
+          parsedN.tp = tpVal;
+          tempTrade.notes = JSON.stringify(parsedN);
+        } catch (e) {}
+      }
+      setText('legend-entry-val', tempTrade.entry_price || '-');
+      setText('legend-exit-val', tempTrade.exit_price || '-');
+      setText('legend-sl-val', slVal || '-');
+      setText('legend-tp-val', tpVal || '-');
+      renderTradeChartIntoContainer('tv-form-container', tempTrade, formChartTf);
     }
 
-    function scheduleFormChartRefresh() {
-      clearTimeout(formChartRefreshTimer);
-      formChartRefreshTimer = setTimeout(refreshFormChartNow, 120);
-    }
-
-    // ==================== MODAL TRANSAKSI & REPLAY ====================
+    // ==================== MODAL HANDLERS ====================
     function openTradeModal(tradeId = null) {
       const modal = document.getElementById('trade-modal');
       if (!modal) return;
+      const t = tradeId ? allTrades.find((x) => String(x.id) === String(tradeId)) : null;
+      const meta = parseTradeMeta(t);
+
+      document.getElementById('f-id').value = t ? t.id : '';
+      document.getElementById('f-symbol').value = t ? (t.symbol || '') : 'XAUUSD';
+      document.getElementById('f-side').value = t ? (t.side || 'BUY').toUpperCase() : 'BUY';
+      document.getElementById('f-lot').value = t ? (t.lot_size || 0.1) : 0.1;
+      document.getElementById('f-entry').value = t ? (t.entry_price || '') : '';
+      document.getElementById('f-exit').value = t ? (t.exit_price || '') : '';
+      document.getElementById('f-sl').value = meta.sl || '';
+      document.getElementById('f-tp').value = meta.tp || '';
+      document.getElementById('f-opened').value = toLocalDatetimeInputValue(t?.opened_at);
+      document.getElementById('f-closed').value = toLocalDatetimeInputValue(t?.closed_at);
+      document.getElementById('f-pnl').value = t ? (t.pnl ?? 0) : '';
+      document.getElementById('f-session').value = t?.session_name || 'London';
+      document.getElementById('f-discipline').value = String(getTradeDisciplineScore(t));
+      document.getElementById('f-emotion').value = t?.emotion_tag || 'Tenang & Disiplin';
+      document.getElementById('f-trend').value = meta.trendAlign || 'With Trend';
+      document.getElementById('f-rule-status').value = meta.ruleStatus || (isTradeOffPlan(t) ? 'OFF_PLAN' : 'ON_PLAN');
+      document.getElementById('f-news-impact').value = meta.newsImpact || 'Normal';
+      document.getElementById('f-mae-r').value = meta.maeR !== null && !isNaN(meta.maeR) ? meta.maeR : '';
+      document.getElementById('f-mfe-r').value = meta.mfeR !== null && !isNaN(meta.mfeR) ? meta.mfeR : '';
+      document.getElementById('f-setup').value = t?.setup_tag || '';
+      document.getElementById('f-confirm-unified').value = meta.hasConfirmation === false ? 'Tanpa Konfirmasi' : (meta.confirmationType || '');
+      document.getElementById('f-notes').value = meta.text || '';
+      renderChecklistDetailsInForm(t);
+
       modal.classList.remove('hidden');
-
-      const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Lokal';
-      setText('form-chart-tz-badge', `Zona Waktu: ${tzName}`);
-
-      const trade = tradeId ? allTrades.find((t) => String(t.id) === String(tradeId)) : null;
-      if (trade) {
-        const meta = parseTradeMeta(trade);
-        document.getElementById('f-id').value = trade.id;
-        document.getElementById('f-symbol').value = trade.symbol || '';
-        document.getElementById('f-side').value = (trade.side || 'BUY').toUpperCase();
-        document.getElementById('f-lot').value = trade.lot_size ?? 0.1;
-        document.getElementById('f-entry').value = trade.entry_price ?? '';
-        document.getElementById('f-exit').value = trade.exit_price ?? '';
-        document.getElementById('f-sl').value = meta.sl || '';
-        document.getElementById('f-tp').value = meta.tp || '';
-        document.getElementById('f-opened').value = toLocalDatetimeInputValue(trade.opened_at);
-        document.getElementById('f-closed').value = toLocalDatetimeInputValue(trade.closed_at);
-        document.getElementById('f-pnl').value = trade.pnl ?? 0;
-        document.getElementById('f-session').value = trade.session_name || 'London';
-        document.getElementById('f-discipline').value = String(getTradeDisciplineScore(trade));
-        document.getElementById('f-emotion').value = trade.emotion_tag || 'Tenang & Disiplin';
-        document.getElementById('f-trend').value = meta.trendAlign || 'With Trend';
-        document.getElementById('f-rule-status').value = isTradeOffPlan(trade) ? 'OFF_PLAN' : 'ON_PLAN';
-        document.getElementById('f-news-impact').value = meta.newsImpact || 'Normal';
-        document.getElementById('f-mae-r').value = meta.maeR !== null && !isNaN(meta.maeR) ? meta.maeR : '';
-        document.getElementById('f-mfe-r').value = meta.mfeR !== null && !isNaN(meta.mfeR) ? meta.mfeR : '';
-        document.getElementById('f-setup').value = trade.setup_tag || '';
-        document.getElementById('f-confirm-unified').value = meta.hasConfirmation === false
-          ? 'Tanpa Konfirmasi'
-          : (meta.confirmationType || 'Stochastic Cross (9,3,3) + RSI (14)');
-        document.getElementById('f-notes').value = meta.text || '';
-        renderChecklistDetailsInForm(trade);
-        setText('form-chart-status', `Mode Edit • ID ${trade.id}`);
-      } else {
-        const nowIso = new Date().toISOString();
-        document.getElementById('f-id').value = '';
-        document.getElementById('f-symbol').value = 'XAUUSD';
-        document.getElementById('f-side').value = 'BUY';
-        document.getElementById('f-lot').value = '0.10';
-        document.getElementById('f-entry').value = '2650.00';
-        document.getElementById('f-exit').value = '2662.00';
-        document.getElementById('f-sl').value = '2644.00';
-        document.getElementById('f-tp').value = '2668.00';
-        document.getElementById('f-opened').value = toLocalDatetimeInputValue(nowIso);
-        document.getElementById('f-closed').value = toLocalDatetimeInputValue(nowIso);
-        document.getElementById('f-pnl').value = '120';
-        document.getElementById('f-session').value = 'London-NY Overlap';
-        document.getElementById('f-discipline').value = '4';
-        document.getElementById('f-emotion').value = 'Tenang & Disiplin';
-        document.getElementById('f-trend').value = 'With Trend';
-        document.getElementById('f-rule-status').value = 'ON_PLAN';
-        document.getElementById('f-news-impact').value = 'Normal';
-        document.getElementById('f-mae-r').value = '';
-        document.getElementById('f-mfe-r').value = '';
-        document.getElementById('f-setup').value = 'SMC Orderblock';
-        document.getElementById('f-confirm-unified').value = 'Stochastic Cross (9,3,3) + RSI (14)';
-        document.getElementById('f-notes').value = '';
-        renderChecklistDetailsInForm({ checklist_status: 'not_filled' });
-        setText('form-chart-status', 'Transaksi Baru');
-      }
-
+      const autoTf = t ? detectPreferredTimeframe(t) : 'H1';
+      setFormChartTimeframe(autoTf);
       refreshIcons();
-      setTimeout(refreshFormChartNow, 60);
     }
 
     function closeTradeModal() {
@@ -4455,89 +4281,80 @@
 
     async function saveTradeForm(ev) {
       ev.preventDefault();
-      const existingId = document.getElementById('f-id')?.value;
-      const existingTrade = existingId ? allTrades.find((t) => String(t.id) === String(existingId)) : null;
-      const prevMeta = existingTrade ? parseTradeMeta(existingTrade) : {};
+      const id = document.getElementById('f-id').value;
+      const existingTrade = id ? allTrades.find((x) => String(x.id) === String(id)) : null;
+      const existingMeta = parseTradeMeta(existingTrade);
 
-      const entry = parseFloat(document.getElementById('f-entry')?.value) || 0;
-      const exit = parseFloat(document.getElementById('f-exit')?.value) || 0;
-      const sl = parseFloat(document.getElementById('f-sl')?.value) || 0;
-      const tp = parseFloat(document.getElementById('f-tp')?.value) || 0;
-      const pnl = parseFloat(document.getElementById('f-pnl')?.value) || 0;
-      const discipline = parseInt(document.getElementById('f-discipline')?.value || '4', 10) || 4;
-      const ruleStatus = document.getElementById('f-rule-status')?.value || 'ON_PLAN';
-      const newsImpact = document.getElementById('f-news-impact')?.value || 'Normal';
+      const sl = parseFloat(document.getElementById('f-sl').value) || 0;
+      const tp = parseFloat(document.getElementById('f-tp').value) || 0;
+      const entry = parseFloat(document.getElementById('f-entry').value) || 0;
+      const exit = parseFloat(document.getElementById('f-exit').value) || 0;
+      const confirmRaw = (document.getElementById('f-confirm-unified').value || '').trim();
+      const hasConf = confirmRaw !== '' && confirmRaw.toLowerCase() !== 'tanpa konfirmasi';
       const maeRaw = document.getElementById('f-mae-r')?.value;
       const mfeRaw = document.getElementById('f-mfe-r')?.value;
-      const maeR = maeRaw !== '' && !isNaN(parseFloat(maeRaw)) ? parseFloat(maeRaw) : null;
-      const mfeR = mfeRaw !== '' && !isNaN(parseFloat(mfeRaw)) ? parseFloat(mfeRaw) : null;
-
-      let plannedRR = prevMeta.plannedRR || 0;
-      if (entry > 0 && sl > 0 && tp > 0 && Math.abs(entry - sl) > 0) {
-        plannedRR = Number((Math.abs(tp - entry) / Math.abs(entry - sl)).toFixed(2));
-      }
-
-      const confirmRaw = (document.getElementById('f-confirm-unified')?.value || '').trim();
-      const isNoConfirm = !confirmRaw || /tanpa|no\s*conf|none/i.test(confirmRaw);
 
       const metaObj = {
-        ...prevMeta,
-        text: (document.getElementById('f-notes')?.value || '').trim(),
+        text: document.getElementById('f-notes').value || '',
         sl,
         tp,
-        initialSl: sl,
-        initialTp: tp,
-        plannedRR,
-        discipline,
-        ruleStatus,
-        newsImpact,
-        maeR,
-        mfeR,
-        trendAlign: document.getElementById('f-trend')?.value || 'With Trend',
-        hasConfirmation: !isNoConfirm,
-        confirmationType: isNoConfirm ? 'Tanpa Konfirmasi' : confirmRaw
+        initialSl: existingMeta.initialSl || sl,
+        initialTp: existingMeta.initialTp || tp,
+        riskUsd: existingMeta.riskUsd || 0,
+        plannedRR: existingMeta.plannedRR || 0,
+        currentBalance: existingMeta.currentBalance || 0,
+        discipline: parseInt(document.getElementById('f-discipline').value, 10) || 4,
+        trendAlign: document.getElementById('f-trend').value || 'With Trend',
+        hasConfirmation: hasConf,
+        confirmationType: hasConf ? confirmRaw : 'Tanpa Konfirmasi',
+        ruleStatus: document.getElementById('f-rule-status')?.value || 'ON_PLAN',
+        newsImpact: document.getElementById('f-news-impact')?.value || 'Normal',
+        maeR: maeRaw !== '' && maeRaw !== undefined ? Number(maeRaw) : null,
+        mfeR: mfeRaw !== '' && mfeRaw !== undefined ? Number(mfeRaw) : null,
+        candles: existingMeta.candles || null,
+        candlesByTf: existingMeta.candlesByTf || null,
+        candleTf: existingMeta.candleTf || '',
+        preferredTf: formChartTf
       };
 
-      const openedInput = document.getElementById('f-opened')?.value;
-      const closedInput = document.getElementById('f-closed')?.value;
+      const openedIso = document.getElementById('f-opened').value
+        ? new Date(document.getElementById('f-opened').value).toISOString()
+        : (existingTrade?.opened_at || new Date().toISOString());
+      const closedIso = document.getElementById('f-closed').value
+        ? new Date(document.getElementById('f-closed').value).toISOString()
+        : (existingTrade?.closed_at || new Date().toISOString());
 
-      const record = {
-        id: existingId || `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        symbol: (document.getElementById('f-symbol')?.value || 'XAUUSD').toUpperCase().trim(),
-        side: document.getElementById('f-side')?.value || 'BUY',
-        lot_size: parseFloat(document.getElementById('f-lot')?.value) || 0.1,
+      const tradeObj = {
+        id: id || `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        symbol: (document.getElementById('f-symbol').value || 'XAUUSD').toUpperCase().trim(),
+        side: document.getElementById('f-side').value || 'BUY',
+        lot_size: parseFloat(document.getElementById('f-lot').value) || 0.1,
         entry_price: entry,
         exit_price: exit,
-        pnl,
-        session_name: document.getElementById('f-session')?.value || 'London',
-        emotion_tag: document.getElementById('f-emotion')?.value || 'Tenang & Disiplin',
-        setup_tag: (document.getElementById('f-setup')?.value || 'Manual Entry').trim(),
-        opened_at: openedInput ? new Date(openedInput).toISOString() : new Date().toISOString(),
-        closed_at: closedInput ? new Date(closedInput).toISOString() : new Date().toISOString(),
-        checklist_id: existingTrade?.checklist_id ?? null,
+        pnl: parseFloat(document.getElementById('f-pnl').value) || 0,
+        session_name: document.getElementById('f-session').value || 'London',
+        emotion_tag: document.getElementById('f-emotion').value || 'Tenang & Disiplin',
+        setup_tag: (document.getElementById('f-setup').value || '').trim() || 'Manual Setup',
+        opened_at: openedIso,
+        closed_at: closedIso,
+        checklist_id: existingTrade?.checklist_id || null,
         checklist_status: normalizeChecklistStatus(existingTrade?.checklist_status),
         notes: JSON.stringify(metaObj)
       };
 
-      if (existingTrade) {
-        allTrades = allTrades.map((t) => (String(t.id) === String(existingId) ? { ...t, ...record } : t));
-      } else {
-        allTrades.unshift(record);
-      }
+      const idx = allTrades.findIndex((x) => String(x.id) === String(tradeObj.id));
+      if (idx >= 0) allTrades[idx] = tradeObj;
+      else allTrades.unshift(tradeObj);
 
       saveLocalTrades();
       closeTradeModal();
       applyFilters();
-      showToast(existingId ? 'Transaksi berhasil diperbarui.' : 'Transaksi baru berhasil disimpan.');
+      showToast('Transaksi berhasil disimpan.');
 
       if (sbClient && currentUser) {
         try {
-          const payload = { ...record, user_id: currentUser.id };
-          const { error } = await sbClient.from('trades').upsert(payload, { onConflict: 'id' });
-          if (error) showToast(`Tersimpan lokal (Cloud: ${error.message})`, true);
-        } catch (err) {
-          showToast('Tersimpan lokal (Cloud offline)', true);
-        }
+          await sbClient.from('trades').upsert({ ...tradeObj, user_id: currentUser.id });
+        } catch (e) {}
       }
     }
 
@@ -4546,7 +4363,6 @@
       saveLocalTrades();
       applyFilters();
       showToast('Transaksi dihapus.');
-
       if (sbClient && currentUser) {
         try {
           await sbClient.from('trades').delete().eq('id', id).eq('user_id', currentUser.id);
@@ -4555,115 +4371,43 @@
     }
 
     function openReplayModal(tradeId) {
-      const trade = allTrades.find((t) => String(t.id) === String(tradeId));
-      if (!trade) return;
-      activeReplayTrade = trade;
-      stopReplayPlayback();
-
-      // Pastikan mode Chart Koordinat aktif agar Bar Replay & garis putus-putus langsung siap dipakai
-      useTvEmbedReplay = false;
-      const tvBtn = document.getElementById('btn-tv-replay');
-      if (tvBtn) {
-        tvBtn.textContent = 'TradingView';
-        tvBtn.className = 'px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 font-semibold';
-      }
-      const replayToolbar = document.getElementById('bar-replay-toolbar');
-      if (replayToolbar) replayToolbar.classList.remove('hidden');
-
+      const t = allTrades.find((x) => String(x.id) === String(tradeId));
+      if (!t) return;
+      activeReplayTrade = t;
+      const meta = parseTradeMeta(t);
       const modal = document.getElementById('replay-modal');
-      if (!modal) return;
-      modal.classList.remove('hidden');
-
-      const meta = parseTradeMeta(trade);
-      const rMult = getTradeRMultiple(trade);
-      setText('replay-title', `${trade.symbol} • ${trade.side} • PnL ${formatMoney(trade.pnl)} (${rMult >= 0 ? '+' : ''}${rMult.toFixed(2)}R)`);
-      setText('replay-subtitle', `Open: ${formatLocalDateTime(trade.opened_at)} | Close: ${formatLocalDateTime(trade.closed_at)} | Disiplin: ${getTradeDisciplineScore(trade)}/5`);
-      setText('replay-notes-box', meta.text || 'Tidak ada catatan khusus.');
-      setText('replay-coord-string', JSON.stringify({
-        id: trade.id,
-        symbol: trade.symbol,
-        entry: trade.entry_price,
-        exit: trade.exit_price,
-        sl: meta.sl,
-        tp: meta.tp,
-        opened_at: trade.opened_at,
-        closed_at: trade.closed_at
-      }));
+      setText('replay-title', `Chart & Bar Replay • ${(t.symbol || '').toUpperCase()} (${(t.side || '').toUpperCase()})`);
+      setText('replay-subtitle', `Open: ${formatLocalDateTime(t.opened_at)} → Close: ${formatLocalDateTime(t.closed_at)} • PnL: ${formatMoney(t.pnl)}`);
+      setText('replay-notes-box', meta.text || 'Tidak ada catatan tambahan.');
+      setText('replay-coord-string', `SYM=${t.symbol}|SIDE=${t.side}|IN=${t.entry_price}|OUT=${t.exit_price}|SL=${meta.sl}|TP=${meta.tp}`);
 
       const editBtn = document.getElementById('replay-edit-btn');
       if (editBtn) {
         editBtn.onclick = () => {
           closeReplayModal();
-          openTradeModal(trade.id);
+          openTradeModal(t.id);
         };
       }
 
+      if (modal) modal.classList.remove('hidden');
+      const autoTf = detectPreferredTimeframe(t);
+      setReplayTimeframe(autoTf);
       refreshIcons();
-      setTimeout(() => renderTradeChartIntoContainer('tv-replay-container', trade, replayChartTf), 60);
     }
 
     function closeReplayModal() {
       stopReplayPlayback();
       document.getElementById('replay-modal')?.classList.add('hidden');
-      activeReplayTrade = null;
     }
 
-    // ==================== SUPABASE CLOUD SYNC & MANAJEMEN DATA ====================
-    function updateCloudBadgeUi() {
-      const dot = document.getElementById('cloud-status-dot');
-      const mobileDot = document.getElementById('cloud-status-dot-mobile');
-      const txt = document.getElementById('cloud-status-text');
-      const loggedOut = document.getElementById('cloud-auth-logged-out');
-      const loggedIn = document.getElementById('cloud-auth-logged-in');
-
-      if (currentUser) {
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-        if (mobileDot) mobileDot.className = 'sm:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-[#1b2230]';
-        if (txt) txt.textContent = 'Cloud Synced';
-        if (loggedOut) loggedOut.classList.add('hidden');
-        if (loggedIn) loggedIn.classList.remove('hidden');
-        setText('sb-user-email', currentUser.email || '-');
-        setText('sb-user-uid', currentUser.id || '-');
-      } else {
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-        if (mobileDot) mobileDot.className = 'sm:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-1 ring-[#1b2230]';
-        if (txt) txt.textContent = 'Local Mode';
-        if (loggedOut) loggedOut.classList.remove('hidden');
-        if (loggedIn) loggedIn.classList.add('hidden');
-      }
-    }
-
-    async function initSupabaseSafe() {
-      if (!window.supabase || !window.supabase.createClient) {
-        updateCloudBadgeUi();
-        return;
-      }
-      try {
-        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        const { data } = await sbClient.auth.getSession();
-        currentUser = data?.session?.user || null;
-        updateCloudBadgeUi();
-        if (currentUser) {
-          await pullTradesFromCloud(false);
-        }
-        sbClient.auth.onAuthStateChange((_event, session) => {
-          currentUser = session?.user || null;
-          updateCloudBadgeUi();
-        });
-      } catch (e) {
-        updateCloudBadgeUi();
-      }
-    }
-
+    // ==================== CLOUD SYNC & DATABASE WIPE ====================
     function openCloudModal() {
-      toggleDeleteDbConfirm(false);
-      updateCloudBadgeUi();
       document.getElementById('cloud-modal')?.classList.remove('hidden');
+      toggleDeleteDbConfirm(false);
       refreshIcons();
     }
 
     function closeCloudModal() {
-      toggleDeleteDbConfirm(false);
       document.getElementById('cloud-modal')?.classList.add('hidden');
     }
 
@@ -4672,232 +4416,206 @@
       toggleDeleteDbConfirm(true, 'LOCAL_ONLY');
     }
 
-    async function supabaseSignIn() {
-      if (!sbClient) return showToast('Client Supabase belum siap.', true);
-      const email = (document.getElementById('sb-email')?.value || '').trim();
-      const password = document.getElementById('sb-password')?.value || '';
-      if (!email || !password) return showToast('Isi email dan password.', true);
+    function toggleDeleteDbConfirm(show, mode = 'ALL') {
+      pendingDeleteMode = mode;
+      const box = document.getElementById('delete-db-confirm-box');
+      const btns = document.getElementById('delete-db-buttons');
+      const txt = document.getElementById('delete-db-confirm-text');
+      if (!box || !btns) return;
+      if (show) {
+        if (txt) {
+          if (mode === 'LOCAL_ONLY') {
+            txt.textContent = 'Hapus data transaksi yang tersimpan di penyimpanan lokal browser/HP ini saja? Data Anda di Cloud Supabase tetap aman dan dapat ditarik kembali kapan saja lewat tombol "Tarik dari Cloud (Pull)".';
+          } else if (mode === 'OLD_1Y') {
+            txt.textContent = 'Hapus permanen transaksi yang berumur lebih dari 1 tahun dari penyimpanan lokal & Cloud?';
+          } else {
+            txt.textContent = 'Hapus PERMANEN seluruh data transaksi dari penyimpanan lokal DAN Cloud?';
+          }
+        }
+        box.classList.remove('hidden');
+        btns.classList.add('hidden');
+      } else {
+        box.classList.add('hidden');
+        btns.classList.remove('hidden');
+      }
+    }
 
+    async function executeDatabaseWipe() {
+      if (pendingDeleteMode === 'LOCAL_ONLY') {
+        allTrades = [];
+        mt5ActualBalance = 0;
+        try {
+          localStorage.removeItem(STORAGE_KEY_TRADES);
+          localStorage.removeItem(STORAGE_KEY_MT5_BAL);
+          localStorage.removeItem('tradevault_last_cloud_sync_ts');
+        } catch (e) {}
+        toggleDeleteDbConfirm(false);
+        applyFilters();
+        showToast('Data lokal di perangkat ini telah dibersihkan. Data Cloud tetap aman.');
+        return;
+      }
+
+      const oneYearAgo = Date.now() - 365 * 86400000;
+      if (pendingDeleteMode === 'OLD_1Y') {
+        allTrades = allTrades.filter((t) => new Date(t.closed_at || t.opened_at).getTime() >= oneYearAgo);
+      } else {
+        allTrades = [];
+      }
+      saveLocalTrades();
+      toggleDeleteDbConfirm(false);
+      applyFilters();
+
+      if (sbClient && currentUser) {
+        try {
+          let q = sbClient.from('trades').delete().eq('user_id', currentUser.id);
+          if (pendingDeleteMode === 'OLD_1Y') {
+            q = q.lt('closed_at', new Date(oneYearAgo).toISOString());
+          }
+          await q;
+        } catch (e) {}
+      }
+      showToast(pendingDeleteMode === 'OLD_1Y' ? 'Data > 1 tahun berhasil dihapus.' : 'Seluruh data lokal & Cloud berhasil dihapus.');
+    }
+
+    function updateCloudAuthUI() {
+      const loggedInBox = document.getElementById('cloud-auth-logged-in');
+      const loggedOutBox = document.getElementById('cloud-auth-logged-out');
+      const dot = document.getElementById('cloud-status-dot');
+      const dotMobile = document.getElementById('cloud-status-dot-mobile');
+      const txt = document.getElementById('cloud-status-text');
+
+      if (currentUser) {
+        loggedInBox?.classList.remove('hidden');
+        loggedOutBox?.classList.add('hidden');
+        setText('sb-user-email', currentUser.email || '-');
+        setText('sb-user-uid', currentUser.id || '-');
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        if (dotMobile) dotMobile.className = 'sm:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-[#1b2230]';
+        if (txt) txt.textContent = 'Cloud Synced';
+      } else {
+        loggedInBox?.classList.add('hidden');
+        loggedOutBox?.classList.remove('hidden');
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        if (dotMobile) dotMobile.className = 'sm:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-1 ring-[#1b2230]';
+        if (txt) txt.textContent = 'Local Mode';
+      }
+    }
+
+    async function initSupabase() {
+      if (typeof window.supabase === 'undefined' || !window.supabase.createClient) return;
+      try {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const { data } = await sbClient.auth.getSession();
+        if (data?.session?.user) {
+          currentUser = data.session.user;
+          updateCloudAuthUI();
+          pullTradesFromCloud(false);
+        }
+      } catch (e) {}
+    }
+
+    async function supabaseSignIn() {
+      if (!sbClient) return showToast('SDK Supabase belum termuat.', true);
+      const email = document.getElementById('sb-email')?.value.trim();
+      const password = document.getElementById('sb-password')?.value;
+      if (!email || !password) return showToast('Isi email dan password.', true);
       const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
-      if (error) return showToast(`Login gagal: ${error.message}`, true);
-      currentUser = data?.user || null;
-      updateCloudBadgeUi();
-      showToast('Berhasil login ke Cloud.');
-      await pullTradesFromCloud(true);
+      if (error) return showToast(error.message, true);
+      currentUser = data.user;
+      updateCloudAuthUI();
+      showToast('Berhasil login ke Supabase Cloud.');
+      pullTradesFromCloud(true);
     }
 
     async function supabaseSignUp() {
-      if (!sbClient) return showToast('Client Supabase belum siap.', true);
-      const email = (document.getElementById('sb-email')?.value || '').trim();
-      const password = document.getElementById('sb-password')?.value || '';
+      if (!sbClient) return showToast('SDK Supabase belum termuat.', true);
+      const email = document.getElementById('sb-email')?.value.trim();
+      const password = document.getElementById('sb-password')?.value;
       if (!email || !password) return showToast('Isi email dan password.', true);
-
       const { error } = await sbClient.auth.signUp({ email, password });
-      if (error) return showToast(`Daftar gagal: ${error.message}`, true);
-      showToast('Pendaftaran berhasil. Cek email verifikasi jika diperlukan.');
+      if (error) return showToast(error.message, true);
+      showToast('Pendaftaran berhasil! Silakan cek email atau langsung login.');
     }
 
     async function supabaseSignOut() {
-      if (!sbClient) return;
-      await sbClient.auth.signOut();
+      if (sbClient) await sbClient.auth.signOut();
       currentUser = null;
-      updateCloudBadgeUi();
-      showToast('Logout berhasil.');
+      updateCloudAuthUI();
+      showToast('Logout dari Cloud.');
     }
 
-    async function pullTradesFromCloud(showMsg = true) {
-      if (!sbClient || !currentUser) {
-        if (showMsg) showToast('Login Cloud terlebih dahulu.', true);
-        return;
-      }
+    async function pullTradesFromCloud(notify = true) {
+      if (!sbClient || !currentUser) return;
       try {
         const { data, error } = await sbClient
           .from('trades')
           .select('*')
           .eq('user_id', currentUser.id)
           .order('closed_at', { ascending: false })
-          .limit(2000);
+          .limit(1000);
         if (error) throw error;
         if (Array.isArray(data)) {
-          let detectedMt5Bal = 0;
-          const validRows = [];
+          const validTrades = [];
+          let latestBalanceRow = null;
 
-          data.forEach((row) => {
-            const m = parseTradeMeta(row);
-            if (m.currentBalance > 0 && !detectedMt5Bal) {
-              detectedMt5Bal = Number(m.currentBalance);
-            }
-            if (String(row.symbol || '').toUpperCase() === 'ACCOUNT_BALANCE' || String(row.side || '').toUpperCase() === 'META') {
-              return;
-            }
-            validRows.push(row);
-          });
-
-          const mergedMap = new Map();
-          allTrades.forEach((t) => mergedMap.set(String(t.id), t));
-          validRows.forEach((cloudRow) => {
-            const localRow = mergedMap.get(String(cloudRow.id));
-            if (!localRow) {
-              mergedMap.set(String(cloudRow.id), {
-                ...cloudRow,
-                checklist_status: normalizeChecklistStatus(cloudRow.checklist_status)
-              });
+          for (const row of data) {
+            if (row.symbol === 'ACCOUNT_BALANCE') {
+              if (!latestBalanceRow) latestBalanceRow = row;
             } else {
-              const localMeta = parseTradeMeta(localRow);
-              const cloudMeta = parseTradeMeta(cloudRow);
-              // Pertahankan SL & TP pertama kali (initial) agar tidak tertimpa trailing stop / BE
-              const firstSl = localMeta.initialSl || localMeta.sl || cloudMeta.initialSl || cloudMeta.sl;
-              const firstTp = localMeta.initialTp || localMeta.tp || cloudMeta.initialTp || cloudMeta.tp;
-              const mergedMeta = {
-                ...cloudMeta,
-                sl: firstSl,
-                tp: firstTp,
-                initialSl: firstSl,
-                initialTp: firstTp,
-                riskUsd: localMeta.riskUsd || cloudMeta.riskUsd,
-                plannedRR: localMeta.plannedRR || cloudMeta.plannedRR,
-                text: localMeta.text || cloudMeta.text,
-                discipline: localMeta.discipline ?? cloudMeta.discipline,
-                trendAlign: localMeta.trendAlign || cloudMeta.trendAlign,
-                hasConfirmation: localMeta.hasConfirmation !== undefined ? localMeta.hasConfirmation : cloudMeta.hasConfirmation,
-                confirmationType: localMeta.confirmationType || cloudMeta.confirmationType,
-                ruleStatus: localMeta.ruleStatus || cloudMeta.ruleStatus,
-                newsImpact: localMeta.newsImpact || cloudMeta.newsImpact,
-                maeR: localMeta.maeR !== null ? localMeta.maeR : cloudMeta.maeR,
-                mfeR: localMeta.mfeR !== null ? localMeta.mfeR : cloudMeta.mfeR,
-                candles: cloudMeta.candles || localMeta.candles,
-                candlesByTf: cloudMeta.candlesByTf || localMeta.candlesByTf,
-                candleTf: cloudMeta.candleTf || localMeta.candleTf
-              };
-              mergedMap.set(String(cloudRow.id), {
-                ...cloudRow,
-                checklist_id: cloudRow.checklist_id ?? localRow.checklist_id ?? null,
-                checklist_status: normalizeChecklistStatus(cloudRow.checklist_status || localRow.checklist_status),
-                setup_tag: (localRow.setup_tag && localRow.setup_tag !== 'MT5 Sync' && localRow.setup_tag !== 'MT5 Auto-Sync') ? localRow.setup_tag : (cloudRow.setup_tag || localRow.setup_tag),
-                emotion_tag: (localRow.emotion_tag && localRow.emotion_tag !== 'Netral') ? localRow.emotion_tag : (cloudRow.emotion_tag || localRow.emotion_tag),
-                notes: JSON.stringify(mergedMeta)
-              });
+              validTrades.push(row);
             }
-          });
-          let mergedList = Array.from(mergedMap.values()).sort((a, b) => new Date(b.closed_at || b.opened_at) - new Date(a.closed_at || a.opened_at));
-          mergedList = await matchPendingChecklistsToTrades(mergedList);
-          allTrades = mergedList;
+          }
+
+          await matchPendingChecklistsToTrades(validTrades);
+          allTrades = validTrades;
+
+          let detectedMt5Bal = 0;
+          if (latestBalanceRow) {
+            const balMeta = parseTradeMeta(latestBalanceRow);
+            detectedMt5Bal = Number(balMeta.currentBalance || latestBalanceRow.exit_price || latestBalanceRow.entry_price) || 0;
+          }
+          if (!detectedMt5Bal) {
+            for (const row of validTrades) {
+              const m = parseTradeMeta(row);
+              if (Number(m.currentBalance) > 0) {
+                detectedMt5Bal = Number(m.currentBalance);
+                break;
+              }
+            }
+          }
 
           if (detectedMt5Bal > 0) {
             mt5ActualBalance = detectedMt5Bal;
             try {
               localStorage.setItem(STORAGE_KEY_MT5_BAL, String(mt5ActualBalance));
             } catch (e) {}
-            const totalAllPnl = allTrades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
-            if (!manualStartingOverride) {
-              startingBalance = Math.max(0, Number((mt5ActualBalance - totalAllPnl).toFixed(2)));
-              const balInput = document.getElementById('starting-balance-input');
-              if (balInput) balInput.value = startingBalance;
-              try {
-                localStorage.setItem(STORAGE_KEY_BALANCE, String(startingBalance));
-              } catch (e) {}
-            }
           }
 
           saveLocalTrades();
           applyFilters();
-          if (showMsg) showToast(`Berhasil menarik ${validRows.length} transaksi dari Cloud.`);
+          if (notify) showToast(`Berhasil menarik ${validTrades.length} transaksi dari Cloud.`);
         }
-      } catch (err) {
-        if (showMsg) showToast(`Gagal tarik Cloud: ${err.message}`, true);
+      } catch (e) {
+        if (notify) showToast('Gagal menarik data Cloud.', true);
       }
     }
 
     async function pushAllLocalToCloud() {
-      if (!sbClient || !currentUser) return showToast('Login Cloud terlebih dahulu.', true);
-      if (!allTrades.length) return showToast('Tidak ada transaksi lokal untuk dikirim.', true);
+      if (!sbClient || !currentUser) return showToast('Login ke Cloud terlebih dahulu.', true);
+      if (!allTrades.length) return showToast('Tidak ada data lokal untuk dikirim.', true);
       try {
-        const rows = allTrades.map((t) => ({ ...t, user_id: currentUser.id }));
-        const { error } = await sbClient.from('trades').upsert(rows, { onConflict: 'id' });
+        const payload = allTrades.map((t) => ({ ...t, user_id: currentUser.id }));
+        const { error } = await sbClient.from('trades').upsert(payload);
         if (error) throw error;
-        showToast(`${rows.length} transaksi berhasil dikirim ke Cloud.`);
-      } catch (err) {
-        showToast(`Gagal kirim ke Cloud: ${err.message}`, true);
+        showToast(`${payload.length} transaksi lokal terkirim ke Cloud.`);
+      } catch (e) {
+        showToast('Gagal mengirim ke Cloud: ' + e.message, true);
       }
     }
 
-    function toggleDeleteDbConfirm(show, mode = 'ALL') {
-      pendingDeleteMode = mode;
-      const box = document.getElementById('delete-db-confirm-box');
-      const btns = document.getElementById('delete-db-buttons');
-      const txt = document.getElementById('delete-db-confirm-text');
-      if (box) box.classList.toggle('hidden', !show);
-      if (btns) btns.classList.toggle('hidden', show);
-      if (txt) {
-        if (mode === 'LOCAL_ONLY') {
-          txt.textContent = 'Hapus cache transaksi & saldo lokal di perangkat ini saja? Data di Cloud Supabase tetap aman dan bisa ditarik kembali kapan saja.';
-        } else if (mode === 'OLD_1Y') {
-          txt.textContent = 'Yakin ingin menghapus seluruh transaksi yang lebih tua dari 1 tahun?';
-        } else {
-          txt.textContent = 'Yakin ingin menghapus SEMUA transaksi di lokal maupun Cloud? Tindakan ini tidak dapat dibatalkan.';
-        }
-      }
-    }
-
-    async function executeDatabaseWipe() {
-      const mode = pendingDeleteMode;
-      toggleDeleteDbConfirm(false);
-
-      if (mode === 'LOCAL_ONLY') {
-        allTrades = [];
-        mt5ActualBalance = 0;
-        marketCandleCache.clear();
-        try {
-          localStorage.removeItem(STORAGE_KEY_TRADES);
-          localStorage.removeItem(STORAGE_KEY_MT5_BAL);
-        } catch (e) {}
-        applyFilters();
-        showToast('Cache lokal di perangkat ini telah dibersihkan. Data Cloud tetap aman.');
-        return;
-      }
-
-      if (mode === 'OLD_1Y') {
-        const oneYearAgo = Date.now() - 365 * 86400000;
-        const kept = allTrades.filter((t) => {
-          const ms = new Date(t.closed_at || t.opened_at).getTime();
-          return isNaN(ms) || ms >= oneYearAgo;
-        });
-        const removedCount = allTrades.length - kept.length;
-        allTrades = kept;
-        saveLocalTrades();
-        applyFilters();
-
-        if (sbClient && currentUser) {
-          try {
-            const isoCutoff = new Date(oneYearAgo).toISOString();
-            await sbClient.from('trades').delete().eq('user_id', currentUser.id).lt('closed_at', isoCutoff);
-          } catch (e) {}
-        }
-        showToast(`${removedCount} transaksi lama (> 1 tahun) dihapus.`);
-        return;
-      }
-
-      allTrades = [];
-      mt5ActualBalance = 0;
-      marketCandleCache.clear();
-      saveLocalTrades();
-      try {
-        localStorage.removeItem(STORAGE_KEY_MT5_BAL);
-      } catch (e) {}
-      applyFilters();
-
-      if (sbClient && currentUser) {
-        try {
-          await sbClient.from('trades').delete().eq('user_id', currentUser.id);
-        } catch (e) {}
-      }
-      showToast('Semua data transaksi telah dihapus.');
-    }
-
-    // ==================== IMPORT & EXPORT CSV ====================
+    // ==================== IMPORT CSV, EXPORT CSV & DEMO DATA ====================
     function openImportModal() {
       document.getElementById('import-modal')?.classList.remove('hidden');
-      refreshIcons();
     }
 
     function closeImportModal() {
@@ -4905,200 +4623,211 @@
     }
 
     function handleCsvFileUpload(ev) {
-      const file = ev.target?.files?.[0];
+      const file = ev.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        const text = String(e.target?.result || '');
-        const lines = text.split(/\r?\n/).filter((l) => l.trim());
+        const lines = String(e.target?.result || '').split(/\r?\n/).filter(Boolean);
         if (lines.length < 2) return showToast('File CSV kosong atau tidak valid.', true);
-
         const sep = lines[0].includes(';') ? ';' : ',';
-        const headers = lines[0].split(sep).map((h) => h.trim().toLowerCase().replace(/[^a-z0-9_]/g, ''));
-        const idxOf = (names) => headers.findIndex((h) => names.includes(h));
+        const headers = lines[0].split(sep).map((h) => h.trim().toLowerCase());
+        let imported = 0;
 
-        const iSym = idxOf(['symbol', 'pair', 'item', 'aset']);
-        const iSide = idxOf(['side', 'type', 'direction', 'arah']);
-        const iLot = idxOf(['lot', 'lot_size', 'volume', 'lots']);
-        const iEntry = idxOf(['entry', 'entry_price', 'open_price', 'price']);
-        const iExit = idxOf(['exit', 'exit_price', 'close_price']);
-        const iSl = idxOf(['sl', 'stop_loss', 'stoploss']);
-        const iTp = idxOf(['tp', 'take_profit', 'takeprofit']);
-        const iPnl = idxOf(['pnl', 'profit', 'net_pnl', 'netpnl']);
-        const iOpen = idxOf(['opened_at', 'open_time', 'opentime', 'waktu_open']);
-        const iClose = idxOf(['closed_at', 'close_time', 'closetime', 'waktu_close', 'time']);
-        const iSetup = idxOf(['setup', 'setup_tag', 'metode', 'strategy']);
-        const iSession = idxOf(['session', 'session_name', 'sesi']);
-        const iEmo = idxOf(['emotion', 'emotion_tag', 'emosi', 'psikologi']);
-        const iNotes = idxOf(['notes', 'catatan', 'alasan', 'comment']);
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(sep).map((c) => c.trim().replace(/^"|"$/g, ''));
+          const getCol = (names) => {
+            const idx = headers.findIndex((h) => names.some((n) => h.includes(n)));
+            return idx >= 0 ? cols[idx] : '';
+          };
+          const sym = getCol(['symbol', 'pair', 'item']);
+          const pnl = parseFloat(getCol(['pnl', 'profit', 'net']));
+          if (!sym || isNaN(pnl)) continue;
 
-        const imported = [];
-        for (let r = 1; r < lines.length; r++) {
-          const cols = lines[r].split(sep).map((c) => c.trim().replace(/^"|"$/g, ''));
-          if (!cols.length || cols.every((c) => !c)) continue;
-          const pnlVal = parseFloat((iPnl >= 0 ? cols[iPnl] : '0').replace(/[^0-9.-]/g, ''));
-          if (isNaN(pnlVal)) continue;
-
-          const symVal = (iSym >= 0 && cols[iSym] ? cols[iSym] : 'XAUUSD').toUpperCase();
-          const rawSide = (iSide >= 0 && cols[iSide] ? cols[iSide] : 'BUY').toUpperCase();
-          const sideVal = rawSide.includes('SELL') ? 'SELL' : 'BUY';
-          const slVal = iSl >= 0 ? parseFloat(cols[iSl]) || 0 : 0;
-          const tpVal = iTp >= 0 ? parseFloat(cols[iTp]) || 0 : 0;
-          const noteTxt = iNotes >= 0 ? cols[iNotes] : '';
-
-          imported.push({
-            id: `csv_${Date.now()}_${r}_${Math.random().toString(36).slice(2, 5)}`,
-            symbol: symVal,
-            side: sideVal,
-            lot_size: iLot >= 0 ? parseFloat(cols[iLot]) || 0.1 : 0.1,
-            entry_price: iEntry >= 0 ? parseFloat(cols[iEntry]) || 0 : 0,
-            exit_price: iExit >= 0 ? parseFloat(cols[iExit]) || 0 : 0,
-            pnl: pnlVal,
-            session_name: (iSession >= 0 && cols[iSession]) || 'London',
-            emotion_tag: (iEmo >= 0 && cols[iEmo]) || 'Tenang & Disiplin',
-            setup_tag: (iSetup >= 0 && cols[iSetup]) || 'CSV Import',
-            opened_at: (iOpen >= 0 && cols[iOpen]) ? new Date(cols[iOpen]).toISOString() : new Date().toISOString(),
-            closed_at: (iClose >= 0 && cols[iClose]) ? new Date(cols[iClose]).toISOString() : new Date().toISOString(),
-            notes: JSON.stringify({ text: noteTxt, sl: slVal, tp: tpVal, discipline: 4, ruleStatus: 'ON_PLAN', newsImpact: 'Normal' })
+          allTrades.unshift({
+            id: `csv_${Date.now()}_${i}`,
+            symbol: sym.toUpperCase(),
+            side: (getCol(['side', 'type', 'arah']) || 'BUY').toUpperCase().includes('SELL') ? 'SELL' : 'BUY',
+            lot_size: parseFloat(getCol(['lot', 'volume', 'size'])) || 0.1,
+            entry_price: parseFloat(getCol(['entry', 'open price'])) || 0,
+            exit_price: parseFloat(getCol(['exit', 'close price'])) || 0,
+            pnl,
+            session_name: getCol(['session', 'sesi']) || 'London',
+            emotion_tag: getCol(['emotion', 'emosi']) || 'Tenang & Disiplin',
+            setup_tag: getCol(['setup', 'metode']) || 'CSV Import',
+            opened_at: getCol(['open', 'opened']) || new Date().toISOString(),
+            closed_at: getCol(['close', 'closed', 'time']) || new Date().toISOString(),
+            notes: JSON.stringify({ text: getCol(['note', 'catatan']) || '', discipline: 4 })
           });
+          imported++;
         }
 
-        if (!imported.length) return showToast('Tidak ada baris transaksi valid ditemukan di CSV.', true);
-        allTrades = [...imported, ...allTrades];
         saveLocalTrades();
         closeImportModal();
         applyFilters();
-        showToast(`Berhasil mengimpor ${imported.length} transaksi.`);
+        showToast(`Berhasil mengimpor ${imported} transaksi dari CSV.`);
       };
       reader.readAsText(file);
     }
 
-    function loadDemoSampleTrades() {
-      const now = Date.now();
-      const samples = [
-        { sym: 'XAUUSD', side: 'BUY', pnl: 185, r: 1.85, setup: 'SMC Orderblock', ses: 'London-NY Overlap', emo: 'Tenang & Disiplin', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.25, mfe: 2.1, entry: 2648.5, exit: 2657.75, sl: 2643.5, tp: 2660.0 },
-        { sym: 'EURUSD', side: 'SELL', pnl: -95, r: -1.0, setup: 'Breakout H1', ses: 'London', emo: 'FOMO', disc: 2, rule: 'OFF_PLAN', news: 'High Impact News', mae: 1.0, mfe: 0.4, entry: 1.0865, exit: 1.0884, sl: 1.0884, tp: 1.0825 },
-        { sym: 'GBPUSD', side: 'BUY', pnl: 140, r: 1.4, setup: 'Pullback EMA', ses: 'London', emo: 'Tenang & Disiplin', disc: 4, rule: 'ON_PLAN', news: 'Normal', mae: 0.35, mfe: 1.9, entry: 1.2710, exit: 1.2766, sl: 1.2670, tp: 1.2800 },
-        { sym: 'USTEC', side: 'BUY', pnl: 240, r: 2.0, setup: 'Supply & Demand', ses: 'New York', emo: 'Percaya Diri', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.20, mfe: 2.6, entry: 21120, exit: 21240, sl: 21060, tp: 21260 },
-        { sym: 'USDJPY', side: 'SELL', pnl: -110, r: -1.1, setup: 'RSI Divergence', ses: 'Asia', emo: 'Revenge', disc: 1, rule: 'OFF_PLAN', news: 'Normal', mae: 1.1, mfe: 0.2, entry: 153.80, exit: 154.24, sl: 154.20, tp: 153.00 },
-        { sym: 'XAUUSD', side: 'BUY', pnl: 210, r: 2.1, setup: 'SMC Orderblock', ses: 'London-NY Overlap', emo: 'Tenang & Disiplin', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.15, mfe: 2.4, entry: 2652.0, exit: 2662.5, sl: 2647.0, tp: 2665.0 },
-        { sym: 'EURUSD', side: 'BUY', pnl: 88, r: 0.9, setup: 'Pullback EMA', ses: 'London', emo: 'Tenang & Disiplin', disc: 4, rule: 'ON_PLAN', news: 'Normal', mae: 0.45, mfe: 1.6, entry: 1.0840, exit: 1.0875, sl: 1.0800, tp: 1.0920 },
-        { sym: 'USTEC', side: 'SELL', pnl: -120, r: -1.0, setup: 'Breakout H1', ses: 'New York', emo: 'Ragu-ragu', disc: 3, rule: 'ON_PLAN', news: 'High Impact News', mae: 1.0, mfe: 0.5, entry: 21250, exit: 21310, sl: 21310, tp: 21130 },
-        { sym: 'GBPUSD', side: 'SELL', pnl: 165, r: 1.65, setup: 'Supply & Demand', ses: 'London-NY Overlap', emo: 'Tenang & Disiplin', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.30, mfe: 2.2, entry: 1.2780, exit: 1.2714, sl: 1.2820, tp: 1.2680 },
-        { sym: 'XAUUSD', side: 'SELL', pnl: -100, r: -1.0, setup: 'RSI Divergence', ses: 'New York', emo: 'FOMO', disc: 2, rule: 'OFF_PLAN', news: 'Normal', mae: 1.0, mfe: 0.3, entry: 2660.0, exit: 2666.0, sl: 2666.0, tp: 2648.0 },
-        { sym: 'USDJPY', side: 'BUY', pnl: 130, r: 1.3, setup: 'SMC Orderblock', ses: 'Asia', emo: 'Tenang & Disiplin', disc: 4, rule: 'ON_PLAN', news: 'Normal', mae: 0.25, mfe: 1.7, entry: 153.20, exit: 153.72, sl: 152.80, tp: 154.00 },
-        { sym: 'EURUSD', side: 'SELL', pnl: 112, r: 1.12, setup: 'Breakout H1', ses: 'London', emo: 'Percaya Diri', disc: 4, rule: 'ON_PLAN', news: 'Normal', mae: 0.40, mfe: 1.4, entry: 1.0890, exit: 1.0845, sl: 1.0930, tp: 1.0810 },
-        { sym: 'USTEC', side: 'BUY', pnl: 295, r: 2.45, setup: 'SMC Orderblock', ses: 'New York', emo: 'Tenang & Disiplin', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.18, mfe: 3.1, entry: 21180, exit: 21327, sl: 21120, tp: 21360 },
-        { sym: 'GBPUSD', side: 'BUY', pnl: -80, r: -0.8, setup: 'Pullback EMA', ses: 'London', emo: 'Ragu-ragu', disc: 3, rule: 'ON_PLAN', news: 'Normal', mae: 0.80, mfe: 0.6, entry: 1.2730, exit: 1.2698, sl: 1.2690, tp: 1.2810 },
-        { sym: 'XAUUSD', side: 'BUY', pnl: 190, r: 1.9, setup: 'Supply & Demand', ses: 'London-NY Overlap', emo: 'Tenang & Disiplin', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.22, mfe: 2.3, entry: 2655.0, exit: 2664.5, sl: 2650.0, tp: 2668.0 },
-        { sym: 'USDJPY', side: 'SELL', pnl: 96, r: 0.96, setup: 'Pullback EMA', ses: 'Asia', emo: 'Tenang & Disiplin', disc: 4, rule: 'ON_PLAN', news: 'Normal', mae: 0.35, mfe: 1.2, entry: 153.90, exit: 153.51, sl: 154.30, tp: 153.10 },
-        { sym: 'EURUSD', side: 'BUY', pnl: -90, r: -0.9, setup: 'RSI Divergence', ses: 'New York', emo: 'Revenge', disc: 2, rule: 'OFF_PLAN', news: 'High Impact News', mae: 0.90, mfe: 0.2, entry: 1.0830, exit: 1.0794, sl: 1.0790, tp: 1.0910 },
-        { sym: 'USTEC', side: 'BUY', pnl: 175, r: 1.45, setup: 'Breakout H1', ses: 'New York', emo: 'Tenang & Disiplin', disc: 4, rule: 'ON_PLAN', news: 'Normal', mae: 0.28, mfe: 1.9, entry: 21290, exit: 21377, sl: 21230, tp: 21410 },
-        { sym: 'GBPUSD', side: 'SELL', pnl: 125, r: 1.25, setup: 'SMC Orderblock', ses: 'London', emo: 'Tenang & Disiplin', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.30, mfe: 1.5, entry: 1.2760, exit: 1.2710, sl: 1.2800, tp: 1.2680 },
-        { sym: 'XAUUSD', side: 'BUY', pnl: 230, r: 2.3, setup: 'SMC Orderblock', ses: 'London-NY Overlap', emo: 'Percaya Diri', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.12, mfe: 2.7, entry: 2661.0, exit: 2672.5, sl: 2656.0, tp: 2676.0 }
-      ];
-
-      const demoTrades = samples.map((s, idx) => {
-        const closeMs = now - (samples.length - idx) * 6 * 3600000;
-        const openMs = closeMs - 90 * 60000;
-        return {
-          id: `demo_${idx + 1}`,
-          symbol: s.sym,
-          side: s.side,
-          lot_size: 0.1,
-          entry_price: s.entry,
-          exit_price: s.exit,
-          pnl: s.pnl,
-          session_name: s.ses,
-          emotion_tag: s.emo,
-          setup_tag: s.setup,
-          opened_at: new Date(openMs).toISOString(),
-          closed_at: new Date(closeMs).toISOString(),
-          notes: JSON.stringify({
-            text: `Demo trade ${s.sym} (${s.rule}) — ${s.setup}`,
-            sl: s.sl,
-            tp: s.tp,
-            discipline: s.disc,
-            ruleStatus: s.rule,
-            newsImpact: s.news,
-            maeR: s.mae,
-            mfeR: s.mfe,
-            hasConfirmation: true,
-            confirmationType: 'Stochastic Cross (9,3,3) + RSI (14)'
-          })
-        };
-      });
-
-      allTrades = [...demoTrades, ...allTrades];
-      saveLocalTrades();
-      closeImportModal();
-      applyFilters();
-      showToast('20 data transaksi demo berhasil dimuat.');
-    }
-
-    function downloadCsvContent(filename, csvContent) {
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    function exportCSV() {
+      const rows = getFilteredTrades();
+      if (!rows.length) return showToast('Tidak ada data untuk diexport.', true);
+      const header = ['id', 'symbol', 'side', 'lot_size', 'entry_price', 'exit_price', 'pnl', 'session_name', 'setup_tag', 'emotion_tag', 'opened_at', 'closed_at'];
+      const csv = [
+        header.join(','),
+        ...rows.map((r) => header.map((h) => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
+      a.download = `trade-jurnal-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
-    function exportCSV() {
-      if (!allTrades.length) return showToast('Tidak ada data untuk diexport.', true);
-      const headers = ['id', 'symbol', 'side', 'lot_size', 'entry_price', 'exit_price', 'pnl', 'session_name', 'emotion_tag', 'setup_tag', 'opened_at', 'closed_at', 'notes'];
-      const rows = [headers.join(',')];
-      allTrades.forEach((t) => {
-        const line = headers.map((h) => {
-          const val = t[h] ?? '';
-          const escaped = String(val).replace(/"/g, '""');
-          return `"${escaped}"`;
-        }).join(',');
-        rows.push(line);
-      });
-      downloadCsvContent(`trade_jurnal_${new Date().toISOString().slice(0, 10)}.csv`, rows.join('\n'));
-      showToast('Export CSV berhasil diunduh.');
-    }
-
     function exportSupabaseCSV() {
-      if (!allTrades.length) return showToast('Tidak ada data untuk diexport.', true);
-      const uid = currentUser?.id || '';
-      const headers = ['id', 'user_id', 'symbol', 'side', 'lot_size', 'entry_price', 'exit_price', 'pnl', 'session_name', 'emotion_tag', 'setup_tag', 'opened_at', 'closed_at', 'notes'];
-      const rows = [headers.join(',')];
-      allTrades.forEach((t) => {
-        const rowObj = { ...t, user_id: t.user_id || uid };
-        const line = headers.map((h) => {
-          const val = rowObj[h] ?? '';
-          const escaped = String(val).replace(/"/g, '""');
-          return `"${escaped}"`;
-        }).join(',');
-        rows.push(line);
-      });
-      downloadCsvContent(`supabase_trades_${new Date().toISOString().slice(0, 10)}.csv`, rows.join('\n'));
-      showToast('Export CSV format Supabase berhasil diunduh.');
+      const rows = getFilteredTrades();
+      if (!rows.length) return showToast('Tidak ada data untuk diexport ke format Supabase.', true);
+
+      const userUid = currentUser?.id || '';
+      const header = [
+        'id',
+        'user_id',
+        'symbol',
+        'side',
+        'lot_size',
+        'entry_price',
+        'exit_price',
+        'pnl',
+        'session_name',
+        'emotion_tag',
+        'setup_tag',
+        'opened_at',
+        'closed_at',
+        'notes'
+      ];
+
+      const toIsoUtc = (val) => {
+        if (!val) return '';
+        const d = new Date(val);
+        return isNaN(d.getTime()) ? String(val) : d.toISOString();
+      };
+
+      const csv = [
+        header.join(','),
+        ...rows.map((r, idx) => {
+          const notesStr = typeof r.notes === 'object' && r.notes !== null
+            ? JSON.stringify(r.notes)
+            : String(r.notes ?? '');
+
+          const record = {
+            id: r.id || `tr_exp_${Date.now()}_${idx}`,
+            user_id: r.user_id || userUid,
+            symbol: (r.symbol || 'XAUUSD').toUpperCase().trim(),
+            side: (r.side || 'BUY').toUpperCase().includes('SELL') ? 'SELL' : 'BUY',
+            lot_size: Number(r.lot_size) || 0,
+            entry_price: Number(r.entry_price) || 0,
+            exit_price: Number(r.exit_price) || 0,
+            pnl: Number(r.pnl) || 0,
+            session_name: r.session_name || 'London',
+            emotion_tag: r.emotion_tag || 'Tenang & Disiplin',
+            setup_tag: r.setup_tag || 'Manual Setup',
+            opened_at: toIsoUtc(r.opened_at),
+            closed_at: toIsoUtc(r.closed_at),
+            notes: notesStr
+          };
+
+          return header.map((col) => {
+            const rawVal = record[col];
+            if (rawVal === '' || rawVal === null || rawVal === undefined) return '';
+            return `"${String(rawVal).replace(/"/g, '""')}"`;
+          }).join(',');
+        })
+      ].join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `supabase-trades-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Export CSV Supabase (${rows.length} baris) selesai. Siap di-import ke tabel 'trades'.`);
     }
 
-    // ==================== INISIALISASI APLIKASI ====================
-    document.addEventListener('DOMContentLoaded', async () => {
-      applyVisualTheme(visualTheme);
-      loadGuardrailRules();
-      loadLocalTrades();
+    function loadDemoSampleTrades() {
+      const pairs = ['XAUUSD', 'USTEC', 'EURUSD', 'GBPJPY'];
+      const setups = ['SMC Orderblock', 'Breakout H1', 'RSI Divergence', 'Supply & Demand'];
+      const sessions = ['London', 'London-NY Overlap', 'New York', 'Asia'];
+      const emotions = ['Tenang & Disiplin', 'Percaya Diri', 'Ragu-ragu', 'FOMO'];
+      const now = Date.now();
 
-      const dayStartSelect = document.getElementById('filter-day-start-hour');
-      if (dayStartSelect) dayStartSelect.value = String(dayStartHour);
-      setText('calendar-rollover-note', `Siklus buka hari ${String(dayStartHour).padStart(2, '0')}:00`);
+      for (let i = 0; i < 20; i++) {
+        const isWin = i % 3 !== 0;
+        const sym = pairs[i % pairs.length];
+        const base = sym === 'XAUUSD' ? 2640 : sym === 'USTEC' ? 21150 : sym === 'GBPJPY' ? 194.5 : 1.084;
+        const step = sym === 'XAUUSD' ? 6.5 : sym === 'USTEC' ? 65 : sym === 'GBPJPY' ? 0.45 : 0.0032;
+        const entry = Number((base + (i % 5) * step * 0.4).toFixed(sym === 'EURUSD' ? 5 : 2));
+        const pnl = isWin ? Number((140 + (i % 4) * 55).toFixed(2)) : Number((-85 - (i % 3) * 20).toFixed(2));
+        const exit = Number((entry + (isWin ? step : -step * 0.6)).toFixed(sym === 'EURUSD' ? 5 : 2));
+        const openMs = now - (20 - i) * 14 * 3600000;
+        const closeMs = openMs + 2 * 3600000;
 
-      const balInput = document.getElementById('starting-balance-input');
-      if (balInput) balInput.value = startingBalance;
+        allTrades.unshift({
+          id: `demo_${now}_${i}`,
+          symbol: sym,
+          side: 'BUY',
+          lot_size: 0.2,
+          entry_price: entry,
+          exit_price: exit,
+          pnl,
+          session_name: sessions[i % sessions.length],
+          emotion_tag: emotions[i % emotions.length],
+          setup_tag: setups[i % setups.length],
+          opened_at: new Date(openMs).toISOString(),
+          closed_at: new Date(closeMs).toISOString(),
+          notes: JSON.stringify({
+            text: 'Contoh evaluasi setup & struktur market.',
+            sl: Number((entry - step * 0.6).toFixed(sym === 'EURUSD' ? 5 : 2)),
+            tp: Number((entry + step * 1.2).toFixed(sym === 'EURUSD' ? 5 : 2)),
+            discipline: isWin ? 5 : 3,
+            ruleStatus: i % 5 === 4 ? 'OFF_PLAN' : 'ON_PLAN',
+            newsImpact: i % 6 === 0 ? 'High Impact News' : 'Normal',
+            maeR: isWin ? 0.35 : 1.0,
+            mfeR: isWin ? 2.1 : 0.4,
+            hasConfirmation: true,
+            confirmationType: 'Stochastic Cross (9,3,3) + RSI (14)'
+          })
+        });
+      }
 
-      setupHistoryInfiniteScroll();
+      saveLocalTrades();
+      closeImportModal();
       applyFilters();
-      refreshIcons();
-      await initSupabaseSafe();
+      showToast('20 transaksi contoh berhasil ditambahkan.');
+    }
+
+    // ==================== BOOTSTRAP APLIKASI ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        const balInput = document.getElementById('starting-balance-input');
+        if (balInput) balInput.value = startingBalance;
+
+        const dayStartSel = document.getElementById('filter-day-start-hour');
+        if (dayStartSel) dayStartSel.value = String(dayStartHour);
+        setText('calendar-rollover-note', `Siklus buka hari ${String(dayStartHour).padStart(2, '0')}:00`);
+
+        loadLocalTrades();
+        loadGuardrailRules();
+        setupHistoryInfiniteScroll();
+        applyVisualTheme(visualTheme);
+        initSupabase();
+      } catch (e) {
+        console.warn('Init error:', e);
+      } finally {
+        refreshIcons();
+      }
     });
   </script>
 </body>
