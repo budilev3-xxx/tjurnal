@@ -3062,6 +3062,75 @@
       return 3600;
     }
 
+    function normalizeBrokerSymbol(rawSym) {
+      let s = String(rawSym || 'XAUUSD').toUpperCase().trim();
+      // Hapus suffix umum broker MT4/MT5 (.m, .pro, .ecn, _SB, .raw, #, dll)
+      s = s.replace(/(\.M|\.PRO|\.ECN|\.RAW|\.STD|\.MICRO|_SB|_ECN|#|\+)$/i, '').replace(/[^A-Z0-9]/g, '');
+      return s || 'XAUUSD';
+    }
+
+    function mapSymbolToTradingView(rawSym) {
+      const clean = normalizeBrokerSymbol(rawSym);
+      const tvMap = {
+        USTEC: 'CAPITALCOM:US100',
+        NAS100: 'CAPITALCOM:US100',
+        NDX100: 'CAPITALCOM:US100',
+        US100: 'CAPITALCOM:US100',
+        NASDAQ: 'CAPITALCOM:US100',
+        US500: 'CAPITALCOM:US500',
+        SPX500: 'CAPITALCOM:US500',
+        SP500: 'CAPITALCOM:US500',
+        US30: 'CAPITALCOM:US30',
+        DJ30: 'CAPITALCOM:US30',
+        WS30: 'CAPITALCOM:US30',
+        GER40: 'CAPITALCOM:DE40',
+        DE40: 'CAPITALCOM:DE40',
+        DAX40: 'CAPITALCOM:DE40',
+        UK100: 'CAPITALCOM:UK100',
+        JP225: 'CAPITALCOM:J225',
+        XAUUSD: 'OANDA:XAUUSD',
+        GOLD: 'OANDA:XAUUSD',
+        XAGUSD: 'OANDA:XAGUSD',
+        SILVER: 'OANDA:XAGUSD',
+        USOIL: 'TVC:USOIL',
+        WTI: 'TVC:USOIL',
+        UKOIL: 'TVC:UKOIL',
+        BTCUSD: 'COINBASE:BTCUSD',
+        ETHUSD: 'COINBASE:ETHUSD'
+      };
+      if (tvMap[clean]) return tvMap[clean];
+      if (/^[A-Z]{6}$/.test(clean)) return `FX:${clean}`;
+      return clean;
+    }
+
+    function getDefaultBasePriceForSymbol(rawSym) {
+      const clean = normalizeBrokerSymbol(rawSym);
+      if (['USTEC', 'NAS100', 'NDX100', 'US100'].includes(clean)) return 21200;
+      if (['US500', 'SPX500', 'SP500'].includes(clean)) return 5950;
+      if (['US30', 'DJ30', 'WS30'].includes(clean)) return 43800;
+      if (['GER40', 'DE40', 'DAX40'].includes(clean)) return 20100;
+      if (['XAUUSD', 'GOLD'].includes(clean)) return 2650;
+      if (['XAGUSD', 'SILVER'].includes(clean)) return 31.2;
+      if (clean.includes('BTC')) return 95000;
+      if (clean.includes('ETH')) return 3400;
+      if (clean.endsWith('JPY')) return 153.5;
+      return 1.085;
+    }
+
+    function getPricePrecisionForSymbol(rawSym, refPrice) {
+      const clean = normalizeBrokerSymbol(rawSym);
+      if (['USTEC', 'NAS100', 'NDX100', 'US100', 'US500', 'SPX500', 'SP500', 'US30', 'DJ30', 'GER40', 'DE40', 'XAUUSD', 'GOLD', 'BTCUSD', 'ETHUSD'].includes(clean)) {
+        return 2;
+      }
+      if (clean.endsWith('JPY') || refPrice >= 50) return 3;
+      return 5;
+    }
+
+    function is24HourCfdIndex(rawSym) {
+      const clean = normalizeBrokerSymbol(rawSym);
+      return ['USTEC', 'NAS100', 'NDX100', 'US100', 'NASDAQ', 'US500', 'SPX500', 'SP500', 'US30', 'DJ30', 'WS30', 'GER40', 'DE40', 'DAX40', 'UK100', 'JP225'].includes(clean);
+    }
+
     function generateSyntheticCandles(trade, tf) {
       const stepSec = tfToSeconds(tf);
       const openMs = new Date(trade.opened_at || Date.now() - 3600000).getTime();
@@ -3069,14 +3138,17 @@
       const entrySec = Math.floor(openMs / 1000 / stepSec) * stepSec;
       const exitSec = Math.max(entrySec + stepSec * 2, Math.floor(closeMs / 1000 / stepSec) * stepSec);
 
-      const entry = Number(trade.entry_price) || 2650;
-      const exit = Number(trade.exit_price) || entry * 1.002;
+      const defaultBase = getDefaultBasePriceForSymbol(trade.symbol);
+      const entry = Number(trade.entry_price) > 0 ? Number(trade.entry_price) : defaultBase;
+      const exit = Number(trade.exit_price) > 0 ? Number(trade.exit_price) : entry * 1.0015;
+      const precision = getPricePrecisionForSymbol(trade.symbol, entry);
+      const is24hCfd = is24HourCfdIndex(trade.symbol);
       const spanBars = Math.min(35, Math.max(4, Math.round((exitSec - entrySec) / stepSec)));
       const exitIdx = 58 + spanBars;
       const totalBars = exitIdx + 22;
       const startSec = entrySec - 58 * stepSec;
 
-      const vol = Math.max(Math.abs(exit - entry) * 0.28, entry * 0.0012);
+      const baseVol = Math.max(Math.abs(exit - entry) * 0.28, entry * (is24hCfd ? 0.0016 : 0.0012));
       let seed = Math.abs(Math.round(entry * 100)) % 997 + 17;
       const rand = () => {
         seed = (seed * 16807) % 2147483647;
@@ -3088,6 +3160,18 @@
 
       for (let i = 0; i < totalBars; i++) {
         const t = startSec + i * stepSec;
+        const utcHour = new Date(t * 1000).getUTCHours();
+
+        // Faktor volatilitas 24 jam CFD: Asia (00-06 UTC) lebih tenang, London/NY (07-20 UTC) lebih ekspansif, tanpa gap tutup bursa
+        let sessionVolMult = 1.0;
+        if (is24hCfd) {
+          if (utcHour >= 0 && utcHour < 7) sessionVolMult = 0.42;
+          else if (utcHour >= 7 && utcHour < 13) sessionVolMult = 0.85;
+          else if (utcHour >= 13 && utcHour < 20) sessionVolMult = 1.45;
+          else sessionVolMult = 0.55;
+        }
+        const vol = baseVol * sessionVolMult;
+
         let targetClose = prevClose + (rand() - 0.5) * vol * 1.4;
         if (i === 58) targetClose = entry;
         else if (i > 58 && i < exitIdx) {
@@ -3097,16 +3181,17 @@
           targetClose = exit;
         }
 
+        // Pada CFD 24 jam, harga open candle selalu meneruskan close sebelumnya secara kontinu (continuous feed)
         const open = i === 58 ? entry : prevClose;
         const close = targetClose;
         const high = Math.max(open, close) + rand() * vol * 0.75;
         const low = Math.min(open, close) - rand() * vol * 0.75;
         candles.push({
           time: t,
-          open: Number(open.toFixed(5)),
-          high: Number(high.toFixed(5)),
-          low: Number(low.toFixed(5)),
-          close: Number(close.toFixed(5))
+          open: Number(open.toFixed(precision)),
+          high: Number(high.toFixed(precision)),
+          low: Number(low.toFixed(precision)),
+          close: Number(close.toFixed(precision))
         });
         prevClose = close;
       }
@@ -3171,10 +3256,10 @@
       const pal = getChartPalette();
 
       if (useTv) {
-        const sym = (trade.symbol || 'XAUUSD').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const tvSym = mapSymbolToTradingView(trade.symbol);
         const tvTheme = visualTheme === 'warm-light' ? 'light' : 'dark';
         const interval = tf === 'M5' ? '5' : tf === 'M15' ? '15' : tf === 'H4' ? '240' : '60';
-        container.innerHTML = `<iframe class="w-full h-full border-0" src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(sym)}&interval=${interval}&theme=${tvTheme}&style=1&locale=id"></iframe>`;
+        container.innerHTML = `<iframe class="w-full h-full border-0" src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvSym)}&interval=${interval}&theme=${tvTheme}&style=1&locale=id&withdateranges=1&allow_symbol_change=1"></iframe>`;
         return;
       }
 
@@ -3191,6 +3276,8 @@
       const exit = Number(trade.exit_price) || 0;
       const sl = Number(meta.sl) || 0;
       const tp = Number(meta.tp) || 0;
+      const pricePrecision = getPricePrecisionForSymbol(trade.symbol, entry || candles[0]?.close || 1);
+      const minMove = Number((1 / Math.pow(10, pricePrecision)).toFixed(pricePrecision));
 
       if (typeof LightweightCharts === 'undefined') {
         container.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-rose-300">Library chart gagal dimuat. Coba klik tombol TradingView di atas.</div>`;
@@ -3245,7 +3332,12 @@
         borderUpColor: pal.candleUpBorder,
         borderDownColor: pal.candleDownBorder,
         wickUpColor: pal.wickColor,
-        wickDownColor: pal.wickColor
+        wickDownColor: pal.wickColor,
+        priceFormat: {
+          type: 'price',
+          precision: pricePrecision,
+          minMove
+        }
       });
 
       const rsiData = computeRsiSeries(candles, 14);
@@ -3705,7 +3797,8 @@
       setText('legend-exit-val', exit > 0 ? String(exit) : '-');
       setText('legend-sl-val', sl > 0 ? String(sl) : '-');
       setText('legend-tp-val', tp > 0 ? String(tp) : '-');
-      setText('form-chart-status', `${symbol} • ${side} • TF ${formChartTf}`);
+      const feedBadge = is24HourCfdIndex(symbol) ? ' • 24H CFD' : '';
+      setText('form-chart-status', `${symbol}${feedBadge} • ${side} • TF ${formChartTf}`);
 
       const draftTrade = {
         symbol,
@@ -3885,8 +3978,9 @@
       const confirmSummary = meta.hasConfirmation === false
         ? 'Tanpa Konfirmasi'
         : `Ada (${meta.confirmationType || 'Terkonfirmasi'})`;
+      const feedBadge = is24HourCfdIndex(trade.symbol) ? ' [24H CFD]' : '';
 
-      setText('replay-title', `${trade.symbol} (${trade.side}) • ${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}`);
+      setText('replay-title', `${trade.symbol}${feedBadge} (${trade.side}) • ${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}`);
       setText('replay-subtitle', `Open: ${formatLocalDateTime(trade.opened_at)} | Close: ${formatLocalDateTime(trade.closed_at)} | Disiplin: ${disc}/5`);
       setText('replay-notes-box', `${meta.text || 'Belum ada catatan alasan entry.'}\n\n[Konfirmasi: ${confirmSummary} • Disiplin: ${disc}/5 • Arah Tren: ${meta.trendAlign || 'With Trend'} • Psikologi: ${trade.emotion_tag || '-'}]`);
       setText('replay-coord-string', `TVCOORD|${trade.symbol}|${trade.side}|E:${trade.entry_price}|X:${trade.exit_price}|SL:${meta.sl || 0}|TP:${meta.tp || 0}|D:${disc}`);
@@ -4278,7 +4372,7 @@
     }
 
     function loadDemoSampleTrades() {
-      const pairs = ['XAUUSD', 'EURUSD', 'GBPUSD', 'BTCUSD', 'US30'];
+      const pairs = ['USTEC', 'US500', 'US30', 'XAUUSD', 'EURUSD'];
       const setups = ['SMC Orderblock', 'Breakout H1', 'RSI Divergence', 'Pullback EMA'];
       const sessions = ['Asia', 'London', 'London-NY Overlap', 'New York'];
       const emotions = ['Tenang & Disiplin', 'Percaya Diri', 'Ragu-ragu', 'FOMO'];
@@ -4287,11 +4381,28 @@
         const isWin = i % 3 !== 0;
         const sym = pairs[i % pairs.length];
         const side = i % 2 === 0 ? 'BUY' : 'SELL';
-        const base = sym === 'XAUUSD' ? 2640 + i : sym === 'BTCUSD' ? 94000 + i * 50 : 1.08 + i * 0.001;
-        const step = sym === 'XAUUSD' ? 4 : sym === 'BTCUSD' ? 350 : 0.0025;
-        const entry = Number(base.toFixed(4));
-        const tp = Number((side === 'BUY' ? entry + step * 2 : entry - step * 2).toFixed(4));
-        const sl = Number((side === 'BUY' ? entry - step : entry + step).toFixed(4));
+        const base = sym === 'USTEC'
+          ? 21250 + i * 12
+          : sym === 'US500'
+            ? 5960 + i * 3
+            : sym === 'US30'
+              ? 43850 + i * 18
+              : sym === 'XAUUSD'
+                ? 2640 + i
+                : 1.08 + i * 0.001;
+        const step = sym === 'USTEC'
+          ? 45
+          : sym === 'US500'
+            ? 12
+            : sym === 'US30'
+              ? 85
+              : sym === 'XAUUSD'
+                ? 4
+                : 0.0025;
+        const prec = sym === 'EURUSD' ? 4 : 2;
+        const entry = Number(base.toFixed(prec));
+        const tp = Number((side === 'BUY' ? entry + step * 2 : entry - step * 2).toFixed(prec));
+        const sl = Number((side === 'BUY' ? entry - step : entry + step).toFixed(prec));
         const exit = isWin ? tp : sl;
         const pnl = isWin ? Number((140 + (i % 5) * 35).toFixed(2)) : Number((-85 - (i % 3) * 15).toFixed(2));
         const closeTime = new Date(Date.now() - i * 14 * 3600000);
@@ -4329,7 +4440,7 @@
       saveLocalTrades();
       closeImportModal();
       applyFilters();
-      showToast('20 transaksi demo berhasil dimuat!');
+      showToast('20 transaksi demo (USTEC, US500, US30, XAUUSD, EURUSD) berhasil dimuat!');
     }
 
     // ==================== BOOTSTRAP APLIKASI ====================
