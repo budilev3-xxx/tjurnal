@@ -2132,7 +2132,7 @@
     }
 
     function populateFilterDropdowns() {
-      const symbols = Array.from(new Set(allTrades.map((t) => (t.symbol || '').toUpperCase()).filter(Boolean))).sort();
+      const symbols = Array.from(new Set(allTrades.map((t) => normalizeBrokerSymbol(t.symbol)).filter(Boolean))).sort();
       const setups = Array.from(new Set(allTrades.map((t) => t.setup_tag).filter(Boolean))).sort();
 
       const symSel = document.getElementById('filter-symbol');
@@ -2181,7 +2181,7 @@
       else if (period === '6M') cutoffMs = now.getTime() - 180 * 86400000;
 
       return allTrades.filter((t) => {
-        if (sym !== 'ALL' && (t.symbol || '').toUpperCase() !== sym) return false;
+        if (sym !== 'ALL' && normalizeBrokerSymbol(t.symbol) !== sym) return false;
         const dt = new Date(t.closed_at || t.opened_at);
         if (isNaN(dt.getTime())) return true;
         if (period === 'TODAY') return getTradingDayKey(dt, dayStartHour) === todayKey;
@@ -2767,7 +2767,7 @@
       else if (period === 'YTD') cutoff = new Date(new Date().getFullYear(), 0, 1).getTime();
 
       const filtered = allTrades.filter((t) => {
-        if (sym !== 'ALL' && (t.symbol || '').toUpperCase() !== sym) return false;
+        if (sym !== 'ALL' && normalizeBrokerSymbol(t.symbol) !== sym) return false;
         if (setup !== 'ALL' && (t.setup_tag || '') !== setup) return false;
         if (session !== 'ALL' && (t.session_name || '') !== session) return false;
         const meta = parseTradeMeta(t);
@@ -3064,8 +3064,14 @@
 
     function normalizeBrokerSymbol(rawSym) {
       let s = String(rawSym || 'XAUUSD').toUpperCase().trim();
-      // Hapus suffix umum broker MT4/MT5 (.m, .pro, .ecn, _SB, .raw, #, dll)
+      // Hapus suffix umum broker MT4/MT5 (.m, .pro, .ecn, _SB, .raw, #, +, serta akhiran cent 'C' seperti USTECc / XAUUSDc)
       s = s.replace(/(\.M|\.PRO|\.ECN|\.RAW|\.STD|\.MICRO|_SB|_ECN|#|\+)$/i, '').replace(/[^A-Z0-9]/g, '');
+      // Hapus huruf 'C' (akun Cent broker) di akhir pair forex 6 huruf (misal EURUSDC -> EURUSD, XAUUSDC -> XAUUSD) atau indeks (USTECC -> USTEC, US500C -> US500, US30C -> US30, GER40C -> GER40)
+      if (/^[A-Z]{6}C$/.test(s)) {
+        s = s.slice(0, 6);
+      } else if (/^(USTEC|NAS100|NDX100|US100|NASDAQ|US500|SPX500|SP500|US30|DJ30|WS30|GER40|DE40|DAX40|UK100|JP225|USOIL|UKOIL|BTCUSD|ETHUSD)C$/.test(s)) {
+        s = s.slice(0, -1);
+      }
       return s || 'XAUUSD';
     }
 
@@ -3784,7 +3790,7 @@
     }
 
     function refreshFormChartNow() {
-      const symbol = (document.getElementById('f-symbol')?.value || 'XAUUSD').trim().toUpperCase();
+      const symbol = normalizeBrokerSymbol(document.getElementById('f-symbol')?.value || 'XAUUSD');
       const side = document.getElementById('f-side')?.value || 'BUY';
       const entry = parseFloat(document.getElementById('f-entry')?.value) || 0;
       const exit = parseFloat(document.getElementById('f-exit')?.value) || entry;
@@ -3867,7 +3873,7 @@
       event.preventDefault();
       try {
         const id = document.getElementById('f-id').value;
-        const symbol = (document.getElementById('f-symbol').value || '').trim().toUpperCase();
+        const symbol = normalizeBrokerSymbol(document.getElementById('f-symbol').value || '');
         const side = document.getElementById('f-side').value || 'BUY';
         const lot = parseFloat(document.getElementById('f-lot').value) || 0.1;
         const entry = parseFloat(document.getElementById('f-entry').value) || 0;
@@ -4120,8 +4126,14 @@
 
         const tradeRows = allRows.filter((r) => r.external_ticket !== 'MT5_ACCOUNT_META' && r.side !== 'META');
         const mapByKey = new Map();
-        allTrades.forEach((t) => mapByKey.set(t.external_ticket || String(t.id), t));
-        tradeRows.forEach((r) => mapByKey.set(r.external_ticket || String(r.id), r));
+        allTrades.forEach((t) => {
+          const cleanSym = normalizeBrokerSymbol(t.symbol);
+          mapByKey.set(t.external_ticket || String(t.id), { ...t, symbol: cleanSym });
+        });
+        tradeRows.forEach((r) => {
+          const cleanSym = normalizeBrokerSymbol(r.symbol);
+          mapByKey.set(r.external_ticket || String(r.id), { ...r, symbol: cleanSym });
+        });
 
         allTrades = Array.from(mapByKey.values()).sort(
           (a, b) => new Date(b.closed_at || b.opened_at) - new Date(a.closed_at || a.opened_at)
@@ -4348,7 +4360,7 @@
           allTrades.unshift({
             id: `local_${Date.now()}_${i}`,
             external_ticket: `CSV_${Date.now()}_${i}`,
-            symbol: (cols[0] || 'XAUUSD').toUpperCase(),
+            symbol: normalizeBrokerSymbol(cols[0] || 'XAUUSD'),
             side: (cols[1] || 'BUY').toUpperCase(),
             lot_size: parseFloat(cols[2]) || 0.1,
             entry_price: parseFloat(cols[3]) || 0,
@@ -4448,6 +4460,19 @@
       applyVisualTheme(visualTheme);
       loadGuardrailRules();
       loadLocalTrades();
+      // Normalisasi akhiran broker (seperti huruf 'c' pada akun Cent: USTECc -> USTEC, XAUUSDc -> XAUUSD)
+      if (allTrades.length) {
+        let cleaned = false;
+        allTrades = allTrades.map((t) => {
+          const norm = normalizeBrokerSymbol(t.symbol);
+          if (norm && norm !== t.symbol) {
+            cleaned = true;
+            return { ...t, symbol: norm };
+          }
+          return t;
+        });
+        if (cleaned) saveLocalTrades();
+      }
       const daySel = document.getElementById('filter-day-start-hour');
       if (daySel) daySel.value = String(dayStartHour);
       setText('calendar-rollover-note', `Siklus buka hari ${String(dayStartHour).padStart(2, '0')}:00`);
