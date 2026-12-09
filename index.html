@@ -1593,6 +1593,8 @@
         text: '',
         sl: 0,
         tp: 0,
+        initialSl: 0,
+        initialTp: 0,
         riskUsd: 0,
         plannedRR: 0,
         currentBalance: 0,
@@ -1614,14 +1616,19 @@
       const directRisk = Number(trade.riskUsd ?? trade.risk_usd ?? trade.risk ?? 0) || 0;
 
       const resolveParsed = (obj) => {
-        const slVal = Number(obj.sl ?? obj.stop_loss ?? obj.stopLoss ?? obj.SL ?? directSl) || 0;
-        const tpVal = Number(obj.tp ?? obj.take_profit ?? obj.takeProfit ?? obj.TP ?? directTp) || 0;
+        const rawSl = Number(obj.sl ?? obj.stop_loss ?? obj.stopLoss ?? obj.SL ?? directSl) || 0;
+        const rawTp = Number(obj.tp ?? obj.take_profit ?? obj.takeProfit ?? obj.TP ?? directTp) || 0;
+        // Prioritaskan initialSl / initialTp pertama kali jika sudah terkunci
+        const slVal = Number(obj.initialSl ?? obj.initial_sl ?? rawSl) || rawSl;
+        const tpVal = Number(obj.initialTp ?? obj.initial_tp ?? rawTp) || rawTp;
         const riskVal = Number(obj.riskUsd ?? obj.risk_usd ?? obj.risk ?? obj.initialRisk ?? directRisk) || 0;
         return {
           ...fallback,
           ...obj,
           sl: slVal,
           tp: tpVal,
+          initialSl: slVal,
+          initialTp: tpVal,
           riskUsd: riskVal,
           hasConfirmation: obj.hasConfirmation !== undefined ? Boolean(obj.hasConfirmation) : true,
           confirmationType: obj.confirmationType || fallback.confirmationType,
@@ -1635,7 +1642,7 @@
       };
 
       if (!trade.notes) {
-        return { ...fallback, sl: directSl, tp: directTp, riskUsd: directRisk };
+        return { ...fallback, sl: directSl, tp: directTp, initialSl: directSl, initialTp: directTp, riskUsd: directRisk };
       }
       if (typeof trade.notes === 'object') {
         return resolveParsed(trade.notes);
@@ -1659,7 +1666,7 @@
         if (tpMatch) parsedTextTp = parseFloat(tpMatch[1]) || 0;
       }
 
-      return { ...fallback, text: raw, sl: parsedTextSl, tp: parsedTextTp, riskUsd: directRisk };
+      return { ...fallback, text: raw, sl: parsedTextSl, tp: parsedTextTp, initialSl: parsedTextSl, initialTp: parsedTextTp, riskUsd: directRisk };
     }
 
     function getTradeDisciplineScore(trade) {
@@ -1694,23 +1701,27 @@
       const meta = parseTradeMeta(trade);
       const entry = Number(trade.entry_price) || 0;
       const exit = Number(trade.exit_price) || 0;
-      const sl = Number(meta.sl) || 0;
+      const sl = Number(meta.initialSl || meta.sl) || 0;
       const side = String(trade.side || 'BUY').toUpperCase();
 
       if (entry > 0 && sl > 0 && Math.abs(exit - entry) > 0) {
         const slDist = Math.abs(entry - sl);
         const moveDist = Math.abs(exit - entry);
+        // Pastikan SL adalah SL awal di sisi risiko (di bawah entry untuk BUY, di atas entry untuk SELL)
         const isInitialSlValid = side === 'BUY' ? sl < entry : sl > entry;
-        const minReasonableSlDist = entry * 0.0003;
+        const minReasonableSlDist = entry * 0.0005;
 
         if (isInitialSlValid && slDist >= minReasonableSlDist) {
           const sign = pnl >= 0 ? 1 : -1;
           const rawR = sign * (moveDist / slDist);
-          return Math.max(-5, Math.min(10, rawR));
+          return Math.max(-5, Math.min(8, rawR));
         }
       }
 
-      if (meta.riskUsd > 0) return pnl / meta.riskUsd;
+      if (meta.riskUsd > 0) {
+        const rByUsd = pnl / meta.riskUsd;
+        return Math.max(-5, Math.min(8, rByUsd));
+      }
       return pnl > 0.005 ? 1.0 : pnl < -0.005 ? -1.0 : 0;
     }
 
@@ -4189,6 +4200,8 @@
         text: (document.getElementById('f-notes')?.value || '').trim(),
         sl,
         tp,
+        initialSl: sl,
+        initialTp: tp,
         plannedRR,
         discipline,
         ruleStatus,
@@ -4432,10 +4445,15 @@
             } else {
               const localMeta = parseTradeMeta(localRow);
               const cloudMeta = parseTradeMeta(cloudRow);
+              // Pertahankan SL & TP pertama kali (initial) agar tidak tertimpa trailing stop / BE
+              const firstSl = localMeta.initialSl || localMeta.sl || cloudMeta.initialSl || cloudMeta.sl;
+              const firstTp = localMeta.initialTp || localMeta.tp || cloudMeta.initialTp || cloudMeta.tp;
               const mergedMeta = {
                 ...cloudMeta,
-                sl: localMeta.sl || cloudMeta.sl,
-                tp: localMeta.tp || cloudMeta.tp,
+                sl: firstSl,
+                tp: firstTp,
+                initialSl: firstSl,
+                initialTp: firstTp,
                 riskUsd: localMeta.riskUsd || cloudMeta.riskUsd,
                 plannedRR: localMeta.plannedRR || cloudMeta.plannedRR,
                 text: localMeta.text || cloudMeta.text,
