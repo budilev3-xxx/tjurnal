@@ -3,12 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pre-Entry Checklist Pro — Trade Jurnal</title>
+  <title>Pre-Entry Checklist — Trade Jurnal</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -22,119 +18,55 @@
       }
     };
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js';"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg-canvas: #0b0f17;
-      --bg-elevated: rgba(17, 24, 39, 0.72);
-      --bg-subtle: rgba(11, 16, 27, 0.68);
-      --border-soft: rgba(148, 163, 184, 0.14);
-      --text-main: #e2e8f0;
-      --text-muted: #94a3b8;
-    }
-
     body {
+      background-color: #12161f;
+      color: #e2e8f0;
       font-family: 'Inter', system-ui, sans-serif;
-      background-color: var(--bg-canvas);
-      background-image:
-        radial-gradient(circle at 12% 8%, rgba(20, 184, 166, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14), transparent 38%),
-        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08), transparent 45%);
-      color: var(--text-main);
-      min-height: 100vh;
-      transition: background-color 0.2s ease, color 0.2s ease;
     }
-
-    .glass-panel {
-      background: var(--bg-elevated);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border-soft);
-      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    .glass-card {
+      background: linear-gradient(165deg, #1b212d, #161b25);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 6px 24px rgba(8, 11, 18, 0.32);
     }
-
     .glass-sub {
-      background: var(--bg-subtle);
+      background: rgba(15, 20, 30, 0.65);
       border: 1px solid rgba(148, 163, 184, 0.12);
     }
-
     .num-mono {
       font-family: 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
     }
-
-    .check-card {
-      transition: transform 0.15s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    .check-card:hover {
-      transform: translateY(-1px);
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-    .check-card.is-checked {
-      background: linear-gradient(135deg, rgba(20, 184, 166, 0.11), rgba(15, 23, 42, 0.75));
-      border-color: rgba(45, 212, 191, 0.42);
-      box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.12);
+    .pill-btn.active {
+      background-color: rgba(20, 184, 166, 0.18);
+      border-color: rgba(45, 212, 191, 0.45);
+      color: #5eead4;
     }
 
-    .custom-checkbox {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      border: 1.5px solid rgba(148, 163, 184, 0.4);
-      background: rgba(15, 23, 42, 0.9);
-      display: grid;
-      place-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: all 0.15s ease;
-    }
-    .custom-checkbox:checked {
-      background: linear-gradient(135deg, #14b8a6, #0ea5e9);
-      border-color: transparent;
-    }
-    .custom-checkbox:checked::before {
-      content: "";
-      width: 11px;
-      height: 11px;
-      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-      background-color: #04131a;
-    }
-
+    /* ==================== WARM ALABASTER LIGHT MODE ==================== */
     body.theme-warm-light {
-      --bg-canvas: #e7e3da;
-      --bg-elevated: #f5f2ea;
-      --bg-subtle: #ebe6da;
-      --border-soft: rgba(87, 83, 78, 0.22);
-      --text-main: #252930;
-      --text-muted: #525863;
       background-color: #e7e3da !important;
-      background-image:
-        radial-gradient(circle at 12% 8%, rgba(31, 122, 92, 0.08), transparent 38%),
-        radial-gradient(circle at 88% 12%, rgba(36, 95, 138, 0.08), transparent 40%) !important;
       color: #252930 !important;
     }
-    body.theme-warm-light .glass-panel {
+    body.theme-warm-light header {
+      background-color: rgba(235, 231, 222, 0.96) !important;
+      border-color: rgba(87, 83, 78, 0.22) !important;
+    }
+    body.theme-warm-light .glass-card {
       background: #f5f2ea !important;
       border: 1px solid rgba(87, 83, 78, 0.22) !important;
-      box-shadow: 0 4px 16px rgba(45, 49, 56, 0.06) !important;
+      box-shadow: 0 2px 10px rgba(45, 49, 56, 0.06) !important;
     }
     body.theme-warm-light .glass-sub {
-      background: #ece7dc !important;
-      border: 1px solid rgba(87, 83, 78, 0.20) !important;
-      color: #252930 !important;
-    }
-    body.theme-warm-light .check-card.is-checked {
-      background: linear-gradient(135deg, rgba(31, 122, 92, 0.14), rgba(236, 231, 220, 0.95)) !important;
-      border-color: rgba(31, 122, 92, 0.45) !important;
-      box-shadow: inset 0 0 0 1px rgba(31, 122, 92, 0.14) !important;
-    }
-    body.theme-warm-light .custom-checkbox {
-      background: #fbf9f4 !important;
-      border-color: rgba(87, 83, 78, 0.42) !important;
+      background: #ebe6db !important;
+      border: 1px solid rgba(87, 83, 78, 0.22) !important;
     }
     body.theme-warm-light .text-white,
-    body.theme-warm-light .text-slate-100,
     body.theme-warm-light .text-slate-200,
     body.theme-warm-light .text-slate-300 {
       color: #252930 !important;
@@ -143,385 +75,459 @@
     body.theme-warm-light .text-slate-500 {
       color: #525863 !important;
     }
-    body.theme-warm-light .bg-slate-950\/70,
-    body.theme-warm-light .bg-slate-950\/60,
-    body.theme-warm-light .bg-slate-900,
-    body.theme-warm-light .bg-slate-900\/90,
     body.theme-warm-light .bg-slate-800,
-    body.theme-warm-light .bg-slate-800\/90,
     body.theme-warm-light .bg-slate-800\/80,
-    body.theme-warm-light .bg-slate-800\/70 {
-      background-color: #e4ded1 !important;
+    body.theme-warm-light .bg-slate-800\/90,
+    body.theme-warm-light .bg-slate-900,
+    body.theme-warm-light .bg-slate-900\/70,
+    body.theme-warm-light .bg-slate-900\/75,
+    body.theme-warm-light .bg-slate-900\/90 {
+      background-color: #e6e0d4 !important;
       border-color: rgba(87, 83, 78, 0.24) !important;
       color: #252930 !important;
     }
-    body.theme-warm-light .border-slate-800,
-    body.theme-warm-light .border-slate-800\/80,
-    body.theme-warm-light .border-slate-700\/70,
-    body.theme-warm-light .border-slate-700\/60,
-    body.theme-warm-light .border-slate-700 {
-      border-color: rgba(87, 83, 78, 0.24) !important;
-    }
     body.theme-warm-light input,
-    body.theme-warm-light select,
-    body.theme-warm-light textarea {
+    body.theme-warm-light select {
       background-color: #fbf9f4 !important;
       border-color: rgba(87, 83, 78, 0.28) !important;
       color: #252930 !important;
     }
-    body.theme-warm-light input::placeholder,
-    body.theme-warm-light textarea::placeholder {
-      color: #6b7280 !important;
-    }
-    body.theme-warm-light .bg-teal-500\/15,
-    body.theme-warm-light .bg-teal-500\/20,
-    body.theme-warm-light .bg-teal-500\/10 {
-      background-color: rgba(31, 122, 92, 0.15) !important;
-      border-color: rgba(31, 122, 92, 0.36) !important;
-    }
-    body.theme-warm-light .bg-sky-500\/20,
-    body.theme-warm-light .bg-sky-500\/15,
-    body.theme-warm-light .bg-sky-500\/10 {
-      background-color: rgba(36, 95, 138, 0.15) !important;
-      border-color: rgba(36, 95, 138, 0.36) !important;
-    }
-    body.theme-warm-light .bg-amber-500\/15,
-    body.theme-warm-light .bg-amber-500\/10 {
-      background-color: rgba(150, 99, 22, 0.15) !important;
-      border-color: rgba(150, 99, 22, 0.34) !important;
-    }
-    body.theme-warm-light .bg-rose-500\/15,
-    body.theme-warm-light .bg-rose-500\/10 {
-      background-color: rgba(166, 61, 77, 0.14) !important;
-      border-color: rgba(166, 61, 77, 0.34) !important;
-    }
-    body.theme-warm-light .text-emerald-300,
-    body.theme-warm-light .text-emerald-400 {
+    body.theme-warm-light .text-emerald-400,
+    body.theme-warm-light .text-emerald-300 {
       color: #1f634b !important;
     }
-    body.theme-warm-light .text-sky-300,
-    body.theme-warm-light .text-sky-400 {
-      color: #245f8a !important;
-    }
-    body.theme-warm-light .text-amber-300,
-    body.theme-warm-light .text-amber-400 {
+    body.theme-warm-light .text-amber-300 {
       color: #8c5a10 !important;
     }
-    body.theme-warm-light .text-rose-300,
-    body.theme-warm-light .text-rose-400 {
+    body.theme-warm-light .text-cyan-300,
+    body.theme-warm-light .text-sky-300 {
+      color: #245f8a !important;
+    }
+    body.theme-warm-light .text-rose-300 {
       color: #9e3545 !important;
+    }
+    body.theme-warm-light .pill-btn.active {
+      background-color: rgba(31, 99, 75, 0.16) !important;
+      border-color: rgba(31, 99, 75, 0.42) !important;
+      color: #1f634b !important;
     }
   </style>
 </head>
-<body class="px-4 py-6 sm:px-6 lg:px-8 selection:bg-teal-500/30 selection:text-teal-200">
-  <div class="max-w-6xl mx-auto space-y-6">
-
-    <!-- ==================== HEADER / TOPBAR ==================== -->
-    <header class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-400 via-emerald-500 to-sky-500 flex items-center justify-center text-slate-950 font-extrabold shadow-lg shadow-teal-500/20 shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-          </svg>
-        </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Pre-Entry Checklist</h1>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-500/15 text-teal-300 border border-teal-500/30">
-              Gatekeeper Disiplin
-            </span>
-          </div>
-          <p class="text-xs text-slate-400 mt-0.5">
-            Validasi setup, risiko &amp; mental sebelum klik order di MT5 — otomatis tersinkron ke riwayat trade.
-          </p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2 self-end sm:self-center">
-        <button type="button" id="themeToggleBtn" onclick="toggleChecklistTheme()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 transition cursor-pointer inline-flex items-center gap-1.5" title="Ganti Mode Cerah / Gelap">
-          <span id="themeToggleIcon">☀️</span>
-          <span id="themeToggleLabel">Mode Terang</span>
-        </button>
-        <button type="button" id="checkAllBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 transition cursor-pointer">
-          Centang Semua
-        </button>
-        <a href="index.html" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-400 hover:to-teal-400 text-slate-950 shadow-md shadow-sky-500/15 transition inline-flex items-center gap-1.5">
-          <span>← Kembali ke Jurnal</span>
+<body class="min-h-screen flex flex-col">
+  <!-- Header Navigasi Utama -->
+  <header class="sticky top-0 z-30 border-b border-slate-700/40 bg-[#121722]/95 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="index.html" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700/60 transition shrink-0">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>Kembali ke Jurnal</span>
         </a>
-      </div>
-    </header>
-
-    <!-- ==================== GRID UTAMA ==================== -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- KOLOM KIRI (7 KOLOM) -->
-      <div class="lg:col-span-7 space-y-5">
-
-        <!-- Kartu Rencana Trade -->
-        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-white flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-              <span id="formModeTitle">Rencana Eksekusi (Opsional)</span>
-            </h2>
-            <button type="button" id="cancelEditBtn" onclick="cancelEditMode()" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition cursor-pointer">
-              Batal Edit
-            </button>
-          </div>
-
-          <!-- Preset Pair Cepat -->
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] text-slate-400 mr-1">Preset cepat:</span>
-            <button type="button" data-preset-symbol="XAUUSD" class="preset-sym-btn px-2.5 py-1 rounded-lg text-[11px] font-bold num-mono bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/25 transition cursor-pointer">XAUUSD</button>
-            <button type="button" data-preset-symbol="USTEC" class="preset-sym-btn px-2.5 py-1 rounded-lg text-[11px] font-bold num-mono bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/25 transition cursor-pointer">USTEC</button>
-            <button type="button" data-preset-symbol="EURUSD" class="preset-sym-btn px-2.5 py-1 rounded-lg text-[11px] font-bold num-mono bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/25 transition cursor-pointer">EURUSD</button>
-            <button type="button" data-preset-symbol="GBPUSD" class="preset-sym-btn px-2.5 py-1 rounded-lg text-[11px] font-bold num-mono bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/25 transition cursor-pointer">GBPUSD</button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label for="symbolInput" class="block text-xs font-medium text-slate-300 mb-1.5">Pair / Instrumen</label>
-              <input id="symbolInput" type="text" placeholder="Contoh: XAUUSD, USTEC, EURUSD" class="w-full px-3.5 py-2.5 rounded-xl glass-sub text-sm text-white placeholder-slate-500 uppercase num-mono focus:outline-none focus:border-sky-400 transition" />
-            </div>
-            <div>
-              <label for="sideSelect" class="block text-xs font-medium text-slate-300 mb-1.5">Rencana Arah</label>
-              <div class="grid grid-cols-3 gap-1.5 glass-sub p-1 rounded-xl">
-                <button type="button" data-side-choice="" class="side-choice-btn py-1.5 rounded-lg text-xs font-semibold bg-slate-700/70 text-white transition cursor-pointer">Auto</button>
-                <button type="button" data-side-choice="BUY" class="side-choice-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-emerald-300 transition cursor-pointer">BUY</button>
-                <button type="button" data-side-choice="SELL" class="side-choice-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-rose-300 transition cursor-pointer">SELL</button>
-              </div>
-              <select id="sideSelect" class="sr-only" aria-hidden="true">
-                <option value="">-- Belum ditentukan --</option>
-                <option value="BUY">BUY</option>
-                <option value="SELL">SELL</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label for="planNoteInput" class="block text-xs font-medium text-slate-300 mb-1.5">Catatan Setup / Skenario Entry</label>
-            <input id="planNoteInput" type="text" placeholder="Contoh: Retest POI H1 + RSI bounce dari area oversold + sesi London" class="w-full px-3.5 py-2.5 rounded-xl glass-sub text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition" />
-          </div>
-
-          <!-- Kalkulator Risiko & R:R Mini -->
-          <div class="pt-2 border-t border-slate-800/80">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Kalkulator Rencana R:R (Opsional)</span>
-              <span id="calcRrBadge" class="text-xs font-bold num-mono px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">R:R 1 : -</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2.5 num-mono text-xs">
-              <div>
-                <label for="planEntryInput" class="block text-[11px] text-slate-400 mb-1">Entry</label>
-                <input id="planEntryInput" type="number" step="any" placeholder="2650.00" class="w-full px-2.5 py-1.5 rounded-xl glass-sub text-white focus:outline-none focus:border-sky-400" />
-              </div>
-              <div>
-                <label for="planSlInput" class="block text-[11px] text-rose-300/90 mb-1">Stop Loss</label>
-                <input id="planSlInput" type="number" step="any" placeholder="2644.00" class="w-full px-2.5 py-1.5 rounded-xl glass-sub text-white focus:outline-none focus:border-rose-400" />
-              </div>
-              <div>
-                <label for="planTpInput" class="block text-[11px] text-emerald-300/90 mb-1">Take Profit</label>
-                <input id="planTpInput" type="number" step="any" placeholder="2662.00" class="w-full px-2.5 py-1.5 rounded-xl glass-sub text-white focus:outline-none focus:border-teal-400" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Daftar Butir Checklist -->
-        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-white flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-teal-400"></span>
-              Butir Validasi Sebelum Entry
-            </h2>
-            <div class="flex flex-wrap gap-1.5" id="categoryFilterBar">
-              <button type="button" data-cat="ALL" class="cat-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/40 cursor-pointer">Semua</button>
-              <button type="button" data-cat="Struktur & Setup" class="cat-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800/70 text-slate-400 hover:text-white border border-slate-700/60 cursor-pointer">Struktur</button>
-              <button type="button" data-cat="Konfirmasi & Timing" class="cat-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800/70 text-slate-400 hover:text-white border border-slate-700/60 cursor-pointer">Konfirmasi</button>
-              <button type="button" data-cat="Risiko & Eksekusi" class="cat-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800/70 text-slate-400 hover:text-white border border-slate-700/60 cursor-pointer">Risiko</button>
-              <button type="button" data-cat="Konteks & Mental" class="cat-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800/70 text-slate-400 hover:text-white border border-slate-700/60 cursor-pointer">Mental</button>
-            </div>
-          </div>
-
-          <!-- Form Tambah Butir Checklist Kustom -->
-          <div class="glass-sub rounded-xl p-3 space-y-2">
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="customItemLabel" type="text" placeholder="Judul butir checklist kustom Anda..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950/70 border border-slate-700/70 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-teal-400" />
-              <select id="customItemCategory" class="px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-700/70 text-xs text-slate-200 focus:outline-none focus:border-teal-400">
-                <option value="Struktur & Setup">Struktur &amp; Setup</option>
-                <option value="Konfirmasi & Timing">Konfirmasi &amp; Timing</option>
-                <option value="Risiko & Eksekusi">Risiko &amp; Eksekusi</option>
-                <option value="Konteks & Mental">Konteks &amp; Mental</option>
-              </select>
-              <button type="button" id="addCustomItemBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 border border-teal-500/40 transition cursor-pointer shrink-0">
-                + Tambah
-              </button>
-            </div>
-            <input id="customItemDesc" type="text" placeholder="Keterangan singkat / syarat validasi (opsional)..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950/60 border border-slate-800 text-[11px] text-slate-300 placeholder-slate-500 focus:outline-none focus:border-sky-400" />
-          </div>
-
-          <div id="checklistContainer" class="space-y-4"></div>
-        </section>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-white truncate flex items-center gap-2">
+            <i data-lucide="list-checks" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span>Pre-Entry Checklist</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block truncate">Validasi kesiapan entry sebelum eksekusi order di MT5</p>
+        </div>
       </div>
 
-      <!-- KOLOM KANAN (5 KOLOM) -->
-      <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-6">
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnThemeToggle" onclick="toggleChecklistTheme()" title="Ganti Mode Terang / Gelap" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 border border-slate-700/60 transition">
+          <i id="themeToggleIcon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="themeToggleLabel" class="hidden sm:inline">Mode Terang</span>
+        </button>
 
-        <!-- Panel Kesiapan & Aksi Simpan -->
-        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <div class="text-xs font-semibold text-slate-400">Skor Kesiapan Entry</div>
-              <div class="flex items-baseline gap-2.5 mt-1">
-                <span id="readinessPercent" class="text-3xl font-extrabold num-mono text-white">0%</span>
-                <span id="counterText" class="text-xs font-semibold num-mono text-slate-400">0 / 14 tercentang</span>
-              </div>
-            </div>
-            <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">
-              Belum Terisi
-            </span>
-          </div>
-
-          <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
-            <div id="readinessBar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-sky-400 to-emerald-400 transition-all duration-300"></div>
-          </div>
-
-          <p id="readinessHint" class="text-xs text-slate-400 leading-relaxed">
-            Centang poin validasi di sebelah kiri sebelum membuka posisi di MT5.
-          </p>
-
-          <div class="flex items-center gap-2.5 pt-1">
-            <button type="button" id="resetBtn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition cursor-pointer">
-              Reset
-            </button>
-            <button type="button" id="saveBtn" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-teal-400 to-sky-400 hover:from-teal-300 hover:to-sky-300 text-slate-950 shadow-lg shadow-teal-500/20 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-              Simpan Checklist Sebelum Entry
-            </button>
-          </div>
-
-          <div id="feedbackMsg" class="text-xs font-medium min-h-[18px]"></div>
-        </section>
-
-        <!-- Panel Riwayat Checklist (Default: Pending saja; Matched dipindah ke tab Matched) -->
-        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-bold text-white">Riwayat Checklist</h2>
-              <p id="historySubtitle" class="text-[11px] text-slate-400">Menampilkan checklist berstatus <code class="text-amber-300">pending</code></p>
-            </div>
-            <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800" id="historyFilterPills">
-              <button type="button" data-filter="pending" class="pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 cursor-pointer">Pending</button>
-              <button type="button" data-filter="matched" class="pill-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">Matched</button>
-            </div>
-          </div>
-
-          <div id="recentStats" class="grid grid-cols-3 gap-2 text-center num-mono"></div>
-
-          <div id="recentList" class="space-y-2 max-h-[380px] overflow-y-auto pr-0.5 text-xs text-slate-400">
-            Memuat riwayat checklist...
-          </div>
-        </section>
-
+        <span id="cloudBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/60 shrink-0">
+          <span id="cloudDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span id="cloudText">Menghubungkan...</span>
+        </span>
       </div>
     </div>
-  </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <!-- Ringkasan Skor Kesiapan Entry -->
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Skor Kesiapan Entry</span>
+          <div class="flex items-baseline gap-2.5 mt-0.5">
+            <span id="scorePercent" class="text-2xl sm:text-3xl font-extrabold num-mono text-white">0%</span>
+            <span id="scoreCounter" class="text-xs text-slate-400 num-mono">0 / 14 poin terpenuhi</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="readinessBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+            Empty (Belum Diisi)
+          </span>
+          <button type="button" onclick="resetCurrentChecklist()" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700/60 transition">
+            Reset Centang
+          </button>
+        </div>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden">
+        <div id="scoreProgressBar" class="h-full w-0 bg-gradient-to-r from-amber-400 via-teal-400 to-emerald-400 transition-all duration-200"></div>
+      </div>
+    </section>
+
+    <!-- Grid Utama: Form Checklist di Kiri, Riwayat + Sinkronisasi + Paging di Kanan -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Kolom Kiri: Rencana Trade & Butir Checklist -->
+      <section class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-white">Rencana &amp; Butir Validasi</h2>
+          <span id="editModeIndicator" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            Mode Edit Checklist
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label for="inputSymbol" class="block text-slate-400 font-medium mb-1">Pair / Aset (Opsional)</label>
+            <input id="inputSymbol" type="text" placeholder="Contoh: XAUUSD, USTEC" class="w-full bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-2 text-white uppercase focus:outline-none focus:border-teal-400" />
+          </div>
+          <div>
+            <label for="inputSide" class="block text-slate-400 font-medium mb-1">Rencana Arah</label>
+            <select id="inputSide" class="w-full bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400">
+              <option value="">Auto / Fleksibel</option>
+              <option value="BUY">BUY</option>
+              <option value="SELL">SELL</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputPlanNote" class="block text-slate-400 font-medium mb-1">Catatan Setup / Plan</label>
+            <input id="inputPlanNote" type="text" placeholder="Contoh: Liquidity sweep + BOS" class="w-full bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
+          </div>
+        </div>
+
+        <!-- Daftar Checklist per Kategori -->
+        <div id="checklistGroupsContainer" class="space-y-3"></div>
+
+        <!-- Tambah Butir Checklist Kustom -->
+        <div class="glass-sub rounded-xl p-3 space-y-2 text-xs">
+          <div class="font-semibold text-slate-200">Tambah Butir Checklist Kustom</div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="newItemCategory" class="bg-slate-900 border border-slate-700/70 rounded-xl px-2.5 py-2 text-slate-200 sm:w-44 focus:outline-none focus:border-teal-400">
+              <option value="Struktur & Setup">Struktur &amp; Setup</option>
+              <option value="Konfirmasi & Timing">Konfirmasi &amp; Timing</option>
+              <option value="Risiko & Eksekusi">Risiko &amp; Eksekusi</option>
+              <option value="Konteks & Mental">Konteks &amp; Mental</option>
+            </select>
+            <input id="newItemLabel" type="text" placeholder="Tulis aturan validasi baru..." class="flex-1 bg-slate-900 border border-slate-700/70 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
+            <button type="button" onclick="addCustomChecklistItem()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold border border-slate-700/70 shrink-0 transition">
+              + Tambah
+            </button>
+          </div>
+        </div>
+
+        <!-- Tombol Simpan Utama -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" id="cancelEditBtn" onclick="cancelEditChecklist()" class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700/70 transition">
+            Batal Edit
+          </button>
+          <button type="button" id="saveChecklistBtn" onclick="saveChecklist()" class="w-full sm:w-auto sm:ml-auto px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-lg transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span id="saveChecklistLabel">Simpan Checklist Sebelum Entry</span>
+          </button>
+        </div>
+
+        <div id="feedbackMsg" class="hidden text-xs rounded-xl px-3.5 py-2.5 border"></div>
+      </section>
+
+      <!-- Kolom Kanan: Riwayat Checklist dengan Sinkronisasi Manual, Pilihan Trade & Paging -->
+      <section class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-5 space-y-3.5">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Riwayat Checklist</h2>
+            <p id="historySubtitle" class="text-[11px] text-slate-400">
+              Menampilkan checklist berstatus <code class="text-amber-300">pending</code>
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="refreshHistoryBtn" onclick="loadRecentChecklists()" title="Muat ulang checklist & daftar trade" class="p-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition">
+              <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" id="syncManualBtn" onclick="syncChecklistsManually()" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Sinkron Manual</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Tab Pending / Matched -->
+        <div id="historyFilterPills" class="grid grid-cols-2 gap-2 text-xs">
+          <button type="button" data-filter="pending" class="pill-btn active py-1.5 px-3 rounded-xl bg-slate-900/70 border border-slate-700/60 text-slate-300 font-semibold flex items-center justify-center gap-1.5 transition">
+            <span>Pending</span>
+            <span id="countPendingBadge" class="px-1.5 py-0.5 rounded-full text-[10px] num-mono bg-amber-500/20 text-amber-300">0</span>
+          </button>
+          <button type="button" data-filter="matched" class="pill-btn py-1.5 px-3 rounded-xl bg-slate-900/70 border border-slate-700/60 text-slate-300 font-semibold flex items-center justify-center gap-1.5 transition">
+            <span>Matched</span>
+            <span id="countMatchedBadge" class="px-1.5 py-0.2 rounded-full text-[10px] num-mono bg-emerald-500/20 text-emerald-300">0</span>
+          </button>
+        </div>
+
+        <!-- Statistik Ringkas Checklist -->
+        <div id="recentStats" class="grid grid-cols-3 gap-2 text-center num-mono"></div>
+
+        <!-- Daftar Item Checklist -->
+        <div id="recentList" class="space-y-2 max-h-[420px] overflow-y-auto pr-0.5 text-xs text-slate-400">
+          Memuat riwayat checklist...
+        </div>
+
+        <!-- Kontrol Paging Riwayat Checklist -->
+        <div id="recentPaginationBar" class="hidden pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px] num-mono">
+          <span id="recentPageInfo" class="text-slate-400">Hal 1 / 1</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="recentPrevPageBtn" onclick="changeRecentPage(-1)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              ← Prev
+            </button>
+            <button type="button" id="recentNextPageBtn" onclick="changeRecentPage(1)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              Next →
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
 
   <script>
+    // Konfigurasi koneksi Supabase
     const SUPABASE_URL = "https://tmttmwvhfzpmxcighjpj.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_yscQ6sEimvAGJUPlNrqFcA_L9CFBaq1";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const CHECKLIST_THEME_KEY = "tradevault_pro_visual_theme_v1";
+    const SUPABASE_KEY = "sb_publishable_yscQ6sEimvAGJUPlNrqFcA_L9CFBaq1";
+    const db = (window.supabase && typeof window.supabase.createClient === "function")
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
 
-    function applyChecklistTheme(mode) {
-      const isLight = mode === "warm-light";
-      document.body.classList.toggle("theme-warm-light", isLight);
-      try {
-        localStorage.setItem(CHECKLIST_THEME_KEY, isLight ? "warm-light" : "soft-dark");
-      } catch (e) {}
-
-      const iconEl = document.getElementById("themeToggleIcon");
-      const labelEl = document.getElementById("themeToggleLabel");
-      if (iconEl) iconEl.textContent = isLight ? "🌙" : "☀️";
-      if (labelEl) labelEl.textContent = isLight ? "Mode Gelap" : "Mode Terang";
-    }
-
-    function toggleChecklistTheme() {
-      const currentlyLight = document.body.classList.contains("theme-warm-light");
-      applyChecklistTheme(currentlyLight ? "soft-dark" : "warm-light");
-    }
-
-    try {
-      const savedTheme = localStorage.getItem(CHECKLIST_THEME_KEY) || "soft-dark";
-      applyChecklistTheme(savedTheme);
-    } catch (e) {
-      applyChecklistTheme("soft-dark");
-    }
-
-    const DEFAULT_ITEMS = [
-      { id: "htf_bias", category: "Struktur & Setup", label: "Bias HTF dan zona POI / FVG jelas", desc: "Arah struktur dan konteks tren sudah terbaca.", checked: false },
-      { id: "key_level_liquidity", category: "Struktur & Setup", label: "Key Level / Likuiditas / Area Swing terpetakan", desc: "Posisi high/low sebelumnya atau area likuiditas sudah ditandai.", checked: false },
-      { id: "clean_space", category: "Struktur & Setup", label: "Ruang gerak harga (space to target) tidak terhalang", desc: "Tidak ada obstacle major tepat di depan harga entry.", checked: false },
-      { id: "ltf_confirm", category: "Konfirmasi & Timing", label: "Konfirmasi LTF dan timing valid", desc: "Struktur/impuls dan sinyal momentum/osilator selaras.", checked: false },
-      { id: "candle_close_confirm", category: "Konfirmasi & Timing", label: "Candle penutupan (close) mengonfirmasi arah", desc: "Tidak entry hanya berdasarkan bayangan/wick yang belum close.", checked: false },
-      { id: "momentum_alignment", category: "Konfirmasi & Timing", label: "Indikator / osilator / struktur tidak melawan arah", desc: "Hindari entry tepat di puncak overbought/oversold tanpa pemicu.", checked: false },
-      { id: "sl_invalidation", category: "Risiko & Eksekusi", label: "Stop-loss berbasis invalidation struktur", desc: "Bukan asal pasang jarak sempit.", checked: false },
-      { id: "lot_rr", category: "Risiko & Eksekusi", label: "Lot size & R:R sesuai rencana", desc: "Risiko per trade dan target R:R sudah terukur.", checked: false },
-      { id: "spread_slippage", category: "Risiko & Eksekusi", label: "Spread & biaya transaksi wajar", desc: "Spread pair dan komisi/swap masih dalam batas toleransi.", checked: false },
-      { id: "max_exposure", category: "Risiko & Eksekusi", label: "Batas risiko harian & eksposur pair aman", desc: "Tidak melewati batas daily DD atau numpuk posisi korelasi tinggi.", checked: false },
-      { id: "session_news", category: "Konteks & Mental", label: "Cek sesi pasar dan kalender berita", desc: "Hindari entry buta menjelang rilis data besar.", checked: false },
-      { id: "no_post_loss_rush", category: "Konteks & Mental", label: "Tidak sedang terburu-buru setelah loss / profit", desc: "Jeda cukup setelah trade sebelumnya dan bukan revenge trade.", checked: false },
-      { id: "mindset_plan", category: "Konteks & Mental", label: "Kondisi emosi stabil dan on-plan", desc: "Bukan revenge trade atau FOMO.", checked: false },
-      { id: "accept_loss_ready", category: "Konteks & Mental", label: "Siap menerima skenario loss sesuai rencana SL", desc: "Secara mental sudah ikhlas jika harga menyentuh SL awal.", checked: false }
+    // Template bawaan butir pre-entry checklist per kategori (14 poin)
+    const DEFAULT_CHECKLIST_ITEMS = [
+      { id: "c1", category: "Struktur & Setup", label: "Trend & bias HTF selaras dengan arah rencana", checked: false },
+      { id: "c2", category: "Struktur & Setup", label: "Zona entry berada di area key level / POI valid", checked: false },
+      { id: "c3", category: "Struktur & Setup", label: "Struktur market jelas (BOS / CHoCH / swing valid)", checked: false },
+      { id: "c4", category: "Struktur & Setup", label: "Tidak melawan impulse besar atau range sempit", checked: false },
+      { id: "c5", category: "Konfirmasi & Timing", label: "Ada konfirmasi struktur / rejection / candle close", checked: false },
+      { id: "c6", category: "Konfirmasi & Timing", label: "Masuk pada sesi market likuid & waktu aktif", checked: false },
+      { id: "c7", category: "Konfirmasi & Timing", label: "Spread & kondisi eksekusi normal / wajar", checked: false },
+      { id: "c8", category: "Risiko & Eksekusi", label: "Stop Loss terukur jelas di balik titik invalidasi", checked: false },
+      { id: "c9", category: "Risiko & Eksekusi", label: "Target / R:R minimal memenuhi rencana (mis. >= 1:1.5)", checked: false },
+      { id: "c10", category: "Risiko & Eksekusi", label: "Ukuran lot sesuai batas risiko % per transaksi", checked: false },
+      { id: "c11", category: "Risiko & Eksekusi", label: "Tidak menambah posisi / averaging di luar rencana", checked: false },
+      { id: "c12", category: "Konteks & Mental", label: "Sudah cek kalender berita berdampak tinggi (High Impact)", checked: false },
+      { id: "c13", category: "Konteks & Mental", label: "Belum melewati batas loss harian / jumlah trade harian", checked: false },
+      { id: "c14", category: "Konteks & Mental", label: "Kondisi emosi tenang, tidak balas dendam / FOMO", checked: false }
     ];
 
-    let stateItems = structuredClone(DEFAULT_ITEMS);
-    let activeCategoryFilter = "ALL";
+    let currentItems = cloneDefaultItems();
     let recentRowsCache = [];
+    let availableTradesCache = [];
     let activeHistoryFilter = "pending";
+    let recentCurrentPage = 1;
+    const RECENT_PAGE_SIZE = 6;
     let editingChecklistId = null;
+    let isWarmLightTheme = false;
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function getCompletionStatus(checkedCount, totalCount) {
-      if (checkedCount === 0) return "empty";
-      if (checkedCount === totalCount) return "complete";
-      return "partial";
-    }
-
-    function updateSaveButtonLabel() {
-      const saveBtn = document.getElementById("saveBtn");
-      const titleEl = document.getElementById("formModeTitle");
-      const cancelBtn = document.getElementById("cancelEditBtn");
-      if (editingChecklistId) {
-        if (saveBtn) saveBtn.textContent = "Perbarui Checklist";
-        if (titleEl) titleEl.textContent = "Edit Checklist Pending";
-        if (cancelBtn) cancelBtn.classList.remove("hidden");
-      } else {
-        if (saveBtn) saveBtn.textContent = "Simpan Checklist Sebelum Entry";
-        if (titleEl) titleEl.textContent = "Rencana Eksekusi (Opsional)";
-        if (cancelBtn) cancelBtn.classList.add("hidden");
+    function applyChecklistTheme(lightMode) {
+      isWarmLightTheme = Boolean(lightMode);
+      document.body.classList.toggle("theme-warm-light", isWarmLightTheme);
+      document.documentElement.classList.toggle("dark", !isWarmLightTheme);
+      const iconEl = document.getElementById("themeToggleIcon");
+      const labelEl = document.getElementById("themeToggleLabel");
+      if (iconEl) {
+        iconEl.setAttribute("data-lucide", isWarmLightTheme ? "moon" : "sun");
+      }
+      if (labelEl) {
+        labelEl.textContent = isWarmLightTheme ? "Mode Gelap" : "Mode Terang";
+      }
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
       }
     }
 
-    function cancelEditMode() {
+    function toggleChecklistTheme() {
+      applyChecklistTheme(!isWarmLightTheme);
+    }
+
+    // Rentang waktu pencocokan otomatis diperpanjang karena trade baru dikirim setelah close
+    const AUTO_SYNC_MAX_MINUTES_AFTER = 1440; // 24 jam setelah checklist dibuat
+    const AUTO_SYNC_MAX_MINUTES_BEFORE = 60;  // 60 menit jika checklist disimpan sesaat setelah entry
+
+    function cloneDefaultItems() {
+      return DEFAULT_CHECKLIST_ITEMS.map(item => ({ ...item, checked: false }));
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeSymbol(sym) {
+      return String(sym || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
+
+    function computeChecklistSummary(items) {
+      const list = Array.isArray(items) ? items : [];
+      const total = list.length;
+      const checked = list.filter(it => Boolean(it && it.checked)).length;
+      const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+      let status = "empty";
+      if (total > 0 && checked === total) status = "complete";
+      else if (checked > 0) status = "partial";
+      return { total, checked, pct, status };
+    }
+
+    function setFeedback(msg, tone) {
+      if (!tone) tone = "info";
+      const el = document.getElementById("feedbackMsg");
+      if (!el) return;
+      if (!msg) {
+        el.textContent = "";
+        el.className = "hidden text-xs rounded-xl px-3.5 py-2.5 border";
+        return;
+      }
+      const toneMap = {
+        info: "bg-sky-500/15 border-sky-500/35 text-sky-200",
+        success: "bg-emerald-500/15 border-emerald-500/35 text-emerald-200",
+        warning: "bg-amber-500/15 border-amber-500/35 text-amber-200",
+        error: "bg-rose-500/15 border-rose-500/35 text-rose-200"
+      };
+      el.textContent = msg;
+      el.className = "text-xs rounded-xl px-3.5 py-2.5 border " + (toneMap[tone] || toneMap.info);
+    }
+
+    function renderReadinessScore() {
+      const sum = computeChecklistSummary(currentItems);
+      const pctEl = document.getElementById("scorePercent");
+      const cntEl = document.getElementById("scoreCounter");
+      const barEl = document.getElementById("scoreProgressBar");
+      const badgeEl = document.getElementById("readinessBadge");
+
+      if (pctEl) pctEl.textContent = sum.pct + "%";
+      if (cntEl) cntEl.textContent = sum.checked + " / " + sum.total + " poin terpenuhi";
+      if (barEl) barEl.style.width = sum.pct + "%";
+
+      if (badgeEl) {
+        if (sum.total > 0 && sum.checked === sum.total) {
+          badgeEl.textContent = "Complete (Siap Entry)";
+          badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        } else if (sum.checked > 0) {
+          badgeEl.textContent = "Partial (Sebagian Terisi)";
+          badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30";
+        } else {
+          badgeEl.textContent = "Empty (Belum Diisi)";
+          badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700";
+        }
+      }
+    }
+
+    function renderChecklistGroups() {
+      const container = document.getElementById("checklistGroupsContainer");
+      if (!container) return;
+
+      const categoryOrder = ["Struktur & Setup", "Konfirmasi & Timing", "Risiko & Eksekusi", "Konteks & Mental"];
+      const grouped = new Map();
+      categoryOrder.forEach(cat => grouped.set(cat, []));
+
+      currentItems.forEach((item, idx) => {
+        const cat = item.category || "Struktur & Setup";
+        if (!grouped.has(cat)) grouped.set(cat, []);
+        grouped.get(cat).push({ item: item, idx: idx });
+      });
+
+      const htmlParts = [];
+      for (const [category, entries] of grouped.entries()) {
+        if (!entries.length) continue;
+        const catChecked = entries.filter(e => Boolean(e.item.checked)).length;
+        const rowsHtml = entries.map(entry => {
+          const item = entry.item;
+          const idx = entry.idx;
+          return `
+            <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg hover:bg-slate-800/45 transition">
+              <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0 text-xs text-slate-200">
+                <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleChecklistItem(${idx}, this.checked)" class="w-4 h-4 rounded accent-teal-500 cursor-pointer shrink-0" />
+                <span class="${item.checked ? "line-through text-slate-400" : ""}">${escapeHtml(item.label)}</span>
+              </label>
+              <button type="button" onclick="removeChecklistItem(${idx})" title="Hapus butir" class="p-1 rounded text-slate-500 hover:text-rose-300 transition shrink-0">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        htmlParts.push(`
+          <div class="glass-sub rounded-xl p-3 space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-300 pb-1 border-b border-slate-800/80">
+              <span>${escapeHtml(category)}</span>
+              <span class="num-mono text-emerald-300">${catChecked}/${entries.length}</span>
+            </div>
+            <div class="space-y-0.5">${rowsHtml}</div>
+          </div>
+        `);
+      }
+
+      container.innerHTML = htmlParts.join("");
+      renderReadinessScore();
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    function toggleChecklistItem(index, isChecked) {
+      if (!currentItems[index]) return;
+      currentItems[index].checked = Boolean(isChecked);
+      renderChecklistGroups();
+    }
+
+    function removeChecklistItem(index) {
+      if (index < 0 || index >= currentItems.length) return;
+      currentItems.splice(index, 1);
+      renderChecklistGroups();
+    }
+
+    function addCustomChecklistItem() {
+      const catEl = document.getElementById("newItemCategory");
+      const labelEl = document.getElementById("newItemLabel");
+      const label = String((labelEl && labelEl.value) || "").trim();
+      if (!label) {
+        setFeedback("Masukkan teks aturan checklist terlebih dahulu.", "warning");
+        return;
+      }
+      currentItems.push({
+        id: "custom_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        category: (catEl && catEl.value) || "Struktur & Setup",
+        label: label,
+        checked: true
+      });
+      if (labelEl) labelEl.value = "";
+      setFeedback("", "info");
+      renderChecklistGroups();
+    }
+
+    function resetCurrentChecklist() {
+      currentItems = currentItems.map(item => ({ ...item, checked: false }));
+      setFeedback("", "info");
+      renderChecklistGroups();
+    }
+
+    function cancelEditChecklist() {
       editingChecklistId = null;
-      stateItems = structuredClone(DEFAULT_ITEMS);
-      document.getElementById("symbolInput").value = "";
-      document.getElementById("planNoteInput").value = "";
-      document.getElementById("planEntryInput").value = "";
-      document.getElementById("planSlInput").value = "";
-      document.getElementById("planTpInput").value = "";
-      document.getElementById("feedbackMsg").textContent = "";
-      document.getElementById("checkAllBtn").textContent = "Centang Semua";
-      syncSideButtons("");
-      updatePlannedRrPreview();
-      updateSaveButtonLabel();
-      renderChecklist();
+      currentItems = cloneDefaultItems();
+      const symEl = document.getElementById("inputSymbol");
+      const sideEl = document.getElementById("inputSide");
+      const noteEl = document.getElementById("inputPlanNote");
+      if (symEl) symEl.value = "";
+      if (sideEl) sideEl.value = "";
+      if (noteEl) noteEl.value = "";
+
+      const badge = document.getElementById("editModeIndicator");
+      const cancelBtn = document.getElementById("cancelEditBtn");
+      const saveLabel = document.getElementById("saveChecklistLabel");
+      if (badge) badge.classList.add("hidden");
+      if (cancelBtn) cancelBtn.classList.add("hidden");
+      if (saveLabel) saveLabel.textContent = "Simpan Checklist Sebelum Entry";
+      renderChecklistGroups();
     }
 
     function startEditChecklist(id) {
@@ -529,227 +535,333 @@
       if (!row) return;
 
       editingChecklistId = row.id;
-      document.getElementById("symbolInput").value = row.symbol || "";
-      document.getElementById("planNoteInput").value = row.plan_note || "";
-      document.getElementById("planEntryInput").value = "";
-      document.getElementById("planSlInput").value = "";
-      document.getElementById("planTpInput").value = "";
-      syncSideButtons(row.side || "");
+      const symEl = document.getElementById("inputSymbol");
+      const sideEl = document.getElementById("inputSide");
+      const noteEl = document.getElementById("inputPlanNote");
+      if (symEl) symEl.value = row.symbol || "";
+      if (sideEl) sideEl.value = row.side || "";
+      if (noteEl) noteEl.value = row.plan_note || "";
 
-      const savedItems = Array.isArray(row.checklist_items) ? row.checklist_items : [];
-      if (savedItems.length > 0) {
-        stateItems = savedItems.map((it, idx) => ({
-          id: it.id || `item_${idx}`,
-          category: it.category || "Struktur & Setup",
-          label: it.label || `Butir #${idx + 1}`,
-          desc: it.desc || "",
-          checked: Boolean(it.checked)
-        }));
-      } else {
-        stateItems = structuredClone(DEFAULT_ITEMS);
-      }
+      const parsedItems = Array.isArray(row.checklist_items) && row.checklist_items.length
+        ? row.checklist_items.map((it, idx) => ({
+            id: it.id || ("edit_" + idx),
+            category: it.category || "Struktur & Setup",
+            label: it.label || "Butir Checklist",
+            checked: Boolean(it.checked)
+          }))
+        : cloneDefaultItems();
 
-      const allChecked = stateItems.length > 0 && stateItems.every(i => i.checked);
-      document.getElementById("checkAllBtn").textContent = allChecked ? "Batal Centang" : "Centang Semua";
+      currentItems = parsedItems;
+      const badge = document.getElementById("editModeIndicator");
+      const cancelBtn = document.getElementById("cancelEditBtn");
+      const saveLabel = document.getElementById("saveChecklistLabel");
+      if (badge) badge.classList.remove("hidden");
+      if (cancelBtn) cancelBtn.classList.remove("hidden");
+      if (saveLabel) saveLabel.textContent = "Perbarui Checklist";
 
-      const msg = document.getElementById("feedbackMsg");
-      if (msg) {
-        msg.className = "text-xs font-medium text-amber-300";
-        msg.textContent = `Mode edit aktif untuk checklist ${row.symbol || "tanpa pair"}. Ubah lalu klik Perbarui Checklist.`;
-      }
-
-      updatePlannedRrPreview();
-      updateSaveButtonLabel();
-      renderChecklist();
+      renderChecklistGroups();
+      setFeedback("Sedang mengedit checklist " + (row.symbol || "tanpa pair") + ".", "info");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    async function deleteChecklist(id) {
-      const row = recentRowsCache.find(r => String(r.id) === String(id));
-      const label = row?.symbol ? `${row.symbol} (${row.checked_items}/${row.total_items})` : "checklist ini";
-      if (!confirm(`Hapus riwayat ${label}?`)) return;
+    async function saveChecklist() {
+      if (!db) {
+        setFeedback("Koneksi Supabase belum tersedia.", "error");
+        return;
+      }
 
-      const msg = document.getElementById("feedbackMsg");
-      const { error } = await db
-        .from("pre_entry_checklists")
-        .delete()
-        .eq("id", id);
+      const saveBtn = document.getElementById("saveChecklistBtn");
+      if (saveBtn) saveBtn.disabled = true;
 
-      if (error) {
-        if (msg) {
-          msg.className = "text-xs font-semibold text-rose-400";
-          msg.textContent = `Gagal menghapus: ${error.message}`;
+      try {
+        const symRaw = String(((document.getElementById("inputSymbol") || {}).value) || "").trim().toUpperCase();
+        const sideRaw = String(((document.getElementById("inputSide") || {}).value) || "").trim().toUpperCase();
+        const planNote = String(((document.getElementById("inputPlanNote") || {}).value) || "").trim();
+        const summary = computeChecklistSummary(currentItems);
+
+        const payload = {
+          symbol: symRaw || null,
+          side: (sideRaw === "BUY" || sideRaw === "SELL") ? sideRaw : null,
+          plan_note: planNote || null,
+          checklist_items: currentItems,
+          total_items: summary.total,
+          checked_items: summary.checked,
+          completion_status: summary.status
+        };
+
+        if (editingChecklistId) {
+          const { error } = await db
+            .from("pre_entry_checklists")
+            .update(payload)
+            .eq("id", editingChecklistId);
+          if (error) throw error;
+          setFeedback("Checklist berhasil diperbarui (" + summary.pct + "% terpenuhi).", "success");
+          cancelEditChecklist();
+        } else {
+          payload.match_status = "pending";
+          const { error } = await db
+            .from("pre_entry_checklists")
+            .insert([payload]);
+          if (error) throw error;
+          setFeedback("Checklist tersimpan dengan status pending (" + summary.pct + "% terpenuhi).", "success");
+          resetCurrentChecklist();
         }
+
+        await loadRecentChecklists();
+      } catch (err) {
+        setFeedback("Gagal menyimpan checklist: " + (err && err.message ? err.message : err), "error");
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+      }
+    }
+
+    async function deleteChecklist(id) {
+      if (!db || !id) return;
+      try {
+        const { error } = await db
+          .from("pre_entry_checklists")
+          .delete()
+          .eq("id", id);
+        if (error) throw error;
+        if (String(editingChecklistId) === String(id)) {
+          cancelEditChecklist();
+        }
+        await loadRecentChecklists();
+        setFeedback("Checklist berhasil dihapus.", "success");
+      } catch (err) {
+        setFeedback("Gagal menghapus checklist: " + (err && err.message ? err.message : err), "error");
+      }
+    }
+
+    async function fetchCandidateTrades() {
+      if (!db) return [];
+      const { data, error } = await db
+        .from("trades")
+        .select("id, external_ticket, symbol, side, lot_size, pnl, opened_at, closed_at, checklist_id")
+        .order("closed_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
+
+      availableTradesCache = (Array.isArray(data) ? data : [])
+        .filter(t => t && t.symbol && t.symbol !== "ACCOUNT_BALANCE");
+      return availableTradesCache;
+    }
+
+    function formatTradeOptionLabel(tr) {
+      const sym = tr.symbol || "PAIR";
+      const side = tr.side || "";
+      const pnlNum = Number(tr.pnl);
+      const pnlStr = Number.isFinite(pnlNum) ? ((pnlNum >= 0 ? "+" : "") + "$" + pnlNum.toFixed(2)) : "";
+      const refTime = tr.closed_at || tr.opened_at;
+      const timeStr = refTime
+        ? new Date(refTime).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+        : "";
+      const ticketStr = tr.external_ticket ? ("#" + tr.external_ticket) : ("#" + String(tr.id).slice(0, 6));
+      return sym + " " + side + " • " + pnlStr + " • " + timeStr + " (" + ticketStr + ")";
+    }
+
+    // Pasangkan satu checklist tertentu ke trade pilihan pengguna (saat ada >1 trade atau >1 checklist)
+    async function linkChecklistToSelectedTrade(checklistId) {
+      if (!db || !checklistId) return;
+      const selectEl = document.getElementById("tradeSelect_" + checklistId);
+      const tradeId = selectEl ? selectEl.value : "";
+      if (!tradeId) {
+        setFeedback("Pilih dulu trade yang ingin dipasangkan dengan checklist ini.", "warning");
         return;
       }
 
-      if (editingChecklistId && String(editingChecklistId) === String(id)) {
-        cancelEditMode();
-      }
-
-      if (msg) {
-        msg.className = "text-xs font-semibold text-emerald-400";
-        msg.textContent = "Checklist berhasil dihapus.";
-      }
-
-      loadRecentChecklists();
-    }
-
-    function updatePlannedRrPreview() {
-      const e = parseFloat(document.getElementById("planEntryInput")?.value || "");
-      const sl = parseFloat(document.getElementById("planSlInput")?.value || "");
-      const tp = parseFloat(document.getElementById("planTpInput")?.value || "");
-      const badge = document.getElementById("calcRrBadge");
-      if (!badge) return;
-
-      if (Number.isFinite(e) && Number.isFinite(sl) && Number.isFinite(tp) && Math.abs(e - sl) > 0 && Math.abs(tp - e) > 0) {
-        const rr = Math.abs(tp - e) / Math.abs(e - sl);
-        badge.textContent = `R:R 1 : ${rr.toFixed(2)}`;
-        badge.className = rr >= 1.5
-          ? "text-xs font-bold num-mono px-2.5 py-0.5 rounded-full bg-teal-500/15 text-emerald-300 border border-teal-500/35"
-          : "text-xs font-bold num-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35";
-      } else {
-        badge.textContent = "R:R 1 : -";
-        badge.className = "text-xs font-bold num-mono px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
-      }
-    }
-
-    function updateSummaryUI() {
-      const total = stateItems.length;
-      const checked = stateItems.filter(i => i.checked).length;
-      const status = getCompletionStatus(checked, total);
-      const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
-
-      document.getElementById("readinessPercent").textContent = `${pct}%`;
-      document.getElementById("counterText").textContent = `${checked} / ${total} tercentang`;
-
-      const bar = document.getElementById("readinessBar");
-      const hint = document.getElementById("readinessHint");
-      const badge = document.getElementById("statusBadge");
-
-      if (bar) bar.style.width = `${pct}%`;
-
-      if (status === "complete") {
-        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-teal-500/15 text-emerald-300 border border-teal-500/35";
-        badge.textContent = "Terisi Lengkap";
-        hint.textContent = "Seluruh poin validasi terpenuhi. Siap eksekusi sesuai rencana di MT5.";
-      } else if (status === "partial") {
-        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35";
-        badge.textContent = "Terisi Sebagian";
-        hint.textContent = "Sebagian poin sudah dicentang. Anda tetap bisa menyimpan checklist ini sebagai catatan disiplin.";
-      } else {
-        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35";
-        badge.textContent = "Belum Terisi";
-        hint.textContent = "Belum ada item tercentang. Pastikan setup & risiko sudah jelas sebelum entry.";
-      }
-    }
-
-    function renderChecklist() {
-      const container = document.getElementById("checklistContainer");
-      const visibleItems = activeCategoryFilter === "ALL"
-        ? stateItems
-        : stateItems.filter(i => i.category === activeCategoryFilter);
-
-      const categories = [...new Set(visibleItems.map(i => i.category))];
-      container.innerHTML = "";
-
-      if (!visibleItems.length) {
-        container.innerHTML = `<div class="glass-sub rounded-xl p-4 text-center text-xs text-slate-400">Belum ada butir pada kategori ini.</div>`;
-        updateSummaryUI();
+      const chk = recentRowsCache.find(r => String(r.id) === String(checklistId));
+      const tr = availableTradesCache.find(t => String(t.id) === String(tradeId));
+      if (!chk || !tr) {
+        setFeedback("Data checklist atau trade tidak ditemukan. Coba muat ulang riwayat.", "error");
         return;
       }
 
-      categories.forEach(cat => {
-        const groupWrap = document.createElement("div");
-        groupWrap.className = "space-y-2";
+      if (selectEl) selectEl.disabled = true;
 
-        const catItems = visibleItems.filter(item => item.category === cat);
-        const catChecked = catItems.filter(item => item.checked).length;
+      try {
+        const tradeKey = String(tr.external_ticket || tr.id);
+        const summary = computeChecklistSummary(chk.checklist_items);
+        const mappedStatus = summary.status === "empty" ? "not_filled" : summary.status;
 
-        const catHeader = document.createElement("div");
-        catHeader.className = "flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-sky-400/90 px-1";
-        catHeader.innerHTML = `<span>${escapeHtml(cat)}</span><span class="num-mono text-slate-400">${catChecked}/${catItems.length}</span>`;
-        groupWrap.appendChild(catHeader);
+        const { error: chkErr } = await db
+          .from("pre_entry_checklists")
+          .update({
+            match_status: "matched",
+            matched_trade_key: tradeKey,
+            matched_at: new Date().toISOString()
+          })
+          .eq("id", chk.id);
+        if (chkErr) throw chkErr;
 
-        catItems.forEach(item => {
-          const isCustom = String(item.id || "").startsWith("custom_");
-          const labelEl = document.createElement("label");
-          labelEl.className = `check-card flex items-start gap-3 p-3.5 rounded-xl glass-sub cursor-pointer ${item.checked ? "is-checked" : ""}`;
+        const { error: trdErr } = await db
+          .from("trades")
+          .update({
+            checklist_id: chk.id,
+            checklist_status: mappedStatus
+          })
+          .eq("id", tr.id);
+        if (trdErr) throw trdErr;
 
-          const cb = document.createElement("input");
-          cb.type = "checkbox";
-          cb.className = "custom-checkbox mt-0.5";
-          cb.checked = item.checked;
-          cb.addEventListener("change", () => {
-            item.checked = cb.checked;
-            labelEl.classList.toggle("is-checked", item.checked);
-            catHeader.innerHTML = `<span>${escapeHtml(cat)}</span><span class="num-mono text-slate-400">${catItems.filter(x => x.checked).length}/${catItems.length}</span>`;
-            updateSummaryUI();
-          });
+        await loadRecentChecklists();
+        setFeedback("Checklist " + (chk.symbol || "ANY") + " berhasil dipasangkan ke trade " + tr.symbol + " (" + tradeKey + ").", "success");
+      } catch (err) {
+        setFeedback("Gagal memasangkan checklist ke trade: " + (err && err.message ? err.message : err), "error");
+      } finally {
+        if (selectEl) selectEl.disabled = false;
+      }
+    }
 
-          const textWrap = document.createElement("div");
-          textWrap.className = "min-w-0 flex-1";
-          textWrap.innerHTML = `
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-semibold text-white leading-snug">${escapeHtml(item.label)}</span>
-              ${isCustom ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">Kustom</span>' : ''}
-            </div>
-            <div class="text-xs text-slate-400 mt-0.5 leading-relaxed">${escapeHtml(item.desc)}</div>
-          `;
+    // Sinkronisasi manual checklist pending ke riwayat transaksi trades di Supabase
+    async function syncChecklistsManually() {
+      if (!db) {
+        setFeedback("Koneksi Supabase belum tersedia untuk sinkronisasi manual.", "error");
+        return;
+      }
 
-          labelEl.appendChild(cb);
-          labelEl.appendChild(textWrap);
+      const syncBtn = document.getElementById("syncManualBtn");
+      if (syncBtn) syncBtn.disabled = true;
+      setFeedback("Menyinkronkan checklist pending dengan riwayat trade (batas waktu diperpanjang)...", "info");
 
-          if (isCustom) {
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.title = "Hapus butir kustom";
-            delBtn.className = "px-2 py-1 rounded-lg text-[10px] font-semibold text-rose-300 hover:bg-rose-500/20 border border-transparent hover:border-rose-500/30 transition shrink-0";
-            delBtn.textContent = "Hapus";
-            delBtn.addEventListener("click", (ev) => {
-              ev.preventDefault();
-              ev.stopPropagation();
-              stateItems = stateItems.filter(x => x.id !== item.id);
-              renderChecklist();
-            });
-            labelEl.appendChild(delBtn);
+      try {
+        const { data: pendingList, error: pErr } = await db
+          .from("pre_entry_checklists")
+          .select("*")
+          .eq("match_status", "pending")
+          .order("created_at", { ascending: true });
+        if (pErr) throw pErr;
+
+        const pendingRows = Array.isArray(pendingList) ? pendingList : [];
+        if (!pendingRows.length) {
+          setFeedback("Tidak ada checklist berstatus pending untuk disinkronkan.", "info");
+          await loadRecentChecklists();
+          return;
+        }
+
+        const allTrades = await fetchCandidateTrades();
+        const tradesRows = allTrades.filter(t => !t.checklist_id);
+
+        const usedTradeKeys = new Set();
+        let matchedCount = 0;
+
+        for (const chk of pendingRows) {
+          const chkTime = new Date(chk.created_at || Date.now()).getTime();
+          if (!Number.isFinite(chkTime)) continue;
+
+          const chkSym = normalizeSymbol(chk.symbol);
+          const chkSide = String(chk.side || "").toUpperCase();
+
+          let bestTrade = null;
+          let bestDiff = Infinity;
+
+          for (const tr of tradesRows) {
+            const tradeKey = String(tr.external_ticket || tr.id || "");
+            if (!tradeKey || usedTradeKeys.has(tradeKey)) continue;
+
+            const openTime = new Date(tr.opened_at || tr.closed_at || 0).getTime();
+            if (!Number.isFinite(openTime) || openTime <= 0) continue;
+
+            // Toleransi -60 menit sampai +1440 menit (24 jam) karena trade baru dikirim setelah close
+            const diffMinutes = (openTime - chkTime) / 60000;
+            if (diffMinutes < -AUTO_SYNC_MAX_MINUTES_BEFORE || diffMinutes > AUTO_SYNC_MAX_MINUTES_AFTER) continue;
+
+            if (chkSym && normalizeSymbol(tr.symbol) !== chkSym) continue;
+            if ((chkSide === "BUY" || chkSide === "SELL") && String(tr.side || "").toUpperCase() !== chkSide) continue;
+
+            const absDiff = Math.abs(diffMinutes);
+            if (absDiff < bestDiff) {
+              bestDiff = absDiff;
+              bestTrade = tr;
+            }
           }
 
-          groupWrap.appendChild(labelEl);
-        });
+          if (bestTrade) {
+            const tradeKey = String(bestTrade.external_ticket || bestTrade.id);
+            usedTradeKeys.add(tradeKey);
 
-        container.appendChild(groupWrap);
-      });
+            const summary = computeChecklistSummary(chk.checklist_items);
+            const mappedStatus = summary.status === "empty" ? "not_filled" : summary.status;
 
-      updateSummaryUI();
+            const { error: updChkErr } = await db
+              .from("pre_entry_checklists")
+              .update({
+                match_status: "matched",
+                matched_trade_key: tradeKey,
+                matched_at: new Date().toISOString()
+              })
+              .eq("id", chk.id);
+            if (updChkErr) throw updChkErr;
+
+            const { error: updTrdErr } = await db
+              .from("trades")
+              .update({
+                checklist_id: chk.id,
+                checklist_status: mappedStatus
+              })
+              .eq("id", bestTrade.id);
+            if (updTrdErr) throw updTrdErr;
+
+            matchedCount++;
+          }
+        }
+
+        await loadRecentChecklists();
+
+        if (matchedCount > 0) {
+          setFeedback("Sinkronisasi selesai: " + matchedCount + " checklist berhasil dicocokkan ke trade.", "success");
+        } else {
+          setFeedback("Belum ada trade yang cocok otomatis. Anda bisa memilih trade secara manual pada tiap checklist pending.", "warning");
+        }
+      } catch (err) {
+        setFeedback("Gagal sinkronisasi manual: " + (err && err.message ? err.message : err), "error");
+      } finally {
+        if (syncBtn) syncBtn.disabled = false;
+      }
     }
 
-    function renderRecentStats(rows) {
+    function updateHistoryCountsAndStats() {
+      const pendingRows = recentRowsCache.filter(r => r.match_status === "pending");
+      const matchedRows = recentRowsCache.filter(r => r.match_status === "matched");
+
+      const pBadge = document.getElementById("countPendingBadge");
+      const mBadge = document.getElementById("countMatchedBadge");
+      if (pBadge) pBadge.textContent = String(pendingRows.length);
+      if (mBadge) mBadge.textContent = String(matchedRows.length);
+
       const statsBox = document.getElementById("recentStats");
       if (!statsBox) return;
-      const pendingCnt = rows.filter(r => r.match_status === "pending").length;
-      const matchedCnt = rows.filter(r => r.match_status === "matched").length;
-      const completeCnt = rows.filter(r => r.completion_status === "complete").length;
+
+      const avgScore = recentRowsCache.length
+        ? Math.round(
+            recentRowsCache.reduce((acc, r) => acc + computeChecklistSummary(r.checklist_items).pct, 0) /
+            recentRowsCache.length
+          )
+        : 0;
 
       statsBox.innerHTML = `
-        <div class="glass-sub rounded-xl py-2 px-1">
+        <div class="glass-sub rounded-xl p-2">
           <div class="text-[10px] text-slate-400">Pending</div>
-          <div class="text-sm font-bold text-amber-400">${pendingCnt}</div>
+          <div class="text-sm font-bold text-amber-300">${pendingRows.length}</div>
         </div>
-        <div class="glass-sub rounded-xl py-2 px-1">
+        <div class="glass-sub rounded-xl p-2">
           <div class="text-[10px] text-slate-400">Matched</div>
-          <div class="text-sm font-bold text-emerald-400">${matchedCnt}</div>
+          <div class="text-sm font-bold text-emerald-300">${matchedRows.length}</div>
         </div>
-        <div class="glass-sub rounded-xl py-2 px-1">
-          <div class="text-[10px] text-slate-400">100%</div>
-          <div class="text-sm font-bold text-sky-400">${completeCnt}</div>
+        <div class="glass-sub rounded-xl p-2">
+          <div class="text-[10px] text-slate-400">Avg Skor</div>
+          <div class="text-sm font-bold text-cyan-300">${avgScore}%</div>
         </div>
       `;
     }
 
+    // Merender riwayat checklist per halaman (paging) sesuai filter tab aktif
     function renderFilteredRecentList() {
       const box = document.getElementById("recentList");
       const sub = document.getElementById("historySubtitle");
+      const pagerBar = document.getElementById("recentPaginationBar");
+      const pageInfo = document.getElementById("recentPageInfo");
+      const prevBtn = document.getElementById("recentPrevPageBtn");
+      const nextBtn = document.getElementById("recentNextPageBtn");
       if (!box) return;
 
       const isMatchedView = activeHistoryFilter === "matched";
@@ -762,277 +874,171 @@
       const filtered = recentRowsCache.filter(r => r.match_status === activeHistoryFilter);
 
       if (!filtered.length) {
+        recentCurrentPage = 1;
+        if (pagerBar) pagerBar.classList.add("hidden");
         box.innerHTML = `<div class="glass-sub rounded-xl p-4 text-center text-xs text-slate-400">${
           isMatchedView ? "Belum ada checklist yang berstatus matched." : "Tidak ada checklist pending saat ini."
         }</div>`;
         return;
       }
 
-      box.innerHTML = filtered.map(row => {
-        const dt = new Date(row.created_at).toLocaleString("id-ID", {
-          day: "2-digit",
-          month: "short",
-          hour: "2-digit",
-          minute: "2-digit"
-        });
-        const pair = row.symbol ? `${escapeHtml(row.symbol)}${row.side ? " • " + escapeHtml(row.side) : ""}` : "Tanpa pair";
-        const statusLabel = row.completion_status === "complete"
-          ? "complete"
-          : row.completion_status === "partial"
-            ? "partial"
-            : "not_filled";
+      const totalPages = Math.max(1, Math.ceil(filtered.length / RECENT_PAGE_SIZE));
+      if (recentCurrentPage > totalPages) recentCurrentPage = totalPages;
+      if (recentCurrentPage < 1) recentCurrentPage = 1;
 
-        const isMatched = row.match_status === "matched";
-        const badgeCls = isMatched
-          ? "bg-teal-500/15 text-emerald-300 border-teal-500/35"
-          : "bg-amber-500/15 text-amber-300 border-amber-500/35";
+      const startIdx = (recentCurrentPage - 1) * RECENT_PAGE_SIZE;
+      const pagedRows = filtered.slice(startIdx, startIdx + RECENT_PAGE_SIZE);
 
-        const noteAppend = row.plan_note ? ` • <span class="text-slate-300">${escapeHtml(row.plan_note)}</span>` : "";
+      if (pagerBar) {
+        pagerBar.classList.toggle("hidden", totalPages <= 1);
+      }
+      if (pageInfo) {
+        pageInfo.textContent = `Hal ${recentCurrentPage} / ${totalPages} (${filtered.length} data)`;
+      }
+      if (prevBtn) prevBtn.disabled = recentCurrentPage <= 1;
+      if (nextBtn) nextBtn.disabled = recentCurrentPage >= totalPages;
+
+      box.innerHTML = pagedRows.map(row => {
+        const sum = computeChecklistSummary(row.checklist_items);
+        const createdText = row.created_at
+          ? new Date(row.created_at).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+          : "-";
+
+        const statusBadge = isMatchedView
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Matched</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Pending</span>`;
+
+        const sideBadge = row.side
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold num-mono ${row.side === "BUY" ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}">${escapeHtml(row.side)}</span>`
+          : "";
+
+        // Pemilih trade manual khusus checklist pending agar bisa dipilih tepat saat ada >1 trade/checklist
+        let manualLinkHtml = "";
+        if (!isMatchedView) {
+          const chkSym = normalizeSymbol(row.symbol);
+          const chkSide = String(row.side || "").toUpperCase();
+          const candidatePool = availableTradesCache.filter(tr => !tr.checklist_id);
+          const prioritizedPool = candidatePool.length ? candidatePool : availableTradesCache;
+
+          const sortedTrades = [...prioritizedPool].sort((a, b) => {
+            const aMatch = (chkSym && normalizeSymbol(a.symbol) === chkSym ? 2 : 0) +
+              ((chkSide === "BUY" || chkSide === "SELL") && String(a.side || "").toUpperCase() === chkSide ? 1 : 0);
+            const bMatch = (chkSym && normalizeSymbol(b.symbol) === chkSym ? 2 : 0) +
+              ((chkSide === "BUY" || chkSide === "SELL") && String(b.side || "").toUpperCase() === chkSide ? 1 : 0);
+            return bMatch - aMatch;
+          });
+
+          const optionsHtml = sortedTrades.length
+            ? `<option value="">-- Pilih trade untuk checklist ini --</option>` +
+              sortedTrades.map(tr => `<option value="${escapeHtml(tr.id)}">${escapeHtml(formatTradeOptionLabel(tr))}</option>`).join("")
+            : `<option value="">Belum ada data trade di cloud</option>`;
+
+          manualLinkHtml = `
+            <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center gap-1.5">
+              <select id="tradeSelect_${escapeHtml(row.id)}" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-teal-400">
+                ${optionsHtml}
+              </select>
+              <button type="button" onclick="linkChecklistToSelectedTrade('${escapeHtml(row.id)}')" class="px-2.5 py-1 rounded-lg bg-teal-600/80 hover:bg-teal-500 text-white text-[11px] font-semibold shrink-0 transition">
+                Pasangkan
+              </button>
+            </div>
+          `;
+        }
 
         return `
-          <div class="glass-sub rounded-xl p-3 flex items-center justify-between gap-2.5">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-white num-mono">${pair}</span>
-                <span class="text-[11px] font-semibold num-mono text-sky-300">${row.checked_items}/${row.total_items} (${statusLabel})</span>
-                <span class="px-2 py-0.2 rounded-full text-[10px] font-bold border ${badgeCls}">${escapeHtml(row.match_status)}</span>
+          <div class="glass-sub rounded-xl p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-white num-mono">${escapeHtml(row.symbol || "ANY PAIR")}</span>
+                  ${sideBadge}
+                  ${statusBadge}
+                  <span class="num-mono text-[11px] font-semibold text-cyan-300">${sum.pct}% (${sum.checked}/${sum.total})</span>
+                </div>
+                <p class="text-[11px] text-slate-300 truncate">${escapeHtml(row.plan_note || "Tanpa catatan rencana")}</p>
+                <div class="text-[10px] text-slate-500 num-mono">${escapeHtml(createdText)}${row.matched_trade_key ? ` • Trade #${escapeHtml(row.matched_trade_key)}` : ""}</div>
               </div>
-              <div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(dt)}${noteAppend}</div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="startEditChecklist('${escapeHtml(row.id)}')" title="Edit checklist" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="deleteChecklist('${escapeHtml(row.id)}')" title="Hapus checklist" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/70 text-rose-300 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="startEditChecklist('${escapeHtml(String(row.id))}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition cursor-pointer">
-                Edit
-              </button>
-              <button type="button" onclick="deleteChecklist('${escapeHtml(String(row.id))}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition cursor-pointer">
-                Hapus
-              </button>
-            </div>
+            ${manualLinkHtml}
           </div>
         `;
       }).join("");
+
+      renderReadinessScore();
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    function changeRecentPage(delta) {
+      recentCurrentPage += delta;
+      renderFilteredRecentList();
     }
 
     async function loadRecentChecklists() {
       const box = document.getElementById("recentList");
-      const { data, error } = await db
-        .from("pre_entry_checklists")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(30);
+      const dot = document.getElementById("cloudDot");
+      const txt = document.getElementById("cloudText");
 
-      if (error) {
-        box.innerHTML = `<div class="glass-sub rounded-xl p-3 text-rose-300 text-xs">Gagal memuat: ${escapeHtml(error.message)}</div>`;
-        return;
-      }
-      if (!data || data.length === 0) {
-        recentRowsCache = [];
-        renderRecentStats([]);
-        box.innerHTML = `<div class="glass-sub rounded-xl p-4 text-center text-xs text-slate-400">Belum ada checklist tersimpan.</div>`;
+      if (!db) {
+        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-rose-400";
+        if (txt) txt.textContent = "Offline / Tanpa DB";
+        if (box) box.innerHTML = `<div class="glass-sub rounded-xl p-4 text-center text-rose-300">Koneksi Supabase tidak tersedia.</div>`;
         return;
       }
 
-      recentRowsCache = data;
-      renderRecentStats(data);
-      renderFilteredRecentList();
-    }
+      try {
+        const [{ data, error }] = await Promise.all([
+          db
+            .from("pre_entry_checklists")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(120),
+          fetchCandidateTrades().catch(() => [])
+        ]);
+        if (error) throw error;
 
-    async function saveChecklist() {
-      const btn = document.getElementById("saveBtn");
-      const msg = document.getElementById("feedbackMsg");
-      btn.disabled = true;
-      msg.className = "text-xs font-medium text-sky-300";
-      msg.textContent = editingChecklistId ? "Memperbarui checklist..." : "Menyimpan checklist ke Supabase...";
+        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        if (txt) txt.textContent = "Cloud Terhubung";
 
-      const total = stateItems.length;
-      const checked = stateItems.filter(i => i.checked).length;
-      const completionStatus = getCompletionStatus(checked, total);
-      const symbolVal = document.getElementById("symbolInput").value.trim().toUpperCase() || null;
-      const sideVal = document.getElementById("sideSelect").value || null;
-
-      let noteVal = document.getElementById("planNoteInput").value.trim() || "";
-      const eVal = document.getElementById("planEntryInput").value.trim();
-      const slVal = document.getElementById("planSlInput").value.trim();
-      const tpVal = document.getElementById("planTpInput").value.trim();
-      if (eVal || slVal || tpVal) {
-        const planParts = [];
-        if (eVal) planParts.push(`E:${eVal}`);
-        if (slVal) planParts.push(`SL:${slVal}`);
-        if (tpVal) planParts.push(`TP:${tpVal}`);
-        const calcTxt = document.getElementById("calcRrBadge")?.textContent || "";
-        const levelSummary = `[${planParts.join(" | ")}${calcTxt && !calcTxt.includes("-") ? " (" + calcTxt + ")" : ""}]`;
-        noteVal = noteVal ? `${noteVal} ${levelSummary}` : levelSummary;
-      }
-
-      const payload = {
-        symbol: symbolVal,
-        side: sideVal,
-        plan_note: noteVal || null,
-        checklist_items: stateItems,
-        total_items: total,
-        checked_items: checked,
-        completion_status: completionStatus
-      };
-
-      let errResult = null;
-      if (editingChecklistId) {
-        const { error } = await db
-          .from("pre_entry_checklists")
-          .update(payload)
-          .eq("id", editingChecklistId);
-        errResult = error;
-      } else {
-        const { error } = await db
-          .from("pre_entry_checklists")
-          .insert({
-            ...payload,
-            match_status: "pending"
-          });
-        errResult = error;
-      }
-
-      btn.disabled = false;
-      if (errResult) {
-        msg.className = "text-xs font-semibold text-rose-400";
-        msg.textContent = `Gagal menyimpan: ${errResult.message}`;
-        return;
-      }
-
-      const wasEditing = Boolean(editingChecklistId);
-      msg.className = "text-xs font-semibold text-emerald-400";
-      msg.textContent = wasEditing
-        ? "Checklist berhasil diperbarui."
-        : "Checklist tersimpan! Silakan eksekusi posisi di MT5, lalu klik Tarik dari Cloud (Pull) di jurnal setelah close.";
-
-      editingChecklistId = null;
-      stateItems = structuredClone(DEFAULT_ITEMS);
-      document.getElementById("symbolInput").value = "";
-      document.getElementById("sideSelect").value = "";
-      document.getElementById("planNoteInput").value = "";
-      document.getElementById("planEntryInput").value = "";
-      document.getElementById("planSlInput").value = "";
-      document.getElementById("planTpInput").value = "";
-      document.getElementById("customItemDesc").value = "";
-      document.getElementById("checkAllBtn").textContent = "Centang Semua";
-      syncSideButtons("");
-      updatePlannedRrPreview();
-      updateSaveButtonLabel();
-      renderChecklist();
-      loadRecentChecklists();
-    }
-
-    function syncSideButtons(val) {
-      const sel = document.getElementById("sideSelect");
-      if (sel) sel.value = val;
-      document.querySelectorAll(".side-choice-btn").forEach(btn => {
-        const choice = btn.getAttribute("data-side-choice") ?? "";
-        const active = choice === val;
-        if (!active) {
-          btn.className = "side-choice-btn py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer";
-        } else if (choice === "BUY") {
-          btn.className = "side-choice-btn py-1.5 rounded-lg text-xs font-bold bg-teal-500/20 text-emerald-300 border border-teal-500/40 transition cursor-pointer";
-        } else if (choice === "SELL") {
-          btn.className = "side-choice-btn py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 transition cursor-pointer";
-        } else {
-          btn.className = "side-choice-btn py-1.5 rounded-lg text-xs font-bold bg-slate-700/80 text-white transition cursor-pointer";
+        recentRowsCache = Array.isArray(data) ? data : [];
+        updateHistoryCountsAndStats();
+        renderFilteredRecentList();
+      } catch (err) {
+        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-rose-400";
+        if (txt) txt.textContent = "Error Cloud";
+        if (box) {
+          box.innerHTML = `<div class="glass-sub rounded-xl p-4 text-center text-rose-300">Gagal memuat checklist: ${escapeHtml(err && err.message ? err.message : err)}</div>`;
         }
-      });
+      }
     }
-
-    document.querySelectorAll(".preset-sym-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const sym = btn.getAttribute("data-preset-symbol") || "";
-        const inp = document.getElementById("symbolInput");
-        if (inp) {
-          inp.value = sym;
-          inp.focus();
-        }
-      });
-    });
-
-    document.querySelectorAll(".side-choice-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        syncSideButtons(btn.getAttribute("data-side-choice") ?? "");
-      });
-    });
-
-    ["planEntryInput", "planSlInput", "planTpInput"].forEach(id => {
-      document.getElementById(id)?.addEventListener("input", updatePlannedRrPreview);
-    });
-
-    document.querySelectorAll("#categoryFilterBar .cat-filter-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        activeCategoryFilter = btn.getAttribute("data-cat") || "ALL";
-        document.querySelectorAll("#categoryFilterBar .cat-filter-btn").forEach(b => {
-          const isSel = b === btn;
-          b.className = isSel
-            ? "cat-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/40 cursor-pointer"
-            : "cat-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800/70 text-slate-400 hover:text-white border border-slate-700/60 cursor-pointer";
-        });
-        renderChecklist();
-      });
-    });
 
     document.querySelectorAll("#historyFilterPills .pill-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         activeHistoryFilter = btn.getAttribute("data-filter") || "pending";
-        document.querySelectorAll("#historyFilterPills .pill-btn").forEach(b => {
-          const isSel = b === btn;
-          const f = b.getAttribute("data-filter");
-          if (isSel) {
-            b.className = f === "matched"
-              ? "pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/20 text-emerald-300 cursor-pointer"
-              : "pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 cursor-pointer";
-          } else {
-            b.className = "pill-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer";
-          }
-        });
+        recentCurrentPage = 1;
+        document.querySelectorAll("#historyFilterPills .pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
         renderFilteredRecentList();
       });
     });
 
-    document.getElementById("checkAllBtn").addEventListener("click", () => {
-      const allChecked = stateItems.every(i => i.checked);
-      stateItems.forEach(i => { i.checked = !allChecked; });
-      document.getElementById("checkAllBtn").textContent = !allChecked ? "Batal Centang" : "Centang Semua";
-      renderChecklist();
-    });
-
-    document.getElementById("addCustomItemBtn").addEventListener("click", () => {
-      const inp = document.getElementById("customItemLabel");
-      const descInp = document.getElementById("customItemDesc");
-      const catSel = document.getElementById("customItemCategory");
-      const labelTxt = (inp?.value || "").trim();
-      if (!labelTxt) return;
-
-      const catVal = catSel?.value || "Struktur & Setup";
-      const descTxt = (descInp?.value || "").trim() || "Butir validasi kustom yang ditambahkan manual.";
-      stateItems.push({
-        id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-        category: catVal,
-        label: labelTxt,
-        desc: descTxt,
-        checked: true
-      });
-      inp.value = "";
-      if (descInp) descInp.value = "";
-      renderChecklist();
-    });
-
-    document.getElementById("customItemLabel").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        document.getElementById("addCustomItemBtn").click();
+    window.addEventListener("DOMContentLoaded", () => {
+      applyChecklistTheme(false);
+      renderChecklistGroups();
+      loadRecentChecklists();
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
       }
     });
-
-    document.getElementById("saveBtn").addEventListener("click", saveChecklist);
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      cancelEditMode();
-    });
-
-    updateSaveButtonLabel();
-    renderChecklist();
-    loadRecentChecklists();
   </script>
 </body>
 </html>
