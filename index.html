@@ -3856,7 +3856,7 @@
           horzLines: { color: pal.grid }
         },
         leftPriceScale: {
-          visible: true,
+          visible: false,
           borderColor: pal.grid
         },
         rightPriceScale: {
@@ -3899,27 +3899,7 @@
         crosshairMarkerVisible: false
       });
 
-      // Seri sumbu kiri khusus label garis putus-putus SL (merah) & TP (hijau)
-      const leftRefSeries = chart.addLineSeries({
-        priceScaleId: 'left',
-        color: 'rgba(0, 0, 0, 0)',
-        lineWidth: 0,
-        priceLineVisible: false,
-        lastValueVisible: false,
-        crosshairMarkerVisible: false
-      });
-
-      // Sinkronkan skala harga sumbu kiri dengan sumbu kanan agar garis SL & TP sejajar presisi
-      if (candles.length) {
-        const minPrice = Math.min(...candles.map((c) => c.low), entryPrice || Infinity, exitPrice || Infinity, slPrice || Infinity, tpPrice || Infinity);
-        const maxPrice = Math.max(...candles.map((c) => c.high), entryPrice || -Infinity, exitPrice || -Infinity, slPrice || -Infinity, tpPrice || -Infinity);
-        leftRefSeries.setData([
-          { time: candles[0].time, value: minPrice },
-          { time: candles[candles.length - 1].time, value: maxPrice }
-        ]);
-      }
-
-      // Garis putus-putus Entry & Exit dengan nilai di sumbu kanan
+      // Garis putus-putus Entry & Exit di sumbu harga utama (ikut zoom & pinch otomatis)
       if (entryPrice > 0) {
         candleSeries.createPriceLine({
           price: entryPrice,
@@ -3927,7 +3907,7 @@
           lineWidth: 1,
           lineStyle: LightweightCharts.LineStyle.Dashed,
           axisLabelVisible: true,
-          title: 'ENTRY'
+          title: `ENTRY (${entryPrice})`
         });
       }
       if (exitPrice > 0) {
@@ -3937,29 +3917,29 @@
           lineWidth: 1,
           lineStyle: LightweightCharts.LineStyle.Dashed,
           axisLabelVisible: true,
-          title: 'EXIT'
+          title: `EXIT (${exitPrice})`
         });
       }
 
-      // Garis putus-putus SL (merah) & TP (hijau) dengan nilai di sumbu kiri
+      // Garis putus-putus SL (merah) & TP (hijau) di sumbu harga utama agar ikut zoom/pinch & tetap menampilkan nilainya
       if (slPrice > 0) {
-        leftRefSeries.createPriceLine({
+        candleSeries.createPriceLine({
           price: slPrice,
-          color: 'rgba(220, 38, 38, 0.78)',
-          lineWidth: 1,
+          color: 'rgba(220, 38, 38, 0.85)',
+          lineWidth: 1.2,
           lineStyle: LightweightCharts.LineStyle.Dashed,
           axisLabelVisible: true,
-          title: 'SL'
+          title: `SL ${slPrice}`
         });
       }
       if (tpPrice > 0) {
-        leftRefSeries.createPriceLine({
+        candleSeries.createPriceLine({
           price: tpPrice,
-          color: 'rgba(16, 185, 129, 0.78)',
-          lineWidth: 1,
+          color: 'rgba(16, 185, 129, 0.85)',
+          lineWidth: 1.2,
           lineStyle: LightweightCharts.LineStyle.Dashed,
           axisLabelVisible: true,
-          title: 'TP'
+          title: `TP ${tpPrice}`
         });
       }
 
@@ -3997,10 +3977,82 @@
         candleSeries.priceScale().applyOptions({
           scaleMargins: { top: 0.06, bottom: 0.27 }
         });
-        leftRefSeries.priceScale().applyOptions({
-          scaleMargins: { top: 0.06, bottom: 0.27 }
-        });
       }
+
+      // Overlay penanda titik Entry (Biru + Putih) dan Exit (Merah + Putih) yang selalu mengikuti zoom, pan, dan pinch
+      const coordOverlayCanvas = document.createElement('canvas');
+      coordOverlayCanvas.className = 'pointer-events-none absolute inset-0 w-full h-full z-10';
+      container.appendChild(coordOverlayCanvas);
+
+      const drawCoordPins = () => {
+        const w = container.clientWidth || 0;
+        const h = container.clientHeight || 0;
+        if (w <= 0 || h <= 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        coordOverlayCanvas.width = Math.round(w * dpr);
+        coordOverlayCanvas.height = Math.round(h * dpr);
+        const ctx = coordOverlayCanvas.getContext('2d');
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const drawPin = (timeSec, priceVal, primaryColor, tagText) => {
+          if (!timeSec || !priceVal || priceVal <= 0) return;
+          const x = chart.timeScale().timeToCoordinate(timeSec);
+          const y = candleSeries.priceToCoordinate(priceVal);
+          if (x === null || y === null || !Number.isFinite(x) || !Number.isFinite(y)) return;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(x, y, 10, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = primaryColor;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+
+          const label = `${tagText} ${priceVal}`;
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          const padX = 6;
+          const boxW = ctx.measureText(label).width + padX * 2;
+          const boxH = 18;
+          const boxX = Math.max(4, Math.min(w - boxW - 56, x - boxW / 2));
+          const boxY = Math.max(4, y - 28);
+
+          ctx.fillStyle = primaryColor;
+          ctx.beginPath();
+          ctx.roundRect(boxX, boxY, boxW, boxH, 5);
+          ctx.fill();
+
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, boxX + padX, boxY + boxH / 2 + 0.5);
+          ctx.restore();
+        };
+
+        const visibleCandles = candleSeries.data ? candleSeries.data() : candles;
+        const maxVisTime = Array.isArray(visibleCandles) && visibleCandles.length
+          ? visibleCandles[visibleCandles.length - 1].time
+          : (candles.length ? candles[candles.length - 1].time : Infinity);
+
+        if (entryTime <= maxVisTime) {
+          drawPin(entryTime, entryPrice, '#2563eb', 'ENTRY');
+        }
+        if (exitTime <= maxVisTime) {
+          drawPin(exitTime, exitPrice, '#dc2626', 'EXIT');
+        }
+      };
 
       const applyBarSlice = (barCount) => {
         const safeCount = Math.max(1, Math.min(candles.length, barCount));
@@ -4009,38 +4061,18 @@
 
         candleSeries.setData(slicedCandles);
 
-        // Titik koordinat Entry & Exit yang mencolok tepat di posisi harga & bar eksekusi
+        // Titik koordinat Entry & Exit tepat di posisi harga & bar eksekusi
         const coordPoints = [];
-        const markers = [];
         if (entryTime <= lastTime && entryPrice > 0) {
           coordPoints.push({ time: entryTime, value: entryPrice });
-          markers.push({
-            time: entryTime,
-            position: 'inBar',
-            color: '#2563eb',
-            shape: 'circle',
-            size: 2.3,
-            text: `● ENTRY ${entryPrice}`
-          });
         }
         if (exitTime <= lastTime && exitPrice > 0) {
           if (!coordPoints.length || coordPoints[0].time !== exitTime) {
             coordPoints.push({ time: exitTime, value: exitPrice });
           }
-          markers.push({
-            time: exitTime,
-            position: 'inBar',
-            color: isProfitTrade ? '#10b981' : '#dc2626',
-            shape: 'circle',
-            size: 2.3,
-            text: `● EXIT ${exitPrice}`
-          });
         }
         coordPoints.sort((a, b) => a.time - b.time);
         coordPointSeries.setData(coordPoints);
-
-        markers.sort((a, b) => a.time - b.time);
-        candleSeries.setMarkers(markers);
 
         if (rsiSeries) {
           rsiSeries.setData(rsiData.filter((pt) => pt.time <= lastTime));
@@ -4053,7 +4085,20 @@
         if (!isForm) {
           updateReplayUiProgress(safeCount, candles.length);
         }
+        requestAnimationFrame(drawCoordPins);
       };
+
+      // Redraw otomatis saat zoom/pinch/geser skala waktu maupun skala harga
+      chart.timeScale().subscribeVisibleTimeRangeChange(() => requestAnimationFrame(drawCoordPins));
+      chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(drawCoordPins));
+      candleSeries.priceScale().subscribeVisibleLogicalRangeChange?.(() => requestAnimationFrame(drawCoordPins));
+      container.addEventListener('wheel', () => requestAnimationFrame(drawCoordPins), { passive: true });
+      container.addEventListener('pointermove', (ev) => {
+        if (ev.buttons > 0 || ev.pointerType === 'touch') {
+          requestAnimationFrame(drawCoordPins);
+        }
+      }, { passive: true });
+      container.addEventListener('touchmove', () => requestAnimationFrame(drawCoordPins), { passive: true });
 
       if (isForm) {
         applyBarSlice(candles.length);
@@ -4076,11 +4121,13 @@
         applyBarSlice(candles.length);
         chart.timeScale().fitContent();
       }
+      requestAnimationFrame(drawCoordPins);
 
       if (typeof ResizeObserver !== 'undefined') {
         const ro = new ResizeObserver(() => {
           if (container.clientWidth > 0 && container.clientHeight > 0) {
             chart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
+            requestAnimationFrame(drawCoordPins);
           }
         });
         ro.observe(container);
