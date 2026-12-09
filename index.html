@@ -1607,6 +1607,7 @@
         maeR: null,
         mfeR: null,
         candles: null,
+        candlesByTf: null,
         candleTf: ''
       };
       if (!trade) return fallback;
@@ -1637,6 +1638,7 @@
           maeR: obj.maeR !== undefined && obj.maeR !== null && obj.maeR !== '' ? Number(obj.maeR) : null,
           mfeR: obj.mfeR !== undefined && obj.mfeR !== null && obj.mfeR !== '' ? Number(obj.mfeR) : null,
           candles: Array.isArray(obj.candles) ? obj.candles : (Array.isArray(obj.ohlc) ? obj.ohlc : null),
+          candlesByTf: (obj.candlesByTf && typeof obj.candlesByTf === 'object') ? obj.candlesByTf : null,
           candleTf: obj.candleTf || obj.tf || ''
         };
       };
@@ -3148,13 +3150,29 @@
     }
 
     /**
-     * Memparsing array candle asli yang dikirim EA MT5 di dalam notes.candles
-     * Mendukung format kompak [unixTime, open, high, low, close] atau objek {t, o, h, l, c}.
+     * Memparsing array candle asli yang dikirim EA MT5 (mendukung candlesByTf per timeframe ideal
+     * maupun format single-array candles lama)
      */
     function extractMt5CandlesFromTrade(trade, tf) {
       const meta = parseTradeMeta(trade);
-      const rawList = meta.candles;
+      const targetTf = String(tf || 'H1').toUpperCase();
+      let rawList = null;
+      let sourceTf = targetTf;
+
+      if (meta.candlesByTf && Array.isArray(meta.candlesByTf[targetTf]) && meta.candlesByTf[targetTf].length >= 5) {
+        rawList = meta.candlesByTf[targetTf];
+        sourceTf = targetTf;
+      } else if (Array.isArray(meta.candles) && meta.candles.length >= 5) {
+        rawList = meta.candles;
+        sourceTf = String(meta.candleTf || 'H1').toUpperCase();
+      }
+
       if (!Array.isArray(rawList) || rawList.length < 5) return null;
+
+      const sourceSec = tfToSeconds(sourceTf);
+      const targetSec = tfToSeconds(targetTf);
+
+      if (targetSec < sourceSec) return null;
 
       const parsed = [];
       const seenTime = new Set();
@@ -3192,17 +3210,43 @@
       if (parsed.length < 5) return null;
       parsed.sort((a, b) => a.time - b.time);
 
-      const openSec = trade.opened_at ? Math.floor(new Date(trade.opened_at).getTime() / 1000) : parsed[Math.floor(parsed.length * 0.4)].time;
-      const closeSec = trade.closed_at ? Math.floor(new Date(trade.closed_at).getTime() / 1000) : parsed[Math.floor(parsed.length * 0.7)].time;
+      let finalCandles = parsed;
+      // Agregasi (resample) jika target timeframe lebih besar (misal H1 -> H4)
+      if (targetSec > sourceSec) {
+        const bucketMap = new Map();
+        for (let i = 0; i < parsed.length; i++) {
+          const bar = parsed[i];
+          const bucketTime = Math.floor(bar.time / targetSec) * targetSec;
+          const existing = bucketMap.get(bucketTime);
+          if (!existing) {
+            bucketMap.set(bucketTime, {
+              time: bucketTime,
+              open: bar.open,
+              high: bar.high,
+              low: bar.low,
+              close: bar.close
+            });
+          } else {
+            existing.high = Math.max(existing.high, bar.high);
+            existing.low = Math.min(existing.low, bar.low);
+            existing.close = bar.close;
+          }
+        }
+        finalCandles = Array.from(bucketMap.values()).sort((a, b) => a.time - b.time);
+        if (finalCandles.length < 4) return null;
+      }
 
-      const findNearestBarTime = (targetSec) => {
-        let best = parsed[0].time;
-        let bestDiff = Math.abs(best - targetSec);
-        for (let i = 1; i < parsed.length; i++) {
-          const diff = Math.abs(parsed[i].time - targetSec);
+      const openSec = trade.opened_at ? Math.floor(new Date(trade.opened_at).getTime() / 1000) : finalCandles[Math.floor(finalCandles.length * 0.4)].time;
+      const closeSec = trade.closed_at ? Math.floor(new Date(trade.closed_at).getTime() / 1000) : finalCandles[Math.floor(finalCandles.length * 0.7)].time;
+
+      const findNearestBarTime = (targetSecVal) => {
+        let best = finalCandles[0].time;
+        let bestDiff = Math.abs(best - targetSecVal);
+        for (let i = 1; i < finalCandles.length; i++) {
+          const diff = Math.abs(finalCandles[i].time - targetSecVal);
           if (diff < bestDiff) {
             bestDiff = diff;
-            best = parsed[i].time;
+            best = finalCandles[i].time;
           }
         }
         return best;
@@ -3211,11 +3255,11 @@
       const entryTime = findNearestBarTime(openSec);
       const exitTime = Math.max(entryTime, findNearestBarTime(closeSec));
       return {
-        candles: parsed,
+        candles: finalCandles,
         entryTime,
         exitTime,
         isRealMt5: true,
-        sourceTf: meta.candleTf || tf
+        sourceTf: tf
       };
     }
 
@@ -3467,15 +3511,16 @@
       }
 
       const { candles, entryTime, exitTime, isRealMt5, sourceTf } = chartData;
-      if (isRealMt5) {
-        const badgeText = `Data Candle Asli MT5 (${sourceTf || tf})`;
-        if (isForm) {
-          setText('form-chart-status', badgeText);
-        } else {
-          const subEl = document.getElementById('replay-subtitle');
-          if (subEl && !subEl.textContent.includes('Data Candle Asli MT5')) {
-            subEl.textContent = `${subEl.textContent} • ${badgeText}`;
-          }
+      const statusLabel = isRealMt5
+        ? `Data Candle Asli MT5 (${sourceTf || tf})`
+        : `Struktur Candle (${tf})`;
+      if (isForm) {
+        setText('form-chart-status', statusLabel);
+      } else {
+        const subEl = document.getElementById('replay-subtitle');
+        if (subEl) {
+          const baseSub = subEl.textContent.replace(/\s*•\s*(Data Candle Asli MT5|Struktur Candle)\s*\([^)]+\)/g, '');
+          subEl.textContent = `${baseSub} • ${statusLabel}`;
         }
       }
 
@@ -4476,6 +4521,7 @@
                 maeR: localMeta.maeR !== null ? localMeta.maeR : cloudMeta.maeR,
                 mfeR: localMeta.mfeR !== null ? localMeta.mfeR : cloudMeta.mfeR,
                 candles: cloudMeta.candles || localMeta.candles,
+                candlesByTf: cloudMeta.candlesByTf || localMeta.candlesByTf,
                 candleTf: cloudMeta.candleTf || localMeta.candleTf
               };
               mergedMap.set(String(cloudRow.id), {
