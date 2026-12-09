@@ -1352,6 +1352,7 @@
       const fallback = {
         text: '',
         sl: 0,
+        initialSl: 0,
         tp: 0,
         riskUsd: 0,
         plannedRR: 0,
@@ -1367,9 +1368,13 @@
       if (raw.startsWith('{')) {
         try {
           const parsed = JSON.parse(raw);
+          const slVal = Number(parsed.sl) || 0;
+          const initSlVal = Number(parsed.initialSl) || slVal;
           return {
             ...fallback,
             ...parsed,
+            sl: slVal,
+            initialSl: initSlVal,
             hasConfirmation: parsed.hasConfirmation !== undefined ? Boolean(parsed.hasConfirmation) : true,
             confirmationType: parsed.confirmationType || fallback.confirmationType
           };
@@ -1388,15 +1393,40 @@
 
     function getTradeRMultiple(trade) {
       const pnl = Number(trade.pnl) || 0;
+      if (Math.abs(pnl) <= 0.005) return 0;
+
       const meta = parseTradeMeta(trade);
-      if (meta.riskUsd > 0) return pnl / meta.riskUsd;
       const entry = Number(trade.entry_price) || 0;
       const exit = Number(trade.exit_price) || 0;
-      const sl = Number(meta.sl) || 0;
-      if (entry > 0 && sl > 0 && Math.abs(entry - sl) > 0 && Math.abs(exit - entry) > 0) {
-        const sign = pnl >= 0 ? 1 : -1;
-        return sign * (Math.abs(exit - entry) / Math.abs(entry - sl));
+      const initSl = Number(meta.initialSl) || 0;
+      const curSl = Number(meta.sl) || 0;
+
+      // Pilih SL awal (initialSl) jika tersedia, kecuali jika SL awal sama dengan entry (BEP)
+      let refSl = 0;
+      if (initSl > 0 && Math.abs(entry - initSl) > 0) {
+        refSl = initSl;
+      } else if (curSl > 0 && Math.abs(entry - curSl) > 0) {
+        refSl = curSl;
       }
+
+      // Batas jarak SL minimum (0.04% dari harga entry) agar SL BEP/trailing super rapat tidak meledakkan R menjadi 300R
+      const minSensibleDist = entry > 0 ? entry * 0.0004 : 0;
+
+      if (entry > 0 && refSl > 0) {
+        const riskDist = Math.abs(entry - refSl);
+        const moveDist = Math.abs(exit - entry);
+        if (riskDist >= minSensibleDist && moveDist > 0) {
+          const sign = pnl >= 0 ? 1 : -1;
+          const rawR = sign * (moveDist / riskDist);
+          return Math.max(-25, Math.min(25, rawR));
+        }
+      }
+
+      if (meta.riskUsd >= 5) {
+        const rawR = pnl / meta.riskUsd;
+        return Math.max(-25, Math.min(25, rawR));
+      }
+
       return pnl >= 0 ? 1.0 : -1.0;
     }
 
@@ -2467,35 +2497,44 @@
 
     function mapSymbolToMarketFeed(rawSymbol) {
       const s = (rawSymbol || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      const cryptoBases = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'AVAX', 'DOT', 'LINK', 'LTC'];
+      const cryptoBases = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'AVAX', 'DOT', 'LINK', 'LTC', 'SUI', 'TON'];
       for (const base of cryptoBases) {
         if (s.startsWith(base)) {
           return { provider: 'BINANCE', ticker: `${base}USDT`, tvSymbol: `BINANCE:${base}USDT` };
         }
       }
       if (s.includes('XAU') || s.includes('GOLD')) {
-        return { provider: 'GOLD_HYBRID', ticker: 'GC=F', binanceProxy: 'PAXGUSDT', tvSymbol: 'OANDA:XAUUSD' };
+        return { provider: 'GOLD_HYBRID', ticker: 'PAXGUSDT', yahooFallback: 'GC=F', tvSymbol: 'OANDA:XAUUSD' };
       }
       if (s.includes('XAG') || s.includes('SILVER')) {
         return { provider: 'YAHOO', ticker: 'SI=F', tvSymbol: 'OANDA:XAGUSD' };
       }
-      if (s.includes('USOIL') || s.includes('WTI') || s.includes('CL')) {
+      if (s.includes('USOIL') || s.includes('WTI') || s.includes('XTI') || s === 'CL' || s.startsWith('OIL')) {
         return { provider: 'YAHOO', ticker: 'CL=F', tvSymbol: 'TVC:USOIL' };
       }
-      if (s.includes('UKOIL') || s.includes('BRENT')) {
+      if (s.includes('UKOIL') || s.includes('BRENT') || s.includes('XBR')) {
         return { provider: 'YAHOO', ticker: 'BZ=F', tvSymbol: 'TVC:UKOIL' };
       }
-      if (s.includes('US30') || s.includes('DJ30')) {
-        return { provider: 'YAHOO', ticker: '^DJI', tvSymbol: 'FOREXCOM:DJI' };
+      if (s.includes('US30') || s.includes('DJ30') || s.includes('DJI') || s.includes('DOW')) {
+        return { provider: 'YAHOO', ticker: 'YM=F', tvSymbol: 'FOREXCOM:DJI' };
       }
-      if (s.includes('NAS100') || s.includes('USTEC') || s.includes('NDX')) {
-        return { provider: 'YAHOO', ticker: '^NDX', tvSymbol: 'FOREXCOM:NSXUSD' };
+      if (s.includes('NAS100') || s.includes('USTEC') || s.includes('NDX') || s.includes('US100') || s.includes('NQ100')) {
+        return { provider: 'YAHOO', ticker: 'NQ=F', tvSymbol: 'FOREXCOM:NSXUSD' };
       }
-      if (s.includes('SPX500') || s.includes('US500')) {
-        return { provider: 'YAHOO', ticker: '^GSPC', tvSymbol: 'FOREXCOM:SPXUSD' };
+      if (s.includes('SPX') || s.includes('US500') || s.includes('SP500') || s.includes('USA500')) {
+        return { provider: 'YAHOO', ticker: 'ES=F', tvSymbol: 'FOREXCOM:SPXUSD' };
       }
-      if (s.includes('GER40') || s.includes('DAX')) {
+      if (s.includes('US2000') || s.includes('RUT')) {
+        return { provider: 'YAHOO', ticker: 'RTY=F', tvSymbol: 'FOREXCOM:US2000' };
+      }
+      if (s.includes('GER40') || s.includes('DE40') || s.includes('DE30') || s.includes('DAX')) {
         return { provider: 'YAHOO', ticker: '^GDAXI', tvSymbol: 'FOREXCOM:GER40' };
+      }
+      if (s.includes('UK100') || s.includes('FTSE')) {
+        return { provider: 'YAHOO', ticker: '^FTSE', tvSymbol: 'FOREXCOM:UK100' };
+      }
+      if (s.includes('JP225') || s.includes('NIKKEI')) {
+        return { provider: 'YAHOO', ticker: 'NKD=F', tvSymbol: 'FOREXCOM:JP225' };
       }
 
       const fxMatch = s.match(/^([A-Z]{3})([A-Z]{3})/);
@@ -2605,11 +2644,11 @@
           sourceProvider = 'Binance';
         } else if (feed.provider === 'GOLD_HYBRID') {
           try {
-            rawCandles = await fetchYahooChartFast(feed.ticker, tf, startSec, endSec);
-            sourceProvider = 'COMEX Gold';
+            rawCandles = await fetchBinanceKlinesFast(feed.ticker, tf, startSec, endSec);
+            sourceProvider = 'Spot Gold 24H';
           } catch (_) {
-            rawCandles = await fetchBinanceKlinesFast(feed.binanceProxy, tf, startSec, endSec);
-            sourceProvider = 'PAXG/Gold Spot';
+            rawCandles = await fetchYahooChartFast(feed.yahooFallback, tf, startSec, endSec);
+            sourceProvider = 'COMEX Gold Futures';
           }
         } else {
           rawCandles = await fetchYahooChartFast(feed.ticker, tf, startSec, endSec);
@@ -3216,10 +3255,32 @@
 
         const existing = id ? allTrades.find((t) => String(t.id) === String(id)) : null;
         const prevMeta = parseTradeMeta(existing);
+
+        // Kunci SL Awal (initialSl) & Risiko Awal ($) agar saat SL digeser ke BEP, perhitungan R:R tidak rusak/meledak
+        const prevInitSl = Number(prevMeta.initialSl) || 0;
+        const prevSl = Number(prevMeta.sl) || 0;
+        let lockedInitialSl = 0;
+        if (prevInitSl > 0 && Math.abs(entry - prevInitSl) > 0) {
+          lockedInitialSl = prevInitSl;
+        } else if (prevSl > 0 && Math.abs(entry - prevSl) > 0) {
+          lockedInitialSl = prevSl;
+        } else if (sl > 0 && Math.abs(entry - sl) > 0) {
+          lockedInitialSl = sl;
+        }
+
+        let lockedRiskUsd = Number(prevMeta.riskUsd) || 0;
+        const exitMove = Math.abs(exit - entry);
+        const initRiskDist = lockedInitialSl > 0 ? Math.abs(entry - lockedInitialSl) : 0;
+        if (lockedRiskUsd <= 0 && initRiskDist > 0 && exitMove > 0 && Math.abs(pnl) > 0) {
+          lockedRiskUsd = Number((Math.abs(pnl) * (initRiskDist / exitMove)).toFixed(2));
+        }
+
         const notesJson = JSON.stringify({
           ...prevMeta,
           text: noteText,
           sl,
+          initialSl: lockedInitialSl,
+          riskUsd: lockedRiskUsd,
           tp,
           discipline,
           trendAlign,
