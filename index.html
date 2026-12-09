@@ -3135,7 +3135,6 @@
       const rawList = meta.candles;
       if (!Array.isArray(rawList) || rawList.length < 5) return null;
 
-      const secPerBar = tfToSeconds(meta.candleTf || tf);
       const parsed = [];
       const seenTime = new Set();
 
@@ -3242,7 +3241,6 @@
       const exitIdx = Math.max(entryIdx + 2, Math.min(totalBars - 2, Math.round((exitTime - startTime) / secPerBar)));
       const tradeBars = Math.max(2, exitIdx - entryIdx);
 
-      // Kalibrasi volatilitas per candle agar selaras dengan jarak Entry -> Exit dan karakter pair
       const tfScale = Math.sqrt(secPerBar / 3600);
       const defaultPct = isGold
         ? 0.0012
@@ -3256,7 +3254,6 @@
         Math.min(defaultBarRange * 2.4, Math.max(defaultBarRange * 0.65, impliedBarRange))
       );
 
-      // PRNG deterministik yang halus
       let seed = 2166136261;
       const seedStr = `${cleanSymbol}_${tf}_${anchorPrice}_${exitNum || 0}_${entryTime}_${exitTime}`;
       for (let i = 0; i < seedStr.length; i++) {
@@ -3269,14 +3266,12 @@
       };
       const randNorm = () => (rand() + rand() + rand() - 1.5) * 1.15;
 
-      // Bangun jalur harga penutupan (close) yang mulus melewati titik Entry dan Exit
       const closes = new Array(totalBars);
       const startDrift = randNorm() * avgBarRange * 4.5;
       closes[0] = Math.max(tick * 5, roundPrice(anchorPrice + startDrift));
       if (hasEntry) closes[entryIdx] = roundPrice(entryNum);
       if (hasExit) closes[exitIdx] = roundPrice(exitNum);
 
-      // Helper Brownian Bridge untuk menyambungkan segmen harga secara alami
       const fillSegment = (fromIdx, toIdx, startVal, endVal) => {
         const steps = toIdx - fromIdx;
         if (steps <= 1) return;
@@ -3311,7 +3306,6 @@
         closes[i] = Math.max(tick * 5, roundPrice(closes[i - 1] + meanRev + randNorm() * avgBarRange * 0.68));
       }
 
-      // Bentuk OHLC yang proporsional dari rangkaian close
       const candles = [];
       for (let i = 0; i < totalBars; i++) {
         const time = startTime + i * secPerBar;
@@ -3463,6 +3457,7 @@
           }
         }
       }
+
       const meta = parseTradeMeta(trade);
       const entry = Number(trade.entry_price) || 0;
       const exit = Number(trade.exit_price) || 0;
@@ -3690,7 +3685,7 @@
         const rightX = Math.min(chartRightEdge - 6, Math.max(xStart, xEnd));
         const width = Math.max(36, rightX - leftX);
 
-        // Helper garis putus-putus horizontal penuh melintasi grafik
+        // Garis putus-putus horizontal penuh melintasi grafik
         const addDashedHLine = (yVal, borderColor, labelText, badgeBg) => {
           if (yVal === null || isNaN(yVal) || yVal < 4 || yVal > chartBottomEdge) return;
           const hLine = document.createElement('div');
@@ -3706,7 +3701,7 @@
           }
         };
 
-        // Helper garis putus-putus vertikal untuk waktu Open & Close
+        // Garis putus-putus vertikal penuh untuk waktu Open & Close
         const addDashedVLine = (xVal, borderColor, timeLabel, badgeBg) => {
           if (xVal === null || isNaN(xVal) || xVal < 4 || xVal > chartRightEdge - 4) return;
           const vLine = document.createElement('div');
@@ -3731,7 +3726,6 @@
           overlay.appendChild(div);
         };
 
-        // Gambar garis horizontal putus-putus untuk Entry, Exit, SL, TP
         addDashedHLine(yEntry, '#3b82f6', entry > 0 ? `ENTRY ${entry}` : '', 'rgba(37, 99, 235, 0.9)');
         addDashedHLine(yExit, '#e11d48', exit > 0 ? `EXIT ${exit}` : '', 'rgba(225, 29, 72, 0.9)');
         addDashedHLine(ySl, '#fb7185', sl > 0 ? `SL ${sl}` : '', 'rgba(190, 18, 60, 0.85)');
@@ -4045,6 +4039,10 @@
     }
 
     function buildDraftTradeFromForm() {
+      const existingId = document.getElementById('f-id')?.value;
+      const existingTrade = existingId ? allTrades.find((t) => String(t.id) === String(existingId)) : null;
+      const prevMeta = existingTrade ? parseTradeMeta(existingTrade) : {};
+
       const entry = parseFloat(document.getElementById('f-entry')?.value) || 0;
       const exit = parseFloat(document.getElementById('f-exit')?.value) || 0;
       const sl = parseFloat(document.getElementById('f-sl')?.value) || 0;
@@ -4053,14 +4051,18 @@
       const closedRaw = document.getElementById('f-closed')?.value;
 
       return {
-        id: document.getElementById('f-id')?.value || 'draft',
+        id: existingId || 'draft',
         symbol: (document.getElementById('f-symbol')?.value || 'XAUUSD').toUpperCase(),
         side: document.getElementById('f-side')?.value || 'BUY',
         entry_price: entry,
         exit_price: exit,
         opened_at: openedRaw ? new Date(openedRaw).toISOString() : new Date().toISOString(),
         closed_at: closedRaw ? new Date(closedRaw).toISOString() : new Date().toISOString(),
-        notes: JSON.stringify({ sl, tp })
+        notes: JSON.stringify({
+          ...prevMeta,
+          sl,
+          tp
+        })
       };
     }
 
@@ -4407,9 +4409,23 @@
           .limit(2000);
         if (error) throw error;
         if (Array.isArray(data)) {
+          let detectedMt5Bal = 0;
+          const validRows = [];
+
+          data.forEach((row) => {
+            const m = parseTradeMeta(row);
+            if (m.currentBalance > 0 && !detectedMt5Bal) {
+              detectedMt5Bal = Number(m.currentBalance);
+            }
+            if (String(row.symbol || '').toUpperCase() === 'ACCOUNT_BALANCE' || String(row.side || '').toUpperCase() === 'META') {
+              return;
+            }
+            validRows.push(row);
+          });
+
           const mergedMap = new Map();
           allTrades.forEach((t) => mergedMap.set(String(t.id), t));
-          data.forEach((cloudRow) => {
+          validRows.forEach((cloudRow) => {
             const localRow = mergedMap.get(String(cloudRow.id));
             if (!localRow) {
               mergedMap.set(String(cloudRow.id), cloudRow);
@@ -4436,7 +4452,7 @@
               };
               mergedMap.set(String(cloudRow.id), {
                 ...cloudRow,
-                setup_tag: (localRow.setup_tag && localRow.setup_tag !== 'MT5 Sync') ? localRow.setup_tag : (cloudRow.setup_tag || localRow.setup_tag),
+                setup_tag: (localRow.setup_tag && localRow.setup_tag !== 'MT5 Sync' && localRow.setup_tag !== 'MT5 Auto-Sync') ? localRow.setup_tag : (cloudRow.setup_tag || localRow.setup_tag),
                 emotion_tag: (localRow.emotion_tag && localRow.emotion_tag !== 'Netral') ? localRow.emotion_tag : (cloudRow.emotion_tag || localRow.emotion_tag),
                 notes: JSON.stringify(mergedMeta)
               });
@@ -4444,13 +4460,6 @@
           });
           allTrades = Array.from(mergedMap.values()).sort((a, b) => new Date(b.closed_at || b.opened_at) - new Date(a.closed_at || a.opened_at));
 
-          let detectedMt5Bal = 0;
-          data.forEach((row) => {
-            const m = parseTradeMeta(row);
-            if (m.currentBalance > 0 && !detectedMt5Bal) {
-              detectedMt5Bal = Number(m.currentBalance);
-            }
-          });
           if (detectedMt5Bal > 0) {
             mt5ActualBalance = detectedMt5Bal;
             try {
@@ -4469,7 +4478,7 @@
 
           saveLocalTrades();
           applyFilters();
-          if (showMsg) showToast(`Berhasil menarik ${data.length} transaksi dari Cloud.`);
+          if (showMsg) showToast(`Berhasil menarik ${validRows.length} transaksi dari Cloud.`);
         }
       } catch (err) {
         if (showMsg) showToast(`Gagal tarik Cloud: ${err.message}`, true);
