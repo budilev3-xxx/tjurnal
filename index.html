@@ -1607,7 +1607,6 @@
       };
       if (!trade) return fallback;
 
-      // Cek kolom SL/TP/Risk langsung di level objek trade (untuk data lama / EA MT5)
       const directSl = Number(trade.sl ?? trade.stop_loss ?? trade.stopLoss ?? trade.SL ?? 0) || 0;
       const directTp = Number(trade.tp ?? trade.take_profit ?? trade.takeProfit ?? trade.TP ?? 0) || 0;
       const directRisk = Number(trade.riskUsd ?? trade.risk_usd ?? trade.risk ?? 0) || 0;
@@ -1645,7 +1644,6 @@
         } catch (e) {}
       }
 
-      // Ekstraksi fallback dari teks catatan lama (misal: "SL: 2640.5 | TP: 2660" atau "SL=1.0820")
       let parsedTextSl = directSl;
       let parsedTextTp = directTp;
       if (!parsedTextSl) {
@@ -1695,7 +1693,6 @@
       const sl = Number(meta.sl) || 0;
       const side = String(trade.side || 'BUY').toUpperCase();
 
-      // Prioritaskan perhitungan dari SL aktual jika SL diisi & valid (terutama setelah diedit manual)
       if (entry > 0 && sl > 0 && Math.abs(exit - entry) > 0) {
         const slDist = Math.abs(entry - sl);
         const moveDist = Math.abs(exit - entry);
@@ -1778,7 +1775,6 @@
           offPlanPnl += pnl;
         }
 
-        // Deteksi Post-Loss Impulsive Rate (entry < 30 menit setelah loss sebelumnya)
         if (idx > 0) {
           const prev = chrono[idx - 1];
           const prevPnl = Number(prev.pnl) || 0;
@@ -1854,7 +1850,6 @@
 
       const recs = [];
 
-      // 1. Aturan Off-Plan / Pelanggaran Aturan tinggi
       if (offPlanCount > 0 && (violationRate >= 15 || offPlanPnl < 0)) {
         const guard = sampleGuardLabel(offPlanCount, 15);
         recs.push({
@@ -1869,7 +1864,6 @@
         });
       }
 
-      // 2. Post-Loss Impulsive Rate (Revenge / Entry cepat setelah loss)
       if (postLossImpulsiveCount > 0 && (impulsiveRate >= 25 || postLossImpulsivePnl < 0)) {
         const guard = sampleGuardLabel(postLossOpportunity, 15);
         recs.push({
@@ -1884,7 +1878,6 @@
         });
       }
 
-      // 3. Kerugian Beruntun (2+ Loss Streak)
       if (maxLossStreak >= 2) {
         const guard = sampleGuardLabel(n, 20);
         recs.push({
@@ -1899,7 +1892,6 @@
         });
       }
 
-      // 4. Setup ber-expectancy negatif
       const worstSetup = Object.entries(bySetup)
         .filter(([, st]) => st.pnl < 0 && st.count >= 3)
         .sort((a, b) => a[1].pnl - b[1].pnl)[0];
@@ -1921,7 +1913,6 @@
         });
       }
 
-      // 5. Realized RR jauh di bawah Planned RR (RR Leakage)
       if (plannedRCount >= 5 && rrLeakage >= 0.45) {
         const guard = sampleGuardLabel(plannedRCount, 20);
         recs.push({
@@ -1936,7 +1927,6 @@
         });
       }
 
-      // 6. MAE besar pada trade yang akhirnya win
       if (avgMaeWin !== null && avgMaeWin >= 0.65) {
         const guard = sampleGuardLabel(maeWinCnt, 15);
         recs.push({
@@ -1951,7 +1941,6 @@
         });
       }
 
-      // 7. MFE jauh lebih besar dari profit aktual (Left-on-the-table)
       if (avgLeftOnTable !== null && avgLeftOnTable >= 0.75) {
         const guard = sampleGuardLabel(leftOnTableCnt, 15);
         recs.push({
@@ -1966,7 +1955,6 @@
         });
       }
 
-      // 8. Jam / Sesi / Instrumen merugi berulang
       const worstTimeOrAsset = [
         ...Object.entries(byHour).map(([k, v]) => ({ label: k, area: 'Jam Eksekusi', ...v })),
         ...Object.entries(bySession).map(([k, v]) => ({ label: `Sesi ${k}`, area: 'Sesi Market', ...v })),
@@ -1989,7 +1977,6 @@
         });
       }
 
-      // 9. Tag emosi berkorelasi dengan loss
       const worstEmotion = Object.entries(byEmotion)
         .filter(([, st]) => st.pnl < 0 && st.count >= 2)
         .sort((a, b) => a[1].pnl - b[1].pnl)[0];
@@ -3064,9 +3051,7 @@
 
     function normalizeBrokerSymbol(rawSym) {
       let s = String(rawSym || 'XAUUSD').toUpperCase().trim();
-      // Hapus suffix umum broker MT4/MT5 (.m, .pro, .ecn, _SB, .raw, #, +, serta akhiran cent 'C' seperti USTECc / XAUUSDc)
       s = s.replace(/(\.M|\.PRO|\.ECN|\.RAW|\.STD|\.MICRO|_SB|_ECN|#|\+)$/i, '').replace(/[^A-Z0-9]/g, '');
-      // Hapus huruf 'C' (akun Cent broker) di akhir pair forex 6 huruf (misal EURUSDC -> EURUSD, XAUUSDC -> XAUUSD) atau indeks (USTECC -> USTEC, US500C -> US500, US30C -> US30, GER40C -> GER40)
       if (/^[A-Z]{6}C$/.test(s)) {
         s = s.slice(0, 6);
       } else if (/^(USTEC|NAS100|NDX100|US100|NASDAQ|US500|SPX500|SP500|US30|DJ30|WS30|GER40|DE40|DAX40|UK100|JP225|USOIL|UKOIL|BTCUSD|ETHUSD)C$/.test(s)) {
@@ -3137,72 +3122,152 @@
       return ['USTEC', 'NAS100', 'NDX100', 'US100', 'NASDAQ', 'US500', 'SPX500', 'SP500', 'US30', 'DJ30', 'WS30', 'GER40', 'DE40', 'DAX40', 'UK100', 'JP225'].includes(clean);
     }
 
+    /**
+     * Menghasilkan rangkaian candle dengan struktur pergerakan market yang alami,
+     * proporsional, dan bersih untuk seluruh pair/indeks tanpa distorsi tajam.
+     */
     function generateSyntheticCandles(trade, tf) {
-      const stepSec = tfToSeconds(tf);
-      const openMs = new Date(trade.opened_at || Date.now() - 3600000).getTime();
-      const closeMs = Math.max(openMs + stepSec * 1000, new Date(trade.closed_at || Date.now()).getTime());
-      const entrySec = Math.floor(openMs / 1000 / stepSec) * stepSec;
-      const exitSec = Math.max(entrySec + stepSec * 2, Math.floor(closeMs / 1000 / stepSec) * stepSec);
+      const cleanSymbol = normalizeBrokerSymbol(trade.symbol || 'EURUSD');
+      const secPerBar = tfToSeconds(tf);
+      const is24hCfd = is24HourCfdIndex(cleanSymbol);
+      const isCrypto = ['BTC', 'ETH', 'SOL', 'XRP', 'ADA', 'DOGE', 'BNB'].some((k) => cleanSymbol.includes(k));
+      const isJpy = cleanSymbol.includes('JPY');
+      const isGold = cleanSymbol.includes('XAU') || cleanSymbol.includes('GOLD');
 
-      const defaultBase = getDefaultBasePriceForSymbol(trade.symbol);
-      const entry = Number(trade.entry_price) > 0 ? Number(trade.entry_price) : defaultBase;
-      const exit = Number(trade.exit_price) > 0 ? Number(trade.exit_price) : entry * 1.0015;
-      const precision = getPricePrecisionForSymbol(trade.symbol, entry);
-      const is24hCfd = is24HourCfdIndex(trade.symbol);
-      const spanBars = Math.min(35, Math.max(4, Math.round((exitSec - entrySec) / stepSec)));
-      const exitIdx = 58 + spanBars;
-      const totalBars = exitIdx + 22;
-      const startSec = entrySec - 58 * stepSec;
+      const entryNum = Number(trade.entry_price);
+      const exitNum = Number(trade.exit_price);
+      const hasEntry = Number.isFinite(entryNum) && entryNum > 0;
+      const hasExit = Number.isFinite(exitNum) && exitNum > 0;
 
-      const baseVol = Math.max(Math.abs(exit - entry) * 0.28, entry * (is24hCfd ? 0.0016 : 0.0012));
-      let seed = Math.abs(Math.round(entry * 100)) % 997 + 17;
+      const anchorPrice = hasEntry
+        ? entryNum
+        : (hasExit ? exitNum : getDefaultBasePriceForSymbol(cleanSymbol));
+
+      const precision = getPricePrecisionForSymbol(cleanSymbol, anchorPrice);
+      const tick = Number((1 / Math.pow(10, precision)).toFixed(precision));
+      const roundPrice = (val) => Number(Number(val).toFixed(precision));
+
+      const openDate = trade.opened_at ? new Date(trade.opened_at) : new Date(Date.now() - secPerBar * 55 * 1000);
+      const closeDate = trade.closed_at ? new Date(trade.closed_at) : new Date(openDate.getTime() + secPerBar * 18 * 1000);
+
+      const rawOpenSec = Number.isFinite(openDate.getTime()) ? Math.floor(openDate.getTime() / 1000) : Math.floor(Date.now() / 1000) - secPerBar * 55;
+      const rawCloseSec = Number.isFinite(closeDate.getTime()) ? Math.max(rawOpenSec + secPerBar * 3, Math.floor(closeDate.getTime() / 1000)) : rawOpenSec + secPerBar * 18;
+
+      const entryTime = Math.floor(rawOpenSec / secPerBar) * secPerBar;
+      const exitTime = Math.max(entryTime + secPerBar * 2, Math.floor(rawCloseSec / secPerBar) * secPerBar);
+
+      const preBars = 45;
+      const postBars = 25;
+      const startTime = entryTime - preBars * secPerBar;
+      const totalBars = Math.min(240, Math.max(preBars + postBars + 6, Math.round((exitTime - startTime) / secPerBar) + postBars));
+
+      const entryIdx = Math.max(2, Math.min(totalBars - 3, Math.round((entryTime - startTime) / secPerBar)));
+      const exitIdx = Math.max(entryIdx + 2, Math.min(totalBars - 2, Math.round((exitTime - startTime) / secPerBar)));
+      const tradeBars = Math.max(2, exitIdx - entryIdx);
+
+      // Kalibrasi volatilitas per candle agar selaras dengan jarak Entry -> Exit dan karakter pair
+      const tfScale = Math.sqrt(secPerBar / 3600);
+      const defaultPct = isGold
+        ? 0.0012
+        : (is24hCfd ? 0.0014 : (isCrypto ? 0.0028 : (isJpy ? 0.0008 : 0.00075)));
+      const defaultBarRange = anchorPrice * defaultPct * tfScale;
+
+      const tradeMove = (hasEntry && hasExit) ? Math.abs(exitNum - entryNum) : 0;
+      const impliedBarRange = tradeMove > 0 ? (tradeMove / Math.sqrt(tradeBars)) * 0.65 : defaultBarRange;
+      const avgBarRange = Math.max(
+        tick * 4,
+        Math.min(defaultBarRange * 2.4, Math.max(defaultBarRange * 0.65, impliedBarRange))
+      );
+
+      // PRNG deterministik yang halus
+      let seed = 2166136261;
+      const seedStr = `${cleanSymbol}_${tf}_${anchorPrice}_${exitNum || 0}_${entryTime}_${exitTime}`;
+      for (let i = 0; i < seedStr.length; i++) {
+        seed ^= seedStr.charCodeAt(i);
+        seed = Math.imul(seed, 16777619);
+      }
       const rand = () => {
-        seed = (seed * 16807) % 2147483647;
-        return (seed - 1) / 2147483646;
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const randNorm = () => (rand() + rand() + rand() - 1.5) * 1.15;
+
+      // Bangun jalur harga penutupan (close) yang mulus melewati titik Entry dan Exit
+      const closes = new Array(totalBars);
+      const startDrift = randNorm() * avgBarRange * 4.5;
+      closes[0] = Math.max(tick * 5, roundPrice(anchorPrice + startDrift));
+      if (hasEntry) closes[entryIdx] = roundPrice(entryNum);
+      if (hasExit) closes[exitIdx] = roundPrice(exitNum);
+
+      // Helper Brownian Bridge untuk menyambungkan segmen harga secara alami
+      const fillSegment = (fromIdx, toIdx, startVal, endVal) => {
+        const steps = toIdx - fromIdx;
+        if (steps <= 1) return;
+        let cur = startVal;
+        for (let k = 1; k < steps; k++) {
+          const rem = steps - k;
+          const drift = (endVal - cur) / (rem + 1);
+          const shock = randNorm() * avgBarRange * 0.72 * Math.sqrt(rem / steps);
+          cur = Math.max(tick * 5, cur + drift + shock);
+          closes[fromIdx + k] = roundPrice(cur);
+        }
       };
 
-      const candles = [];
-      let prevClose = entry - (exit - entry) * 0.35;
-
-      for (let i = 0; i < totalBars; i++) {
-        const t = startSec + i * stepSec;
-        const utcHour = new Date(t * 1000).getUTCHours();
-
-        // Faktor volatilitas 24 jam CFD: Asia (00-06 UTC) lebih tenang, London/NY (07-20 UTC) lebih ekspansif, tanpa gap tutup bursa
-        let sessionVolMult = 1.0;
-        if (is24hCfd) {
-          if (utcHour >= 0 && utcHour < 7) sessionVolMult = 0.42;
-          else if (utcHour >= 7 && utcHour < 13) sessionVolMult = 0.85;
-          else if (utcHour >= 13 && utcHour < 20) sessionVolMult = 1.45;
-          else sessionVolMult = 0.55;
+      if (hasEntry) {
+        fillSegment(0, entryIdx, closes[0], closes[entryIdx]);
+      } else {
+        for (let i = 1; i <= entryIdx; i++) {
+          closes[i] = Math.max(tick * 5, roundPrice(closes[i - 1] + randNorm() * avgBarRange * 0.7));
         }
-        const vol = baseVol * sessionVolMult;
-
-        let targetClose = prevClose + (rand() - 0.5) * vol * 1.4;
-        if (i === 58) targetClose = entry;
-        else if (i > 58 && i < exitIdx) {
-          const prog = (i - 58) / (exitIdx - 58);
-          targetClose = entry + (exit - entry) * prog + (rand() - 0.5) * vol * 0.9;
-        } else if (i === exitIdx) {
-          targetClose = exit;
-        }
-
-        // Pada CFD 24 jam, harga open candle selalu meneruskan close sebelumnya secara kontinu (continuous feed)
-        const open = i === 58 ? entry : prevClose;
-        const close = targetClose;
-        const high = Math.max(open, close) + rand() * vol * 0.75;
-        const low = Math.min(open, close) - rand() * vol * 0.75;
-        candles.push({
-          time: t,
-          open: Number(open.toFixed(precision)),
-          high: Number(high.toFixed(precision)),
-          low: Number(low.toFixed(precision)),
-          close: Number(close.toFixed(precision))
-        });
-        prevClose = close;
       }
 
-      return { candles, entryTime: candles[58].time, exitTime: candles[exitIdx].time };
+      if (hasEntry && hasExit) {
+        fillSegment(entryIdx, exitIdx, closes[entryIdx], closes[exitIdx]);
+      } else {
+        for (let i = entryIdx + 1; i <= exitIdx; i++) {
+          closes[i] = Math.max(tick * 5, roundPrice(closes[i - 1] + randNorm() * avgBarRange * 0.75));
+        }
+      }
+
+      for (let i = exitIdx + 1; i < totalBars; i++) {
+        const meanRev = (closes[exitIdx] - closes[i - 1]) * 0.04;
+        closes[i] = Math.max(tick * 5, roundPrice(closes[i - 1] + meanRev + randNorm() * avgBarRange * 0.68));
+      }
+
+      // Bentuk OHLC yang proporsional dari rangkaian close
+      const candles = [];
+      for (let i = 0; i < totalBars; i++) {
+        const time = startTime + i * secPerBar;
+        const barDate = new Date(time * 1000);
+        const utcHour = barDate.getUTCHours();
+
+        const sessionScale = (utcHour >= 7 && utcHour <= 19) ? 1.1 : 0.82;
+        const openPrice = i === 0
+          ? roundPrice(closes[0] - randNorm() * avgBarRange * 0.35)
+          : closes[i - 1];
+        const closePrice = closes[i];
+
+        const bodyHigh = Math.max(openPrice, closePrice);
+        const bodyLow = Math.min(openPrice, closePrice);
+        const bodyLen = bodyHigh - bodyLow;
+
+        const wickBudget = Math.max(tick * 2, avgBarRange * 0.45 * sessionScale);
+        const upperWick = wickBudget * (0.15 + rand() * 0.85) + bodyLen * (0.05 + rand() * 0.25);
+        const lowerWick = wickBudget * (0.15 + rand() * 0.85) + bodyLen * (0.05 + rand() * 0.25);
+
+        const highPrice = roundPrice(bodyHigh + upperWick);
+        const lowPrice = Math.max(tick, roundPrice(bodyLow - lowerWick));
+
+        candles.push({
+          time,
+          open: openPrice,
+          high: Math.max(openPrice, closePrice, highPrice),
+          low: Math.min(openPrice, closePrice, lowPrice),
+          close: closePrice
+        });
+      }
+
+      return { candles, entryTime, exitTime };
     }
 
     function computeRsiSeries(candles, period = 14) {
@@ -3602,7 +3667,6 @@
             const leftPad = Math.max(12, Math.round(tradeSpan * 0.8));
             const rawFrom = Math.max(0, entryIdx - leftPad);
             const preExitBars = Math.max(15, exitIdx - rawFrom);
-            // Proporsi: ~3/4 layar sebelum/hingga Exit, dan ~1/4 bagian di kanan setelah Exit
             const rightBars = Math.max(8, Math.round(preExitBars / 3));
             chart.timeScale().setVisibleLogicalRange({
               from: rawFrom,
@@ -3726,7 +3790,6 @@
       const startCount = Math.min(replayState.fullCandles.length, targetIdx + 1);
       replayState.applySliceFn(startCount, false);
 
-      // Posisikan bar tempat Entry tepat di tengah-tengah area chart
       if (replayState.chart && replayState.chart.timeScale) {
         const halfWindow = 22;
         replayState.chart.timeScale().setVisibleLogicalRange({
@@ -3778,198 +3841,214 @@
             ? 'px-2.5 py-1 rounded-lg bg-teal-500/20 text-emerald-300 border border-teal-500/40 font-semibold'
             : 'px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 font-semibold';
         }
-        if (activeReplayTrade) {
-          renderTradeChartIntoContainer('tv-replay-container', activeReplayTrade, replayChartTf);
-        }
+        if (activeReplayTrade) renderTradeChartIntoContainer('tv-replay-container', activeReplayTrade, replayChartTf);
       }
+    }
+
+    function buildDraftTradeFromForm() {
+      const entry = parseFloat(document.getElementById('f-entry')?.value) || 0;
+      const exit = parseFloat(document.getElementById('f-exit')?.value) || 0;
+      const sl = parseFloat(document.getElementById('f-sl')?.value) || 0;
+      const tp = parseFloat(document.getElementById('f-tp')?.value) || 0;
+      const openedRaw = document.getElementById('f-opened')?.value;
+      const closedRaw = document.getElementById('f-closed')?.value;
+
+      return {
+        id: document.getElementById('f-id')?.value || 'draft',
+        symbol: (document.getElementById('f-symbol')?.value || 'XAUUSD').toUpperCase(),
+        side: document.getElementById('f-side')?.value || 'BUY',
+        entry_price: entry,
+        exit_price: exit,
+        opened_at: openedRaw ? new Date(openedRaw).toISOString() : new Date().toISOString(),
+        closed_at: closedRaw ? new Date(closedRaw).toISOString() : new Date().toISOString(),
+        notes: JSON.stringify({ sl, tp })
+      };
+    }
+
+    function updateFormLegendValues(draft) {
+      const meta = parseTradeMeta(draft);
+      setText('legend-entry-val', draft.entry_price ? String(draft.entry_price) : '-');
+      setText('legend-exit-val', draft.exit_price ? String(draft.exit_price) : '-');
+      setText('legend-sl-val', meta.sl ? String(meta.sl) : '-');
+      setText('legend-tp-val', meta.tp ? String(meta.tp) : '-');
+    }
+
+    function refreshFormChartNow() {
+      const draft = buildDraftTradeFromForm();
+      updateFormLegendValues(draft);
+      renderTradeChartIntoContainer('tv-form-container', draft, formChartTf);
     }
 
     function scheduleFormChartRefresh() {
       clearTimeout(formChartRefreshTimer);
-      formChartRefreshTimer = setTimeout(refreshFormChartNow, 260);
+      formChartRefreshTimer = setTimeout(refreshFormChartNow, 120);
     }
 
-    function refreshFormChartNow() {
-      const symbol = normalizeBrokerSymbol(document.getElementById('f-symbol')?.value || 'XAUUSD');
-      const side = document.getElementById('f-side')?.value || 'BUY';
-      const entry = parseFloat(document.getElementById('f-entry')?.value) || 0;
-      const exit = parseFloat(document.getElementById('f-exit')?.value) || entry;
-      const sl = parseFloat(document.getElementById('f-sl')?.value) || 0;
-      const tp = parseFloat(document.getElementById('f-tp')?.value) || 0;
-      const openedVal = document.getElementById('f-opened')?.value;
-      const closedVal = document.getElementById('f-closed')?.value;
-
-      setText('legend-entry-val', entry > 0 ? String(entry) : '-');
-      setText('legend-exit-val', exit > 0 ? String(exit) : '-');
-      setText('legend-sl-val', sl > 0 ? String(sl) : '-');
-      setText('legend-tp-val', tp > 0 ? String(tp) : '-');
-      const feedBadge = is24HourCfdIndex(symbol) ? ' • 24H CFD' : '';
-      setText('form-chart-status', `${symbol}${feedBadge} • ${side} • TF ${formChartTf}`);
-
-      const draftTrade = {
-        symbol,
-        side,
-        entry_price: entry || 2650,
-        exit_price: exit || entry || 2655,
-        opened_at: openedVal ? new Date(openedVal).toISOString() : new Date(Date.now() - 3 * 3600000).toISOString(),
-        closed_at: closedVal ? new Date(closedVal).toISOString() : new Date().toISOString(),
-        notes: JSON.stringify({ sl, tp })
-      };
-      renderTradeChartIntoContainer('tv-form-container', draftTrade, formChartTf);
-    }
-
-    // ==================== MODALS: TRADE, REPLAY & CLOUD ====================
-    function isUnconfirmedLabel(val) {
-      const s = String(val || '').trim().toLowerCase();
-      return !s || s === 'tanpa konfirmasi' || s.startsWith('tanpa konfirmasi');
-    }
-
+    // ==================== MODAL TRANSAKSI & REPLAY ====================
     function openTradeModal(tradeId = null) {
       const modal = document.getElementById('trade-modal');
       if (!modal) return;
-      const existing = tradeId ? allTrades.find((t) => String(t.id) === String(tradeId)) : null;
-      const meta = parseTradeMeta(existing);
-
-      document.getElementById('f-id').value = existing ? existing.id : '';
-      document.getElementById('f-symbol').value = existing ? existing.symbol : 'XAUUSD';
-      document.getElementById('f-side').value = existing ? existing.side : 'BUY';
-      document.getElementById('f-lot').value = existing ? existing.lot_size : 0.1;
-      document.getElementById('f-entry').value = existing ? existing.entry_price : '';
-      document.getElementById('f-exit').value = existing ? existing.exit_price : '';
-      document.getElementById('f-sl').value = meta.sl || '';
-      document.getElementById('f-tp').value = meta.tp || '';
-      document.getElementById('f-opened').value = toLocalDatetimeInputValue(existing?.opened_at || new Date(Date.now() - 3600000).toISOString());
-      document.getElementById('f-closed').value = toLocalDatetimeInputValue(existing?.closed_at || new Date().toISOString());
-      document.getElementById('f-pnl').value = existing ? existing.pnl : '';
-      document.getElementById('f-session').value = existing?.session_name || 'London';
-      document.getElementById('f-discipline').value = String(getTradeDisciplineScore(existing));
-      document.getElementById('f-emotion').value = existing?.emotion_tag || 'Tenang & Disiplin';
-      document.getElementById('f-trend').value = meta.trendAlign || 'With Trend';
-      const ruleEl = document.getElementById('f-rule-status');
-      if (ruleEl) ruleEl.value = meta.ruleStatus || (isTradeOffPlan(existing || {}) ? 'OFF_PLAN' : 'ON_PLAN');
-      const newsEl = document.getElementById('f-news-impact');
-      if (newsEl) newsEl.value = meta.newsImpact || 'Normal';
-      const maeEl = document.getElementById('f-mae-r');
-      if (maeEl) maeEl.value = meta.maeR !== null && meta.maeR !== undefined ? meta.maeR : '';
-      const mfeEl = document.getElementById('f-mfe-r');
-      if (mfeEl) mfeEl.value = meta.mfeR !== null && meta.mfeR !== undefined ? meta.mfeR : '';
-      document.getElementById('f-setup').value = existing?.setup_tag || '';
-      const unifiedConfirmVal = meta.hasConfirmation === false
-        ? 'Tanpa Konfirmasi'
-        : (meta.confirmationType || 'Stochastic Cross (9,3,3) + RSI (14)');
-      const confirmInput = document.getElementById('f-confirm-unified');
-      if (confirmInput) confirmInput.value = unifiedConfirmVal;
-      document.getElementById('f-notes').value = meta.text || '';
-
       modal.classList.remove('hidden');
-      setTimeout(refreshFormChartNow, 40);
+
+      const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Lokal';
+      setText('form-chart-tz-badge', `Zona Waktu: ${tzName}`);
+
+      const trade = tradeId ? allTrades.find((t) => String(t.id) === String(tradeId)) : null;
+      if (trade) {
+        const meta = parseTradeMeta(trade);
+        document.getElementById('f-id').value = trade.id;
+        document.getElementById('f-symbol').value = trade.symbol || '';
+        document.getElementById('f-side').value = (trade.side || 'BUY').toUpperCase();
+        document.getElementById('f-lot').value = trade.lot_size ?? 0.1;
+        document.getElementById('f-entry').value = trade.entry_price ?? '';
+        document.getElementById('f-exit').value = trade.exit_price ?? '';
+        document.getElementById('f-sl').value = meta.sl || '';
+        document.getElementById('f-tp').value = meta.tp || '';
+        document.getElementById('f-opened').value = toLocalDatetimeInputValue(trade.opened_at);
+        document.getElementById('f-closed').value = toLocalDatetimeInputValue(trade.closed_at);
+        document.getElementById('f-pnl').value = trade.pnl ?? 0;
+        document.getElementById('f-session').value = trade.session_name || 'London';
+        document.getElementById('f-discipline').value = String(getTradeDisciplineScore(trade));
+        document.getElementById('f-emotion').value = trade.emotion_tag || 'Tenang & Disiplin';
+        document.getElementById('f-trend').value = meta.trendAlign || 'With Trend';
+        document.getElementById('f-rule-status').value = isTradeOffPlan(trade) ? 'OFF_PLAN' : 'ON_PLAN';
+        document.getElementById('f-news-impact').value = meta.newsImpact || 'Normal';
+        document.getElementById('f-mae-r').value = meta.maeR !== null && !isNaN(meta.maeR) ? meta.maeR : '';
+        document.getElementById('f-mfe-r').value = meta.mfeR !== null && !isNaN(meta.mfeR) ? meta.mfeR : '';
+        document.getElementById('f-setup').value = trade.setup_tag || '';
+        document.getElementById('f-confirm-unified').value = meta.hasConfirmation === false
+          ? 'Tanpa Konfirmasi'
+          : (meta.confirmationType || 'Stochastic Cross (9,3,3) + RSI (14)');
+        document.getElementById('f-notes').value = meta.text || '';
+        setText('form-chart-status', `Mode Edit • ID ${trade.id}`);
+      } else {
+        const nowIso = new Date().toISOString();
+        document.getElementById('f-id').value = '';
+        document.getElementById('f-symbol').value = 'XAUUSD';
+        document.getElementById('f-side').value = 'BUY';
+        document.getElementById('f-lot').value = '0.10';
+        document.getElementById('f-entry').value = '2650.00';
+        document.getElementById('f-exit').value = '2662.00';
+        document.getElementById('f-sl').value = '2644.00';
+        document.getElementById('f-tp').value = '2668.00';
+        document.getElementById('f-opened').value = toLocalDatetimeInputValue(nowIso);
+        document.getElementById('f-closed').value = toLocalDatetimeInputValue(nowIso);
+        document.getElementById('f-pnl').value = '120';
+        document.getElementById('f-session').value = 'London-NY Overlap';
+        document.getElementById('f-discipline').value = '4';
+        document.getElementById('f-emotion').value = 'Tenang & Disiplin';
+        document.getElementById('f-trend').value = 'With Trend';
+        document.getElementById('f-rule-status').value = 'ON_PLAN';
+        document.getElementById('f-news-impact').value = 'Normal';
+        document.getElementById('f-mae-r').value = '';
+        document.getElementById('f-mfe-r').value = '';
+        document.getElementById('f-setup').value = 'SMC Orderblock';
+        document.getElementById('f-confirm-unified').value = 'Stochastic Cross (9,3,3) + RSI (14)';
+        document.getElementById('f-notes').value = '';
+        setText('form-chart-status', 'Transaksi Baru');
+      }
+
+      refreshIcons();
+      setTimeout(refreshFormChartNow, 60);
     }
 
     function closeTradeModal() {
       document.getElementById('trade-modal')?.classList.add('hidden');
     }
 
-    async function saveTradeForm(event) {
-      event.preventDefault();
-      try {
-        const id = document.getElementById('f-id').value;
-        const symbol = normalizeBrokerSymbol(document.getElementById('f-symbol').value || '');
-        const side = document.getElementById('f-side').value || 'BUY';
-        const lot = parseFloat(document.getElementById('f-lot').value) || 0.1;
-        const entry = parseFloat(document.getElementById('f-entry').value) || 0;
-        const exit = parseFloat(document.getElementById('f-exit').value) || 0;
-        const sl = parseFloat(document.getElementById('f-sl').value) || 0;
-        const tp = parseFloat(document.getElementById('f-tp').value) || 0;
-        const pnl = parseFloat(document.getElementById('f-pnl').value) || 0;
-        const session = document.getElementById('f-session').value || 'London';
-        const discipline = parseInt(document.getElementById('f-discipline').value, 10) || 4;
-        const emotion = document.getElementById('f-emotion').value || 'Tenang & Disiplin';
-        const trendAlign = document.getElementById('f-trend').value || 'With Trend';
-        const ruleStatus = document.getElementById('f-rule-status')?.value || 'ON_PLAN';
-        const newsImpact = document.getElementById('f-news-impact')?.value || 'Normal';
-        const rawMae = document.getElementById('f-mae-r')?.value;
-        const rawMfe = document.getElementById('f-mfe-r')?.value;
-        const maeR = rawMae !== '' && rawMae !== undefined && !isNaN(parseFloat(rawMae)) ? parseFloat(rawMae) : null;
-        const mfeR = rawMfe !== '' && rawMfe !== undefined && !isNaN(parseFloat(rawMfe)) ? parseFloat(rawMfe) : null;
-        const setup = (document.getElementById('f-setup').value || 'Manual Setup').trim();
-        const rawConfirm = (document.getElementById('f-confirm-unified')?.value || '').trim();
-        const hasConfirmation = !isUnconfirmedLabel(rawConfirm);
-        const confirmationType = hasConfirmation ? rawConfirm : 'Tanpa Konfirmasi';
-        const noteText = (document.getElementById('f-notes').value || '').trim();
-        const openedVal = document.getElementById('f-opened').value;
-        const closedVal = document.getElementById('f-closed').value;
+    async function saveTradeForm(ev) {
+      ev.preventDefault();
+      const existingId = document.getElementById('f-id')?.value;
+      const existingTrade = existingId ? allTrades.find((t) => String(t.id) === String(existingId)) : null;
+      const prevMeta = existingTrade ? parseTradeMeta(existingTrade) : {};
 
-        const existing = id ? allTrades.find((t) => String(t.id) === String(id)) : null;
-        const prevMeta = parseTradeMeta(existing);
-        // Reset riskUsd lama jika SL diubah manual agar R:R dihitung ulang dari SL yang baru
-        const slChanged = existing && Number(prevMeta.sl || 0) !== sl;
-        const updatedRiskUsd = slChanged ? 0 : (prevMeta.riskUsd || 0);
-        const notesJson = JSON.stringify({
-          ...prevMeta,
-          text: noteText,
-          sl,
-          tp,
-          riskUsd: updatedRiskUsd,
-          discipline,
-          trendAlign,
-          hasConfirmation,
-          confirmationType,
-          ruleStatus,
-          newsImpact,
-          maeR,
-          mfeR
-        });
+      const entry = parseFloat(document.getElementById('f-entry')?.value) || 0;
+      const exit = parseFloat(document.getElementById('f-exit')?.value) || 0;
+      const sl = parseFloat(document.getElementById('f-sl')?.value) || 0;
+      const tp = parseFloat(document.getElementById('f-tp')?.value) || 0;
+      const pnl = parseFloat(document.getElementById('f-pnl')?.value) || 0;
+      const discipline = parseInt(document.getElementById('f-discipline')?.value || '4', 10) || 4;
+      const ruleStatus = document.getElementById('f-rule-status')?.value || 'ON_PLAN';
+      const newsImpact = document.getElementById('f-news-impact')?.value || 'Normal';
+      const maeRaw = document.getElementById('f-mae-r')?.value;
+      const mfeRaw = document.getElementById('f-mfe-r')?.value;
+      const maeR = maeRaw !== '' && !isNaN(parseFloat(maeRaw)) ? parseFloat(maeRaw) : null;
+      const mfeR = mfeRaw !== '' && !isNaN(parseFloat(mfeRaw)) ? parseFloat(mfeRaw) : null;
 
-        const payload = {
-          id: existing ? existing.id : `local_${Date.now()}`,
-          external_ticket: existing?.external_ticket || `WEB_${Date.now()}`,
-          symbol,
-          side,
-          lot_size: lot,
-          entry_price: entry,
-          exit_price: exit,
-          pnl,
-          session_name: session,
-          setup_tag: setup,
-          emotion_tag: emotion,
-          opened_at: openedVal ? new Date(openedVal).toISOString() : new Date().toISOString(),
-          closed_at: closedVal ? new Date(closedVal).toISOString() : new Date().toISOString(),
-          notes: notesJson
-        };
+      let plannedRR = prevMeta.plannedRR || 0;
+      if (entry > 0 && sl > 0 && tp > 0 && Math.abs(entry - sl) > 0) {
+        plannedRR = Number((Math.abs(tp - entry) / Math.abs(entry - sl)).toFixed(2));
+      }
 
-        if (existing) {
-          const idx = allTrades.findIndex((t) => String(t.id) === String(id));
-          if (idx >= 0) allTrades[idx] = { ...existing, ...payload };
-        } else {
-          allTrades.unshift(payload);
+      const confirmRaw = (document.getElementById('f-confirm-unified')?.value || '').trim();
+      const isNoConfirm = !confirmRaw || /tanpa|no\s*conf|none/i.test(confirmRaw);
+
+      const metaObj = {
+        ...prevMeta,
+        text: (document.getElementById('f-notes')?.value || '').trim(),
+        sl,
+        tp,
+        plannedRR,
+        discipline,
+        ruleStatus,
+        newsImpact,
+        maeR,
+        mfeR,
+        trendAlign: document.getElementById('f-trend')?.value || 'With Trend',
+        hasConfirmation: !isNoConfirm,
+        confirmationType: isNoConfirm ? 'Tanpa Konfirmasi' : confirmRaw
+      };
+
+      const openedInput = document.getElementById('f-opened')?.value;
+      const closedInput = document.getElementById('f-closed')?.value;
+
+      const record = {
+        id: existingId || `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        symbol: (document.getElementById('f-symbol')?.value || 'XAUUSD').toUpperCase().trim(),
+        side: document.getElementById('f-side')?.value || 'BUY',
+        lot_size: parseFloat(document.getElementById('f-lot')?.value) || 0.1,
+        entry_price: entry,
+        exit_price: exit,
+        pnl,
+        session_name: document.getElementById('f-session')?.value || 'London',
+        emotion_tag: document.getElementById('f-emotion')?.value || 'Tenang & Disiplin',
+        setup_tag: (document.getElementById('f-setup')?.value || 'Manual Entry').trim(),
+        opened_at: openedInput ? new Date(openedInput).toISOString() : new Date().toISOString(),
+        closed_at: closedInput ? new Date(closedInput).toISOString() : new Date().toISOString(),
+        notes: JSON.stringify(metaObj)
+      };
+
+      if (existingTrade) {
+        allTrades = allTrades.map((t) => (String(t.id) === String(existingId) ? { ...t, ...record } : t));
+      } else {
+        allTrades.unshift(record);
+      }
+
+      saveLocalTrades();
+      closeTradeModal();
+      applyFilters();
+      showToast(existingId ? 'Transaksi berhasil diperbarui.' : 'Transaksi baru berhasil disimpan.');
+
+      if (sbClient && currentUser) {
+        try {
+          const payload = { ...record, user_id: currentUser.id };
+          const { error } = await sbClient.from('trades').upsert(payload, { onConflict: 'id' });
+          if (error) showToast(`Tersimpan lokal (Cloud: ${error.message})`, true);
+        } catch (err) {
+          showToast('Tersimpan lokal (Cloud offline)', true);
         }
-
-        saveLocalTrades();
-        closeTradeModal();
-        applyFilters();
-        showToast('Transaksi berhasil disimpan!');
-
-        if (sbClient && currentUser) {
-          const cloudRow = { ...payload, user_id: currentUser.id };
-          if (String(cloudRow.id).startsWith('local_')) delete cloudRow.id;
-          await sbClient.from('trades').upsert(cloudRow, { onConflict: 'external_ticket' });
-        }
-      } catch (e) {
-        showToast(`Gagal menyimpan transaksi: ${e.message || e}`, true);
       }
     }
 
-    async function deleteTrade(tradeId) {
-      const target = allTrades.find((t) => String(t.id) === String(tradeId));
-      if (!target) return;
-      allTrades = allTrades.filter((t) => String(t.id) !== String(tradeId));
+    async function deleteTrade(id) {
+      allTrades = allTrades.filter((t) => String(t.id) !== String(id));
       saveLocalTrades();
       applyFilters();
       showToast('Transaksi dihapus.');
 
-      if (sbClient && currentUser && target.external_ticket) {
+      if (sbClient && currentUser) {
         try {
-          await sbClient.from('trades').delete().eq('user_id', currentUser.id).eq('external_ticket', target.external_ticket);
+          await sbClient.from('trades').delete().eq('id', id).eq('user_id', currentUser.id);
         } catch (e) {}
       }
     }
@@ -3978,18 +4057,27 @@
       const trade = allTrades.find((t) => String(t.id) === String(tradeId));
       if (!trade) return;
       activeReplayTrade = trade;
-      const meta = parseTradeMeta(trade);
-      const disc = getTradeDisciplineScore(trade);
-      const pnl = Number(trade.pnl) || 0;
-      const confirmSummary = meta.hasConfirmation === false
-        ? 'Tanpa Konfirmasi'
-        : `Ada (${meta.confirmationType || 'Terkonfirmasi'})`;
-      const feedBadge = is24HourCfdIndex(trade.symbol) ? ' [24H CFD]' : '';
+      stopReplayPlayback();
 
-      setText('replay-title', `${trade.symbol}${feedBadge} (${trade.side}) • ${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}`);
-      setText('replay-subtitle', `Open: ${formatLocalDateTime(trade.opened_at)} | Close: ${formatLocalDateTime(trade.closed_at)} | Disiplin: ${disc}/5`);
-      setText('replay-notes-box', `${meta.text || 'Belum ada catatan alasan entry.'}\n\n[Konfirmasi: ${confirmSummary} • Disiplin: ${disc}/5 • Arah Tren: ${meta.trendAlign || 'With Trend'} • Psikologi: ${trade.emotion_tag || '-'}]`);
-      setText('replay-coord-string', `TVCOORD|${trade.symbol}|${trade.side}|E:${trade.entry_price}|X:${trade.exit_price}|SL:${meta.sl || 0}|TP:${meta.tp || 0}|D:${disc}`);
+      const modal = document.getElementById('replay-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+
+      const meta = parseTradeMeta(trade);
+      const rMult = getTradeRMultiple(trade);
+      setText('replay-title', `${trade.symbol} • ${trade.side} • PnL ${formatMoney(trade.pnl)} (${rMult >= 0 ? '+' : ''}${rMult.toFixed(2)}R)`);
+      setText('replay-subtitle', `Open: ${formatLocalDateTime(trade.opened_at)} | Close: ${formatLocalDateTime(trade.closed_at)} | Disiplin: ${getTradeDisciplineScore(trade)}/5`);
+      setText('replay-notes-box', meta.text || 'Tidak ada catatan khusus.');
+      setText('replay-coord-string', JSON.stringify({
+        id: trade.id,
+        symbol: trade.symbol,
+        entry: trade.entry_price,
+        exit: trade.exit_price,
+        sl: meta.sl,
+        tp: meta.tp,
+        opened_at: trade.opened_at,
+        closed_at: trade.closed_at
+      }));
 
       const editBtn = document.getElementById('replay-edit-btn');
       if (editBtn) {
@@ -3999,18 +4087,73 @@
         };
       }
 
-      document.getElementById('replay-modal')?.classList.remove('hidden');
-      setTimeout(() => renderTradeChartIntoContainer('tv-replay-container', trade, replayChartTf), 40);
+      refreshIcons();
+      setTimeout(() => renderTradeChartIntoContainer('tv-replay-container', trade, replayChartTf), 60);
     }
 
     function closeReplayModal() {
       stopReplayPlayback();
       document.getElementById('replay-modal')?.classList.add('hidden');
+      activeReplayTrade = null;
+    }
+
+    // ==================== SUPABASE CLOUD SYNC & MANAJEMEN DATA ====================
+    function updateCloudBadgeUi() {
+      const dot = document.getElementById('cloud-status-dot');
+      const mobileDot = document.getElementById('cloud-status-dot-mobile');
+      const txt = document.getElementById('cloud-status-text');
+      const loggedOut = document.getElementById('cloud-auth-logged-out');
+      const loggedIn = document.getElementById('cloud-auth-logged-in');
+
+      if (currentUser) {
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        if (mobileDot) mobileDot.className = 'sm:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-[#1b2230]';
+        if (txt) txt.textContent = 'Cloud Synced';
+        if (loggedOut) loggedOut.classList.add('hidden');
+        if (loggedIn) loggedIn.classList.remove('hidden');
+        setText('sb-user-email', currentUser.email || '-');
+        setText('sb-user-uid', currentUser.id || '-');
+      } else {
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        if (mobileDot) mobileDot.className = 'sm:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-1 ring-[#1b2230]';
+        if (txt) txt.textContent = 'Local Mode';
+        if (loggedOut) loggedOut.classList.remove('hidden');
+        if (loggedIn) loggedIn.classList.add('hidden');
+      }
+    }
+
+    async function initSupabaseSafe() {
+      if (!window.supabase || !window.supabase.createClient) {
+        updateCloudBadgeUi();
+        return;
+      }
+      try {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const { data } = await sbClient.auth.getSession();
+        currentUser = data?.session?.user || null;
+        updateCloudBadgeUi();
+        if (currentUser) {
+          await pullTradesFromCloud(false);
+        }
+        sbClient.auth.onAuthStateChange((_event, session) => {
+          currentUser = session?.user || null;
+          updateCloudBadgeUi();
+        });
+      } catch (e) {
+        updateCloudBadgeUi();
+      }
     }
 
     function openCloudModal() {
       toggleDeleteDbConfirm(false);
+      updateCloudBadgeUi();
       document.getElementById('cloud-modal')?.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeCloudModal() {
+      toggleDeleteDbConfirm(false);
+      document.getElementById('cloud-modal')?.classList.add('hidden');
     }
 
     function openLocalClearModal() {
@@ -4018,152 +4161,130 @@
       toggleDeleteDbConfirm(true, 'LOCAL_ONLY');
     }
 
-    function closeCloudModal() {
-      document.getElementById('cloud-modal')?.classList.add('hidden');
-    }
-
-    function setLoggedInUser(user) {
-      currentUser = user;
-      const outBox = document.getElementById('cloud-auth-logged-out');
-      const inBox = document.getElementById('cloud-auth-logged-in');
-      const dot = document.getElementById('cloud-status-dot');
-      const dotMobile = document.getElementById('cloud-status-dot-mobile');
-      const txt = document.getElementById('cloud-status-text');
-
-      if (user) {
-        outBox?.classList.add('hidden');
-        inBox?.classList.remove('hidden');
-        setText('sb-user-email', user.email || '-');
-        setText('sb-user-uid', user.id || '-');
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-teal-400';
-        if (dotMobile) dotMobile.className = 'sm:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-teal-400 ring-1 ring-[#1b2230]';
-        if (txt) txt.textContent = 'Cloud Connected';
-      } else {
-        outBox?.classList.remove('hidden');
-        inBox?.classList.add('hidden');
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-        if (dotMobile) dotMobile.className = 'sm:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-1 ring-[#1b2230]';
-        if (txt) txt.textContent = 'Local Mode';
-      }
-    }
-
-    async function initSupabase() {
-      if (typeof window.supabase === 'undefined') return;
-      try {
-        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        const { data } = await sbClient.auth.getSession();
-        if (data?.session?.user) {
-          setLoggedInUser(data.session.user);
-          pullTradesFromCloud(false);
-        }
-      } catch (e) {
-        console.warn('Supabase init warning:', e);
-      }
-    }
-
     async function supabaseSignIn() {
-      if (!sbClient) return showToast('Koneksi Supabase belum siap.', true);
+      if (!sbClient) return showToast('Client Supabase belum siap.', true);
       const email = (document.getElementById('sb-email')?.value || '').trim();
       const password = document.getElementById('sb-password')?.value || '';
-      if (!email || !password) return showToast('Isi email dan password terlebih dahulu.', true);
+      if (!email || !password) return showToast('Isi email dan password.', true);
 
       const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
       if (error) return showToast(`Login gagal: ${error.message}`, true);
-      setLoggedInUser(data.user);
-      showToast('Berhasil login ke Supabase Cloud!');
+      currentUser = data?.user || null;
+      updateCloudBadgeUi();
+      showToast('Berhasil login ke Cloud.');
       await pullTradesFromCloud(true);
     }
 
     async function supabaseSignUp() {
-      if (!sbClient) return showToast('Koneksi Supabase belum siap.', true);
+      if (!sbClient) return showToast('Client Supabase belum siap.', true);
       const email = (document.getElementById('sb-email')?.value || '').trim();
       const password = document.getElementById('sb-password')?.value || '';
-      if (!email || password.length < 6) return showToast('Email wajib diisi & password minimal 6 karakter.', true);
+      if (!email || !password) return showToast('Isi email dan password.', true);
 
-      const { data, error } = await sbClient.auth.signUp({ email, password });
+      const { error } = await sbClient.auth.signUp({ email, password });
       if (error) return showToast(`Daftar gagal: ${error.message}`, true);
-      if (data?.user) setLoggedInUser(data.user);
-      showToast('Akun terdaftar! Cek email verifikasi jika diperlukan.');
+      showToast('Pendaftaran berhasil. Cek email verifikasi jika diperlukan.');
     }
 
     async function supabaseSignOut() {
-      if (sbClient) await sbClient.auth.signOut();
-      setLoggedInUser(null);
-      showToast('Berhasil logout dari Cloud.');
+      if (!sbClient) return;
+      await sbClient.auth.signOut();
+      currentUser = null;
+      updateCloudBadgeUi();
+      showToast('Logout berhasil.');
     }
 
-    async function pullTradesFromCloud(notify = true) {
-      if (!sbClient || !currentUser) return;
+    async function pullTradesFromCloud(showMsg = true) {
+      if (!sbClient || !currentUser) {
+        if (showMsg) showToast('Login Cloud terlebih dahulu.', true);
+        return;
+      }
       try {
-        const pageSize = 1000;
-        let from = 0;
-        let allRows = [];
+        const { data, error } = await sbClient
+          .from('trades')
+          .select('*')
+          .eq('user_id', currentUser.id)
+          .order('closed_at', { ascending: false })
+          .limit(2000);
+        if (error) throw error;
+        if (Array.isArray(data)) {
+          const mergedMap = new Map();
+          allTrades.forEach((t) => mergedMap.set(String(t.id), t));
+          data.forEach((cloudRow) => {
+            const localRow = mergedMap.get(String(cloudRow.id));
+            if (!localRow) {
+              mergedMap.set(String(cloudRow.id), cloudRow);
+            } else {
+              const localMeta = parseTradeMeta(localRow);
+              const cloudMeta = parseTradeMeta(cloudRow);
+              const mergedMeta = {
+                ...cloudMeta,
+                sl: localMeta.sl || cloudMeta.sl,
+                tp: localMeta.tp || cloudMeta.tp,
+                riskUsd: localMeta.riskUsd || cloudMeta.riskUsd,
+                plannedRR: localMeta.plannedRR || cloudMeta.plannedRR,
+                text: localMeta.text || cloudMeta.text,
+                discipline: localMeta.discipline ?? cloudMeta.discipline,
+                trendAlign: localMeta.trendAlign || cloudMeta.trendAlign,
+                hasConfirmation: localMeta.hasConfirmation !== undefined ? localMeta.hasConfirmation : cloudMeta.hasConfirmation,
+                confirmationType: localMeta.confirmationType || cloudMeta.confirmationType,
+                ruleStatus: localMeta.ruleStatus || cloudMeta.ruleStatus,
+                newsImpact: localMeta.newsImpact || cloudMeta.newsImpact,
+                maeR: localMeta.maeR !== null ? localMeta.maeR : cloudMeta.maeR,
+                mfeR: localMeta.mfeR !== null ? localMeta.mfeR : cloudMeta.mfeR
+              };
+              mergedMap.set(String(cloudRow.id), {
+                ...cloudRow,
+                setup_tag: (localRow.setup_tag && localRow.setup_tag !== 'MT5 Sync') ? localRow.setup_tag : (cloudRow.setup_tag || localRow.setup_tag),
+                emotion_tag: (localRow.emotion_tag && localRow.emotion_tag !== 'Netral') ? localRow.emotion_tag : (cloudRow.emotion_tag || localRow.emotion_tag),
+                notes: JSON.stringify(mergedMeta)
+              });
+            }
+          });
+          allTrades = Array.from(mergedMap.values()).sort((a, b) => new Date(b.closed_at || b.opened_at) - new Date(a.closed_at || a.opened_at));
 
-        while (true) {
-          const { data, error } = await sbClient
-            .from('trades')
-            .select('*')
-            .eq('user_id', currentUser.id)
-            .order('closed_at', { ascending: false })
-            .range(from, from + pageSize - 1);
-
-          if (error) throw error;
-          if (!data || !data.length) break;
-          allRows = allRows.concat(data);
-          if (data.length < pageSize) break;
-          from += pageSize;
-        }
-
-        const metaRow = allRows.find((r) => r.external_ticket === 'MT5_ACCOUNT_META' || r.side === 'META');
-        if (metaRow) {
-          const metaObj = parseTradeMeta(metaRow);
-          const bal = Number(metaObj.currentBalance || metaRow.exit_price || 0);
-          if (bal > 0) {
-            mt5ActualBalance = bal;
-            localStorage.setItem(STORAGE_KEY_MT5_BAL, String(bal));
+          let detectedMt5Bal = 0;
+          data.forEach((row) => {
+            const m = parseTradeMeta(row);
+            if (m.currentBalance > 0 && !detectedMt5Bal) {
+              detectedMt5Bal = Number(m.currentBalance);
+            }
+          });
+          if (detectedMt5Bal > 0) {
+            mt5ActualBalance = detectedMt5Bal;
+            try {
+              localStorage.setItem(STORAGE_KEY_MT5_BAL, String(mt5ActualBalance));
+            } catch (e) {}
+            const totalAllPnl = allTrades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
+            if (!manualStartingOverride) {
+              startingBalance = Math.max(0, Number((mt5ActualBalance - totalAllPnl).toFixed(2)));
+              const balInput = document.getElementById('starting-balance-input');
+              if (balInput) balInput.value = startingBalance;
+              try {
+                localStorage.setItem(STORAGE_KEY_BALANCE, String(startingBalance));
+              } catch (e) {}
+            }
           }
+
+          saveLocalTrades();
+          applyFilters();
+          if (showMsg) showToast(`Berhasil menarik ${data.length} transaksi dari Cloud.`);
         }
-
-        const tradeRows = allRows.filter((r) => r.external_ticket !== 'MT5_ACCOUNT_META' && r.side !== 'META');
-        const mapByKey = new Map();
-        allTrades.forEach((t) => {
-          const cleanSym = normalizeBrokerSymbol(t.symbol);
-          mapByKey.set(t.external_ticket || String(t.id), { ...t, symbol: cleanSym });
-        });
-        tradeRows.forEach((r) => {
-          const cleanSym = normalizeBrokerSymbol(r.symbol);
-          mapByKey.set(r.external_ticket || String(r.id), { ...r, symbol: cleanSym });
-        });
-
-        allTrades = Array.from(mapByKey.values()).sort(
-          (a, b) => new Date(b.closed_at || b.opened_at) - new Date(a.closed_at || a.opened_at)
-        );
-        saveLocalTrades();
-        applyFilters();
-        if (notify) showToast(`Sinkronisasi selesai (${tradeRows.length} transaksi dari Cloud).`);
-      } catch (e) {
-        if (notify) showToast(`Gagal tarik Cloud: ${e.message || e}`, true);
+      } catch (err) {
+        if (showMsg) showToast(`Gagal tarik Cloud: ${err.message}`, true);
       }
     }
 
     async function pushAllLocalToCloud() {
-      if (!sbClient || !currentUser) return showToast('Silakan login Cloud terlebih dahulu.', true);
-      if (!allTrades.length) return showToast('Tidak ada data lokal untuk dikirim.');
-
+      if (!sbClient || !currentUser) return showToast('Login Cloud terlebih dahulu.', true);
+      if (!allTrades.length) return showToast('Tidak ada transaksi lokal untuk dikirim.', true);
       try {
-        const chunkSize = 200;
-        for (let i = 0; i < allTrades.length; i += chunkSize) {
-          const batch = allTrades.slice(i, i + chunkSize).map((t) => {
-            const copy = { ...t, user_id: currentUser.id };
-            if (String(copy.id).startsWith('local_')) delete copy.id;
-            return copy;
-          });
-          const { error } = await sbClient.from('trades').upsert(batch, { onConflict: 'external_ticket' });
-          if (error) throw error;
-        }
-        showToast(`Berhasil mengirim ${allTrades.length} transaksi ke Cloud!`);
-      } catch (e) {
-        showToast(`Gagal kirim ke Cloud: ${e.message || e}`, true);
+        const rows = allTrades.map((t) => ({ ...t, user_id: currentUser.id }));
+        const { error } = await sbClient.from('trades').upsert(rows, { onConflict: 'id' });
+        if (error) throw error;
+        showToast(`${rows.length} transaksi berhasil dikirim ke Cloud.`);
+      } catch (err) {
+        showToast(`Gagal kirim ke Cloud: ${err.message}`, true);
       }
     }
 
@@ -4172,388 +4293,280 @@
       const box = document.getElementById('delete-db-confirm-box');
       const btns = document.getElementById('delete-db-buttons');
       const txt = document.getElementById('delete-db-confirm-text');
-      if (!box || !btns) return;
-
-      if (show) {
-        if (txt) {
-          if (mode === 'LOCAL_ONLY') {
-            txt.textContent = 'Yakin ingin menghapus data riwayat & cache yang tersimpan secara LOKAL di perangkat/browser ini saja? Data Anda di Cloud Supabase tetap aman dan bisa ditarik kembali kapan saja.';
-          } else if (mode === 'OLD_1Y') {
-            txt.textContent = 'Yakin ingin menghapus transaksi yang berusia lebih dari 1 tahun (365 hari) di perangkat lokal maupun Cloud?';
-          } else {
-            txt.textContent = 'Yakin ingin menghapus SELURUH database transaksi di perangkat lokal maupun Cloud? Tindakan ini tidak dapat dibatalkan.';
-          }
+      if (box) box.classList.toggle('hidden', !show);
+      if (btns) btns.classList.toggle('hidden', show);
+      if (txt) {
+        if (mode === 'LOCAL_ONLY') {
+          txt.textContent = 'Hapus cache transaksi & saldo lokal di perangkat ini saja? Data di Cloud Supabase tetap aman dan bisa ditarik kembali kapan saja.';
+        } else if (mode === 'OLD_1Y') {
+          txt.textContent = 'Yakin ingin menghapus seluruh transaksi yang lebih tua dari 1 tahun?';
+        } else {
+          txt.textContent = 'Yakin ingin menghapus SEMUA transaksi di lokal maupun Cloud? Tindakan ini tidak dapat dibatalkan.';
         }
-        box.classList.remove('hidden');
-        btns.classList.add('hidden');
-      } else {
-        box.classList.add('hidden');
-        btns.classList.remove('hidden');
       }
     }
 
     async function executeDatabaseWipe() {
-      try {
-        if (pendingDeleteMode === 'LOCAL_ONLY') {
-          allTrades = [];
-          mt5ActualBalance = 0;
-          marketCandleCache.clear();
-          try {
-            localStorage.removeItem(STORAGE_KEY_TRADES);
-            localStorage.removeItem(STORAGE_KEY_MT5_BAL);
-          } catch (e) {}
-          showToast('Data riwayat lokal di perangkat ini berhasil dihapus (Cloud tetap aman).');
-        } else if (pendingDeleteMode === 'OLD_1Y') {
-          const cutoffIso = new Date(Date.now() - 365 * 86400000).toISOString();
-          const cutoffMs = new Date(cutoffIso).getTime();
-          const beforeCount = allTrades.length;
-          allTrades = allTrades.filter((t) => new Date(t.closed_at || t.opened_at).getTime() >= cutoffMs);
-          saveLocalTrades();
+      const mode = pendingDeleteMode;
+      toggleDeleteDbConfirm(false);
 
-          if (sbClient && currentUser) {
-            await sbClient
-              .from('trades')
-              .delete()
-              .eq('user_id', currentUser.id)
-              .neq('external_ticket', 'MT5_ACCOUNT_META')
-              .lt('closed_at', cutoffIso);
-          }
-          showToast(`${beforeCount - allTrades.length} transaksi > 1 tahun berhasil dihapus.`);
-        } else {
-          allTrades = [];
-          saveLocalTrades();
-          if (sbClient && currentUser) {
-            await sbClient
-              .from('trades')
-              .delete()
-              .eq('user_id', currentUser.id)
-              .neq('external_ticket', 'MT5_ACCOUNT_META');
-          }
-          showToast('Seluruh database transaksi berhasil dikosongkan.');
-        }
-
-        toggleDeleteDbConfirm(false);
+      if (mode === 'LOCAL_ONLY') {
+        allTrades = [];
+        mt5ActualBalance = 0;
+        marketCandleCache.clear();
+        try {
+          localStorage.removeItem(STORAGE_KEY_TRADES);
+          localStorage.removeItem(STORAGE_KEY_MT5_BAL);
+        } catch (e) {}
         applyFilters();
-      } catch (e) {
-        showToast(`Gagal menghapus data: ${e.message || e}`, true);
+        showToast('Cache lokal di perangkat ini telah dibersihkan. Data Cloud tetap aman.');
+        return;
       }
+
+      if (mode === 'OLD_1Y') {
+        const oneYearAgo = Date.now() - 365 * 86400000;
+        const kept = allTrades.filter((t) => {
+          const ms = new Date(t.closed_at || t.opened_at).getTime();
+          return isNaN(ms) || ms >= oneYearAgo;
+        });
+        const removedCount = allTrades.length - kept.length;
+        allTrades = kept;
+        saveLocalTrades();
+        applyFilters();
+
+        if (sbClient && currentUser) {
+          try {
+            const isoCutoff = new Date(oneYearAgo).toISOString();
+            await sbClient.from('trades').delete().eq('user_id', currentUser.id).lt('closed_at', isoCutoff);
+          } catch (e) {}
+        }
+        showToast(`${removedCount} transaksi lama (> 1 tahun) dihapus.`);
+        return;
+      }
+
+      allTrades = [];
+      mt5ActualBalance = 0;
+      marketCandleCache.clear();
+      saveLocalTrades();
+      try {
+        localStorage.removeItem(STORAGE_KEY_MT5_BAL);
+      } catch (e) {}
+      applyFilters();
+
+      if (sbClient && currentUser) {
+        try {
+          await sbClient.from('trades').delete().eq('user_id', currentUser.id);
+        } catch (e) {}
+      }
+      showToast('Semua data transaksi telah dihapus.');
     }
 
-    // ==================== IMPORT / EXPORT CSV & DEMO ====================
+    // ==================== IMPORT & EXPORT CSV ====================
     function openImportModal() {
       document.getElementById('import-modal')?.classList.remove('hidden');
+      refreshIcons();
     }
 
     function closeImportModal() {
       document.getElementById('import-modal')?.classList.add('hidden');
     }
 
-    function exportCSV() {
-      const list = getFilteredTrades();
-      if (!list.length) return showToast('Tidak ada data untuk diexport.', true);
-      const headers = ['Symbol', 'Side', 'Lot', 'Entry', 'Exit', 'PnL', 'Session', 'Setup', 'Emotion', 'Discipline', 'OpenedAt', 'ClosedAt'];
-      const rows = list.map((t) => [
-        t.symbol, t.side, t.lot_size, t.entry_price, t.exit_price, t.pnl,
-        `"${(t.session_name || '').replace(/"/g, '""')}"`,
-        `"${(t.setup_tag || '').replace(/"/g, '""')}"`,
-        `"${(t.emotion_tag || '').replace(/"/g, '""')}"`,
-        getTradeDisciplineScore(t),
-        t.opened_at, t.closed_at
-      ].join(','));
-
-      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `TradeJurnal_Export_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function exportSupabaseCSV() {
-      const list = getFilteredTrades();
-      if (!list.length) return showToast('Tidak ada data untuk diexport.', true);
-
-      const userId = currentUser?.id || (document.getElementById('sb-user-uid')?.textContent || '').trim();
-      const validUserId = userId && userId !== '-' ? userId : '';
-
-      const escapeCsvCell = (val) => {
-        if (val === null || val === undefined) return '';
-        const str = String(val);
-        if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
-          return `"${str.replace(/"/g, '""')}"`;
-        }
-        return str;
-      };
-
-      const headers = [
-        'user_id',
-        'external_ticket',
-        'symbol',
-        'side',
-        'lot_size',
-        'entry_price',
-        'exit_price',
-        'pnl',
-        'session_name',
-        'setup_tag',
-        'emotion_tag',
-        'opened_at',
-        'closed_at',
-        'notes'
-      ];
-
-      const rows = list.map((t, idx) => {
-        const meta = parseTradeMeta(t);
-        const notesJson = JSON.stringify({
-          ...meta,
-          discipline: getTradeDisciplineScore(t)
-        });
-        const ticket = t.external_ticket || `EXPORT_${Date.now()}_${idx}`;
-        const openedIso = t.opened_at ? new Date(t.opened_at).toISOString() : new Date().toISOString();
-        const closedIso = t.closed_at ? new Date(t.closed_at).toISOString() : openedIso;
-
-        return [
-          escapeCsvCell(t.user_id || validUserId),
-          escapeCsvCell(ticket),
-          escapeCsvCell((t.symbol || '').toUpperCase()),
-          escapeCsvCell((t.side || 'BUY').toUpperCase()),
-          escapeCsvCell(Number(t.lot_size) || 0),
-          escapeCsvCell(Number(t.entry_price) || 0),
-          escapeCsvCell(Number(t.exit_price) || 0),
-          escapeCsvCell(Number(t.pnl) || 0),
-          escapeCsvCell(t.session_name || ''),
-          escapeCsvCell(t.setup_tag || ''),
-          escapeCsvCell(t.emotion_tag || ''),
-          escapeCsvCell(openedIso),
-          escapeCsvCell(closedIso),
-          escapeCsvCell(notesJson)
-        ].join(',');
-      });
-
-      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Supabase_Trades_Import_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-
-      if (!validUserId) {
-        showToast('CSV Supabase diunduh. Catatan: Login Cloud dulu sebelum export agar kolom user_id terisi otomatis!');
-      } else {
-        showToast(`CSV siap upload ke Supabase (${list.length} baris) berhasil diunduh!`);
-      }
-    }
-
-    function handleCsvFileUpload(event) {
-      const file = event.target.files?.[0];
+    function handleCsvFileUpload(ev) {
+      const file = ev.target?.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        const lines = String(e.target?.result || '').split(/\r?\n/).filter(Boolean);
+        const text = String(e.target?.result || '');
+        const lines = text.split(/\r?\n/).filter((l) => l.trim());
         if (lines.length < 2) return showToast('File CSV kosong atau tidak valid.', true);
-        let imported = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].split(',').map((c) => c.replace(/^"|"$/g, '').trim());
-          if (cols.length < 6) continue;
-          allTrades.unshift({
-            id: `local_${Date.now()}_${i}`,
-            external_ticket: `CSV_${Date.now()}_${i}`,
-            symbol: normalizeBrokerSymbol(cols[0] || 'XAUUSD'),
-            side: (cols[1] || 'BUY').toUpperCase(),
-            lot_size: parseFloat(cols[2]) || 0.1,
-            entry_price: parseFloat(cols[3]) || 0,
-            exit_price: parseFloat(cols[4]) || 0,
-            pnl: parseFloat(cols[5]) || 0,
-            session_name: cols[6] || 'London',
-            setup_tag: cols[7] || 'CSV Import',
-            emotion_tag: cols[8] || 'Tenang & Disiplin',
-            opened_at: cols[10] || cols[9] || new Date().toISOString(),
-            closed_at: cols[11] || cols[10] || new Date().toISOString(),
-            notes: JSON.stringify({ text: 'Imported via CSV', discipline: parseInt(cols[9], 10) || 4 })
+
+        const sep = lines[0].includes(';') ? ';' : ',';
+        const headers = lines[0].split(sep).map((h) => h.trim().toLowerCase().replace(/[^a-z0-9_]/g, ''));
+        const idxOf = (names) => headers.findIndex((h) => names.includes(h));
+
+        const iSym = idxOf(['symbol', 'pair', 'item', 'aset']);
+        const iSide = idxOf(['side', 'type', 'direction', 'arah']);
+        const iLot = idxOf(['lot', 'lot_size', 'volume', 'lots']);
+        const iEntry = idxOf(['entry', 'entry_price', 'open_price', 'price']);
+        const iExit = idxOf(['exit', 'exit_price', 'close_price']);
+        const iSl = idxOf(['sl', 'stop_loss', 'stoploss']);
+        const iTp = idxOf(['tp', 'take_profit', 'takeprofit']);
+        const iPnl = idxOf(['pnl', 'profit', 'net_pnl', 'netpnl']);
+        const iOpen = idxOf(['opened_at', 'open_time', 'opentime', 'waktu_open']);
+        const iClose = idxOf(['closed_at', 'close_time', 'closetime', 'waktu_close', 'time']);
+        const iSetup = idxOf(['setup', 'setup_tag', 'metode', 'strategy']);
+        const iSession = idxOf(['session', 'session_name', 'sesi']);
+        const iEmo = idxOf(['emotion', 'emotion_tag', 'emosi', 'psikologi']);
+        const iNotes = idxOf(['notes', 'catatan', 'alasan', 'comment']);
+
+        const imported = [];
+        for (let r = 1; r < lines.length; r++) {
+          const cols = lines[r].split(sep).map((c) => c.trim().replace(/^"|"$/g, ''));
+          if (!cols.length || cols.every((c) => !c)) continue;
+          const pnlVal = parseFloat((iPnl >= 0 ? cols[iPnl] : '0').replace(/[^0-9.-]/g, ''));
+          if (isNaN(pnlVal)) continue;
+
+          const symVal = (iSym >= 0 && cols[iSym] ? cols[iSym] : 'XAUUSD').toUpperCase();
+          const rawSide = (iSide >= 0 && cols[iSide] ? cols[iSide] : 'BUY').toUpperCase();
+          const sideVal = rawSide.includes('SELL') ? 'SELL' : 'BUY';
+          const slVal = iSl >= 0 ? parseFloat(cols[iSl]) || 0 : 0;
+          const tpVal = iTp >= 0 ? parseFloat(cols[iTp]) || 0 : 0;
+          const noteTxt = iNotes >= 0 ? cols[iNotes] : '';
+
+          imported.push({
+            id: `csv_${Date.now()}_${r}_${Math.random().toString(36).slice(2, 5)}`,
+            symbol: symVal,
+            side: sideVal,
+            lot_size: iLot >= 0 ? parseFloat(cols[iLot]) || 0.1 : 0.1,
+            entry_price: iEntry >= 0 ? parseFloat(cols[iEntry]) || 0 : 0,
+            exit_price: iExit >= 0 ? parseFloat(cols[iExit]) || 0 : 0,
+            pnl: pnlVal,
+            session_name: (iSession >= 0 && cols[iSession]) || 'London',
+            emotion_tag: (iEmo >= 0 && cols[iEmo]) || 'Tenang & Disiplin',
+            setup_tag: (iSetup >= 0 && cols[iSetup]) || 'CSV Import',
+            opened_at: (iOpen >= 0 && cols[iOpen]) ? new Date(cols[iOpen]).toISOString() : new Date().toISOString(),
+            closed_at: (iClose >= 0 && cols[iClose]) ? new Date(cols[iClose]).toISOString() : new Date().toISOString(),
+            notes: JSON.stringify({ text: noteTxt, sl: slVal, tp: tpVal, discipline: 4, ruleStatus: 'ON_PLAN', newsImpact: 'Normal' })
           });
-          imported++;
         }
+
+        if (!imported.length) return showToast('Tidak ada baris transaksi valid ditemukan di CSV.', true);
+        allTrades = [...imported, ...allTrades];
         saveLocalTrades();
         closeImportModal();
         applyFilters();
-        showToast(`Berhasil mengimpor ${imported} transaksi dari CSV!`);
+        showToast(`Berhasil mengimpor ${imported.length} transaksi.`);
       };
       reader.readAsText(file);
     }
 
     function loadDemoSampleTrades() {
-      const pairs = ['USTEC', 'US500', 'US30', 'XAUUSD', 'EURUSD'];
-      const setups = ['SMC Orderblock', 'Breakout H1', 'RSI Divergence', 'Pullback EMA'];
-      const sessions = ['Asia', 'London', 'London-NY Overlap', 'New York'];
-      const emotions = ['Tenang & Disiplin', 'Percaya Diri', 'Ragu-ragu', 'FOMO'];
+      const now = Date.now();
+      const samples = [
+        { sym: 'XAUUSD', side: 'BUY', pnl: 185, r: 1.85, setup: 'SMC Orderblock', ses: 'London-NY Overlap', emo: 'Tenang & Disiplin', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.25, mfe: 2.1, entry: 2648.5, exit: 2657.75, sl: 2643.5, tp: 2660.0 },
+        { sym: 'EURUSD', side: 'SELL', pnl: -95, r: -1.0, setup: 'Breakout H1', ses: 'London', emo: 'FOMO', disc: 2, rule: 'OFF_PLAN', news: 'High Impact News', mae: 1.0, mfe: 0.4, entry: 1.0865, exit: 1.0884, sl: 1.0884, tp: 1.0825 },
+        { sym: 'GBPUSD', side: 'BUY', pnl: 140, r: 1.4, setup: 'Pullback EMA', ses: 'London', emo: 'Tenang & Disiplin', disc: 4, rule: 'ON_PLAN', news: 'Normal', mae: 0.35, mfe: 1.9, entry: 1.2710, exit: 1.2766, sl: 1.2670, tp: 1.2800 },
+        { sym: 'USTEC', side: 'BUY', pnl: 240, r: 2.0, setup: 'Supply & Demand', ses: 'New York', emo: 'Percaya Diri', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.20, mfe: 2.6, entry: 21120, exit: 21240, sl: 21060, tp: 21260 },
+        { sym: 'USDJPY', side: 'SELL', pnl: -110, r: -1.1, setup: 'RSI Divergence', ses: 'Asia', emo: 'Revenge', disc: 1, rule: 'OFF_PLAN', news: 'Normal', mae: 1.1, mfe: 0.2, entry: 153.80, exit: 154.24, sl: 154.20, tp: 153.00 },
+        { sym: 'XAUUSD', side: 'BUY', pnl: 210, r: 2.1, setup: 'SMC Orderblock', ses: 'London-NY Overlap', emo: 'Tenang & Disiplin', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.15, mfe: 2.4, entry: 2652.0, exit: 2662.5, sl: 2647.0, tp: 2665.0 },
+        { sym: 'EURUSD', side: 'BUY', pnl: 88, r: 0.9, setup: 'Pullback EMA', ses: 'London', emo: 'Tenang & Disiplin', disc: 4, rule: 'ON_PLAN', news: 'Normal', mae: 0.45, mfe: 1.6, entry: 1.0840, exit: 1.0875, sl: 1.0800, tp: 1.0920 },
+        { sym: 'USTEC', side: 'SELL', pnl: -120, r: -1.0, setup: 'Breakout H1', ses: 'New York', emo: 'Ragu-ragu', disc: 3, rule: 'ON_PLAN', news: 'High Impact News', mae: 1.0, mfe: 0.5, entry: 21250, exit: 21310, sl: 21310, tp: 21130 },
+        { sym: 'GBPUSD', side: 'SELL', pnl: 165, r: 1.65, setup: 'Supply & Demand', ses: 'London-NY Overlap', emo: 'Tenang & Disiplin', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.30, mfe: 2.2, entry: 1.2780, exit: 1.2714, sl: 1.2820, tp: 1.2680 },
+        { sym: 'XAUUSD', side: 'SELL', pnl: -100, r: -1.0, setup: 'RSI Divergence', ses: 'New York', emo: 'FOMO', disc: 2, rule: 'OFF_PLAN', news: 'Normal', mae: 1.0, mfe: 0.3, entry: 2660.0, exit: 2666.0, sl: 2666.0, tp: 2648.0 },
+        { sym: 'USDJPY', side: 'BUY', pnl: 130, r: 1.3, setup: 'SMC Orderblock', ses: 'Asia', emo: 'Tenang & Disiplin', disc: 4, rule: 'ON_PLAN', news: 'Normal', mae: 0.25, mfe: 1.7, entry: 153.20, exit: 153.72, sl: 152.80, tp: 154.00 },
+        { sym: 'EURUSD', side: 'SELL', pnl: 112, r: 1.12, setup: 'Breakout H1', ses: 'London', emo: 'Percaya Diri', disc: 4, rule: 'ON_PLAN', news: 'Normal', mae: 0.40, mfe: 1.4, entry: 1.0890, exit: 1.0845, sl: 1.0930, tp: 1.0810 },
+        { sym: 'USTEC', side: 'BUY', pnl: 295, r: 2.45, setup: 'SMC Orderblock', ses: 'New York', emo: 'Tenang & Disiplin', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.18, mfe: 3.1, entry: 21180, exit: 21327, sl: 21120, tp: 21360 },
+        { sym: 'GBPUSD', side: 'BUY', pnl: -80, r: -0.8, setup: 'Pullback EMA', ses: 'London', emo: 'Ragu-ragu', disc: 3, rule: 'ON_PLAN', news: 'Normal', mae: 0.80, mfe: 0.6, entry: 1.2730, exit: 1.2698, sl: 1.2690, tp: 1.2810 },
+        { sym: 'XAUUSD', side: 'BUY', pnl: 190, r: 1.9, setup: 'Supply & Demand', ses: 'London-NY Overlap', emo: 'Tenang & Disiplin', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.22, mfe: 2.3, entry: 2655.0, exit: 2664.5, sl: 2650.0, tp: 2668.0 },
+        { sym: 'USDJPY', side: 'SELL', pnl: 96, r: 0.96, setup: 'Pullback EMA', ses: 'Asia', emo: 'Tenang & Disiplin', disc: 4, rule: 'ON_PLAN', news: 'Normal', mae: 0.35, mfe: 1.2, entry: 153.90, exit: 153.51, sl: 154.30, tp: 153.10 },
+        { sym: 'EURUSD', side: 'BUY', pnl: -90, r: -0.9, setup: 'RSI Divergence', ses: 'New York', emo: 'Revenge', disc: 2, rule: 'OFF_PLAN', news: 'High Impact News', mae: 0.90, mfe: 0.2, entry: 1.0830, exit: 1.0794, sl: 1.0790, tp: 1.0910 },
+        { sym: 'USTEC', side: 'BUY', pnl: 175, r: 1.45, setup: 'Breakout H1', ses: 'New York', emo: 'Tenang & Disiplin', disc: 4, rule: 'ON_PLAN', news: 'Normal', mae: 0.28, mfe: 1.9, entry: 21290, exit: 21377, sl: 21230, tp: 21410 },
+        { sym: 'GBPUSD', side: 'SELL', pnl: 125, r: 1.25, setup: 'SMC Orderblock', ses: 'London', emo: 'Tenang & Disiplin', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.30, mfe: 1.5, entry: 1.2760, exit: 1.2710, sl: 1.2800, tp: 1.2680 },
+        { sym: 'XAUUSD', side: 'BUY', pnl: 230, r: 2.3, setup: 'SMC Orderblock', ses: 'London-NY Overlap', emo: 'Percaya Diri', disc: 5, rule: 'ON_PLAN', news: 'Normal', mae: 0.12, mfe: 2.7, entry: 2661.0, exit: 2672.5, sl: 2656.0, tp: 2676.0 }
+      ];
 
-      for (let i = 0; i < 20; i++) {
-        const isWin = i % 3 !== 0;
-        const sym = pairs[i % pairs.length];
-        const side = i % 2 === 0 ? 'BUY' : 'SELL';
-        const base = sym === 'USTEC'
-          ? 21250 + i * 12
-          : sym === 'US500'
-            ? 5960 + i * 3
-            : sym === 'US30'
-              ? 43850 + i * 18
-              : sym === 'XAUUSD'
-                ? 2640 + i
-                : 1.08 + i * 0.001;
-        const step = sym === 'USTEC'
-          ? 45
-          : sym === 'US500'
-            ? 12
-            : sym === 'US30'
-              ? 85
-              : sym === 'XAUUSD'
-                ? 4
-                : 0.0025;
-        const prec = sym === 'EURUSD' ? 4 : 2;
-        const entry = Number(base.toFixed(prec));
-        const tp = Number((side === 'BUY' ? entry + step * 2 : entry - step * 2).toFixed(prec));
-        const sl = Number((side === 'BUY' ? entry - step : entry + step).toFixed(prec));
-        const exit = isWin ? tp : sl;
-        const pnl = isWin ? Number((140 + (i % 5) * 35).toFixed(2)) : Number((-85 - (i % 3) * 15).toFixed(2));
-        const closeTime = new Date(Date.now() - i * 14 * 3600000);
-        const openTime = new Date(closeTime.getTime() - 2 * 3600000);
-        const disc = isWin ? 5 : (i % 2 === 0 ? 4 : 2);
-        const hasConfirmation = i % 4 !== 0;
-
-        allTrades.unshift({
-          id: `demo_${Date.now()}_${i}`,
-          external_ticket: `DEMO_${Date.now()}_${i}`,
-          symbol: sym,
-          side,
-          lot_size: 0.2,
-          entry_price: entry,
-          exit_price: exit,
-          pnl,
-          session_name: sessions[i % sessions.length],
-          setup_tag: setups[i % setups.length],
-          emotion_tag: emotions[i % emotions.length],
-          opened_at: openTime.toISOString(),
-          closed_at: closeTime.toISOString(),
+      const demoTrades = samples.map((s, idx) => {
+        const closeMs = now - (samples.length - idx) * 6 * 3600000;
+        const openMs = closeMs - 90 * 60000;
+        return {
+          id: `demo_${idx + 1}`,
+          symbol: s.sym,
+          side: s.side,
+          lot_size: 0.1,
+          entry_price: s.entry,
+          exit_price: s.exit,
+          pnl: s.pnl,
+          session_name: s.ses,
+          emotion_tag: s.emo,
+          setup_tag: s.setup,
+          opened_at: new Date(openMs).toISOString(),
+          closed_at: new Date(closeMs).toISOString(),
           notes: JSON.stringify({
-            text: `Demo entry konfirmasi RSI(14) & Stochastic(9,3,3) pada ${setups[i % setups.length]}.`,
-            sl,
-            tp,
-            riskUsd: 85,
-            discipline: disc,
-            trendAlign: 'With Trend',
-            hasConfirmation,
-            confirmationType: hasConfirmation ? 'Stochastic Cross (9,3,3) + RSI (14)' : 'Tanpa Konfirmasi'
+            text: `Demo trade ${s.sym} (${s.rule}) — ${s.setup}`,
+            sl: s.sl,
+            tp: s.tp,
+            discipline: s.disc,
+            ruleStatus: s.rule,
+            newsImpact: s.news,
+            maeR: s.mae,
+            mfeR: s.mfe,
+            hasConfirmation: true,
+            confirmationType: 'Stochastic Cross (9,3,3) + RSI (14)'
           })
-        });
-      }
+        };
+      });
 
+      allTrades = [...demoTrades, ...allTrades];
       saveLocalTrades();
       closeImportModal();
       applyFilters();
-      showToast('20 transaksi demo (USTEC, US500, US30, XAUUSD, EURUSD) berhasil dimuat!');
+      showToast('20 data transaksi demo berhasil dimuat.');
     }
 
-    // ==================== BOOTSTRAP APLIKASI ====================
-    function bootApp() {
+    function downloadCsvContent(filename, csvContent) {
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      if (!allTrades.length) return showToast('Tidak ada data untuk diexport.', true);
+      const headers = ['id', 'symbol', 'side', 'lot_size', 'entry_price', 'exit_price', 'pnl', 'session_name', 'emotion_tag', 'setup_tag', 'opened_at', 'closed_at', 'notes'];
+      const rows = [headers.join(',')];
+      allTrades.forEach((t) => {
+        const line = headers.map((h) => {
+          const val = t[h] ?? '';
+          const escaped = String(val).replace(/"/g, '""');
+          return `"${escaped}"`;
+        }).join(',');
+        rows.push(line);
+      });
+      downloadCsvContent(`trade_jurnal_${new Date().toISOString().slice(0, 10)}.csv`, rows.join('\n'));
+      showToast('Export CSV berhasil diunduh.');
+    }
+
+    function exportSupabaseCSV() {
+      if (!allTrades.length) return showToast('Tidak ada data untuk diexport.', true);
+      const uid = currentUser?.id || '';
+      const headers = ['id', 'user_id', 'symbol', 'side', 'lot_size', 'entry_price', 'exit_price', 'pnl', 'session_name', 'emotion_tag', 'setup_tag', 'opened_at', 'closed_at', 'notes'];
+      const rows = [headers.join(',')];
+      allTrades.forEach((t) => {
+        const rowObj = { ...t, user_id: t.user_id || uid };
+        const line = headers.map((h) => {
+          const val = rowObj[h] ?? '';
+          const escaped = String(val).replace(/"/g, '""');
+          return `"${escaped}"`;
+        }).join(',');
+        rows.push(line);
+      });
+      downloadCsvContent(`supabase_trades_${new Date().toISOString().slice(0, 10)}.csv`, rows.join('\n'));
+      showToast('Export CSV format Supabase berhasil diunduh.');
+    }
+
+    // ==================== INISIALISASI APLIKASI ====================
+    document.addEventListener('DOMContentLoaded', async () => {
       applyVisualTheme(visualTheme);
       loadGuardrailRules();
       loadLocalTrades();
-      // Normalisasi akhiran broker (seperti huruf 'c' pada akun Cent: USTECc -> USTEC, XAUUSDc -> XAUUSD)
-      if (allTrades.length) {
-        let cleaned = false;
-        allTrades = allTrades.map((t) => {
-          const norm = normalizeBrokerSymbol(t.symbol);
-          if (norm && norm !== t.symbol) {
-            cleaned = true;
-            return { ...t, symbol: norm };
-          }
-          return t;
-        });
-        if (cleaned) saveLocalTrades();
-      }
-      const daySel = document.getElementById('filter-day-start-hour');
-      if (daySel) daySel.value = String(dayStartHour);
+
+      const dayStartSelect = document.getElementById('filter-day-start-hour');
+      if (dayStartSelect) dayStartSelect.value = String(dayStartHour);
       setText('calendar-rollover-note', `Siklus buka hari ${String(dayStartHour).padStart(2, '0')}:00`);
 
       const balInput = document.getElementById('starting-balance-input');
       if (balInput) balInput.value = startingBalance;
 
-      try {
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Waktu Lokal';
-        setText('form-chart-tz-badge', `Zona Waktu: ${tz}`);
-      } catch (e) {}
-
-      applyFilters();
       setupHistoryInfiniteScroll();
-      initSupabase();
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && sbClient && currentUser) {
-          pullTradesFromCloud(false);
-        }
-      });
-
+      applyFilters();
       refreshIcons();
-      setTimeout(refreshIcons, 300);
-    }
-
-    Object.assign(window, {
-      switchTab,
-      toggleVisualTheme,
-      updateDayStartHour,
-      applyFilters,
-      resetFilters,
-      updateStartingBalance,
-      recalculateStartingBalanceAuto,
-      updateGuardrailRules,
-      changeCalendarMonth,
-      loadMoreHistoryRows,
-      toggleConfirmationColumn,
-      renderHistoryTable,
-      resetEdgeLabFilters,
-      renderEdgeLab,
-      openTradeModal,
-      closeTradeModal,
-      saveTradeForm,
-      deleteTrade,
-      openReplayModal,
-      closeReplayModal,
-      toggleReplayPlayback,
-      replayStepBar,
-      onReplaySliderChange,
-      replayJumpToEntry,
-      replayShowAllBars,
-      updateReplaySpeed,
-      setFormChartTimeframe,
-      setReplayTimeframe,
-      toggleChartIndicator,
-      toggleTradingViewEmbed,
-      scheduleFormChartRefresh,
-      openCloudModal,
-      closeCloudModal,
-      supabaseSignIn,
-      supabaseSignUp,
-      supabaseSignOut,
-      pullTradesFromCloud,
-      pushAllLocalToCloud,
-      toggleDeleteDbConfirm,
-      executeDatabaseWipe,
-      openLocalClearModal,
-      openImportModal,
-      closeImportModal,
-      exportCSV,
-      exportSupabaseCSV,
-      handleCsvFileUpload,
-      loadDemoSampleTrades
+      await initSupabaseSafe();
     });
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bootApp);
-    } else {
-      bootApp();
-    }
   </script>
 </body>
 </html>
