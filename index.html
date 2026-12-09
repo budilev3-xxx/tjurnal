@@ -1605,27 +1605,59 @@
         maeR: null,
         mfeR: null
       };
-      if (!trade || !trade.notes) return fallback;
-      if (typeof trade.notes === 'object') return { ...fallback, ...trade.notes };
+      if (!trade) return fallback;
+
+      // Cek kolom SL/TP/Risk langsung di level objek trade (untuk data lama / EA MT5)
+      const directSl = Number(trade.sl ?? trade.stop_loss ?? trade.stopLoss ?? trade.SL ?? 0) || 0;
+      const directTp = Number(trade.tp ?? trade.take_profit ?? trade.takeProfit ?? trade.TP ?? 0) || 0;
+      const directRisk = Number(trade.riskUsd ?? trade.risk_usd ?? trade.risk ?? 0) || 0;
+
+      const resolveParsed = (obj) => {
+        const slVal = Number(obj.sl ?? obj.stop_loss ?? obj.stopLoss ?? obj.SL ?? directSl) || 0;
+        const tpVal = Number(obj.tp ?? obj.take_profit ?? obj.takeProfit ?? obj.TP ?? directTp) || 0;
+        const riskVal = Number(obj.riskUsd ?? obj.risk_usd ?? obj.risk ?? obj.initialRisk ?? directRisk) || 0;
+        return {
+          ...fallback,
+          ...obj,
+          sl: slVal,
+          tp: tpVal,
+          riskUsd: riskVal,
+          hasConfirmation: obj.hasConfirmation !== undefined ? Boolean(obj.hasConfirmation) : true,
+          confirmationType: obj.confirmationType || fallback.confirmationType,
+          ruleStatus: obj.ruleStatus || fallback.ruleStatus,
+          newsImpact: obj.newsImpact || fallback.newsImpact,
+          maeR: obj.maeR !== undefined && obj.maeR !== null && obj.maeR !== '' ? Number(obj.maeR) : null,
+          mfeR: obj.mfeR !== undefined && obj.mfeR !== null && obj.mfeR !== '' ? Number(obj.mfeR) : null
+        };
+      };
+
+      if (!trade.notes) {
+        return { ...fallback, sl: directSl, tp: directTp, riskUsd: directRisk };
+      }
+      if (typeof trade.notes === 'object') {
+        return resolveParsed(trade.notes);
+      }
+
       const raw = String(trade.notes).trim();
       if (raw.startsWith('{')) {
         try {
-          const parsed = JSON.parse(raw);
-          return {
-            ...fallback,
-            ...parsed,
-            hasConfirmation: parsed.hasConfirmation !== undefined ? Boolean(parsed.hasConfirmation) : true,
-            confirmationType: parsed.confirmationType || fallback.confirmationType,
-            ruleStatus: parsed.ruleStatus || fallback.ruleStatus,
-            newsImpact: parsed.newsImpact || fallback.newsImpact,
-            maeR: parsed.maeR !== undefined && parsed.maeR !== null && parsed.maeR !== '' ? Number(parsed.maeR) : null,
-            mfeR: parsed.mfeR !== undefined && parsed.mfeR !== null && parsed.mfeR !== '' ? Number(parsed.mfeR) : null
-          };
-        } catch (e) {
-          return { ...fallback, text: raw };
-        }
+          return resolveParsed(JSON.parse(raw));
+        } catch (e) {}
       }
-      return { ...fallback, text: raw };
+
+      // Ekstraksi fallback dari teks catatan lama (misal: "SL: 2640.5 | TP: 2660" atau "SL=1.0820")
+      let parsedTextSl = directSl;
+      let parsedTextTp = directTp;
+      if (!parsedTextSl) {
+        const slMatch = raw.match(/\b(?:sl|stop\s*loss)\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)/i);
+        if (slMatch) parsedTextSl = parseFloat(slMatch[1]) || 0;
+      }
+      if (!parsedTextTp) {
+        const tpMatch = raw.match(/\b(?:tp|take\s*profit)\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)/i);
+        if (tpMatch) parsedTextTp = parseFloat(tpMatch[1]) || 0;
+      }
+
+      return { ...fallback, text: raw, sl: parsedTextSl, tp: parsedTextTp, riskUsd: directRisk };
     }
 
     function getTradeDisciplineScore(trade) {
@@ -1659,14 +1691,27 @@
       const pnl = Number(trade.pnl) || 0;
       const meta = parseTradeMeta(trade);
       if (meta.riskUsd > 0) return pnl / meta.riskUsd;
+
       const entry = Number(trade.entry_price) || 0;
       const exit = Number(trade.exit_price) || 0;
       const sl = Number(meta.sl) || 0;
-      if (entry > 0 && sl > 0 && Math.abs(entry - sl) > 0 && Math.abs(exit - entry) > 0) {
-        const sign = pnl >= 0 ? 1 : -1;
-        return Math.max(-10, Math.min(25, sign * (Math.abs(exit - entry) / Math.abs(entry - sl))));
+      const side = String(trade.side || 'BUY').toUpperCase();
+
+      if (entry > 0 && sl > 0 && Math.abs(exit - entry) > 0) {
+        const slDist = Math.abs(entry - sl);
+        const moveDist = Math.abs(exit - entry);
+        // Cek apakah SL masih merupakan SL awal yang valid (bukan trailing stop yang sudah digeser melewati entry)
+        const isInitialSlValid = side === 'BUY' ? sl < entry : sl > entry;
+        // Cegah distorsi ekstrem jika SL lama / trailing stop terlalu rapat (< 0.03% dari harga entry)
+        const minReasonableSlDist = entry * 0.0003;
+
+        if (isInitialSlValid && slDist >= minReasonableSlDist) {
+          const sign = pnl >= 0 ? 1 : -1;
+          const rawR = sign * (moveDist / slDist);
+          return Math.max(-5, Math.min(10, rawR));
+        }
       }
-      return pnl >= 0 ? 1.0 : -1.0;
+      return pnl > 0.005 ? 1.0 : pnl < -0.005 ? -1.0 : 0;
     }
 
     // ==================== ACTIONABLE RULE ENGINE (ANALITIK & SARAN KOREKTIF) ====================
