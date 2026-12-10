@@ -910,6 +910,99 @@
             </table>
           </div>
         </div>
+
+        <!-- ANALISA PRE-ENTRY CHECKLIST -->
+        <div class="glass-card rounded-2xl p-4 lg:col-span-2 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/40 pb-2.5">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="list-checks" class="w-4 h-4 text-emerald-400"></i>
+                Analisa &amp; Kepatuhan Pre-Entry Checklist
+              </h3>
+              <p class="text-[11px] text-slate-400">Perbandingan performa berdasarkan kelengkapan checklist, skor kesiapan, kategori &amp; butir yang terlewat saat loss</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px] num-mono">
+              <span id="chk-analytics-coverage" class="px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700/60 text-slate-300">Terisi: 0/0 (0%)</span>
+              <span id="chk-analytics-avg-score" class="px-2.5 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-emerald-300 font-bold">Avg Skor: 0%</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-slate-900/40 border border-slate-700/40 rounded-xl p-3">
+              <h4 class="text-xs font-bold text-slate-200 mb-2">Performa Berdasarkan Status Checklist</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
+                      <th class="py-1.5">Status Checklist</th>
+                      <th class="py-1.5 text-right">Trade</th>
+                      <th class="py-1.5 text-right">Win%</th>
+                      <th class="py-1.5 text-right">Avg R</th>
+                      <th class="py-1.5 text-right">Net PnL</th>
+                    </tr>
+                  </thead>
+                  <tbody id="breakdown-checklist-body" class="divide-y divide-slate-800/50"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/40 border border-slate-700/40 rounded-xl p-3">
+              <h4 class="text-xs font-bold text-slate-200 mb-2">Performa per Tingkat Skor Checklist</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
+                      <th class="py-1.5">Tingkat Pemenuhan</th>
+                      <th class="py-1.5 text-right">Trade</th>
+                      <th class="py-1.5 text-right">Win%</th>
+                      <th class="py-1.5 text-right">Avg R</th>
+                      <th class="py-1.5 text-right">Net PnL</th>
+                    </tr>
+                  </thead>
+                  <tbody id="breakdown-checklist-score-body" class="divide-y divide-slate-800/50"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/40 border border-slate-700/40 rounded-xl p-3">
+              <h4 class="text-xs font-bold text-slate-200 mb-2">Kepatuhan per Kategori Checklist</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
+                      <th class="py-1.5">Kategori</th>
+                      <th class="py-1.5 text-right">Pemenuhan</th>
+                      <th class="py-1.5 text-right">Win% Penuh</th>
+                      <th class="py-1.5 text-right">Win% Kurang</th>
+                      <th class="py-1.5 text-right">Selisih PnL</th>
+                    </tr>
+                  </thead>
+                  <tbody id="breakdown-checklist-category-body" class="divide-y divide-slate-800/50"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/40 border border-slate-700/40 rounded-xl p-3">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h4 class="text-xs font-bold text-slate-200">Butir Paling Sering Terlewat Saat Loss</h4>
+                <button type="button" id="btn-toggle-missed-items" onclick="toggleShowAllMissedChecklistItems()" class="hidden text-[10px] font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-2">Lihat Semua</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
+                      <th class="py-1.5">Butir Checklist</th>
+                      <th class="py-1.5 text-right">Terlewat</th>
+                      <th class="py-1.5 text-right">Loss Rate</th>
+                      <th class="py-1.5 text-right">PnL Saat Lewat</th>
+                    </tr>
+                  </thead>
+                  <tbody id="breakdown-checklist-missed-body" class="divide-y divide-slate-800/50"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
@@ -956,14 +1049,16 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-blue-600 border border-white inline-block shrink-0"></span>
                 <span class="text-sky-400 font-bold">ENTRY:</span> <span id="legend-entry-val" class="text-white">-</span>
               </div>
-              <div class="bg-slate-900/70 border border-red-500/45 rounded-xl px-3 py-2 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-red-600 border border-white inline-block shrink-0"></span>
-                <span class="text-rose-400 font-bold">EXIT:</span> <span id="legend-exit-val" class="text-white">-</span>
+              <div class="bg-slate-900/70 border border-amber-500/45 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 border border-white inline-block shrink-0"></span>
+                <span class="text-amber-400 font-bold">EXIT:</span> <span id="legend-exit-val" class="text-white">-</span>
               </div>
-              <div class="bg-slate-900/70 border border-rose-500/35 rounded-xl px-3 py-2">
+              <div class="bg-slate-900/70 border border-rose-500/45 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-600 border border-white inline-block shrink-0"></span>
                 <span class="text-rose-400 font-bold">SL:</span> <span id="legend-sl-val" class="text-white">-</span>
               </div>
-              <div class="bg-slate-900/70 border border-teal-500/35 rounded-xl px-3 py-2">
+              <div class="bg-slate-900/70 border border-emerald-500/45 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white inline-block shrink-0"></span>
                 <span class="text-emerald-400 font-bold">TP:</span> <span id="legend-tp-val" class="text-white">-</span>
               </div>
             </div>
@@ -996,7 +1091,7 @@
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Harga Exit</label>
-                <input id="f-exit" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-rose-500" />
+                <input id="f-exit" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-amber-500" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Stop Loss (SL)</label>
@@ -1004,7 +1099,7 @@
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Take Profit (TP)</label>
-                <input id="f-tp" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-500" />
+                <input id="f-tp" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-emerald-500" />
               </div>
             </div>
 
@@ -1324,6 +1419,7 @@
     const STORAGE_KEY_GUARDRAIL = 'tradevault_pro_guardrail_v1';
     const STORAGE_KEY_THEME = 'tradevault_pro_visual_theme_v1';
     const STORAGE_KEY_DAY_START = 'trade_jurnal_day_start_hour_v1';
+    const STORAGE_KEY_TRADE_DRAFT = 'trade_jurnal_edit_draft_v1';
     const HISTORY_PAGE_SIZE = 50;
 
     let sbClient = null;
@@ -1337,6 +1433,8 @@
     let historyVisibleLimit = HISTORY_PAGE_SIZE;
     let historyObserver = null;
     let showConfirmationColumn = false;
+    let showAllMissedChecklistItems = false;
+    let lastEdgeLabTradesSnapshot = [];
     let calendarViewDate = new Date();
     let pendingDeleteMode = 'ALL';
     let visualTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'soft-dark';
@@ -3299,6 +3397,193 @@
       }, 'AVG_R'));
       setHtml('breakdown-session-body', buildBreakdownHtml(trades, (t) => t.session_name || 'Lainnya', 'EXP'));
       setHtml('breakdown-emotion-body', buildBreakdownHtml(trades, (t) => t.emotion_tag || 'Tenang & Disiplin', 'AVG_R'));
+
+      lastEdgeLabTradesSnapshot = trades;
+      renderChecklistAnalyticsBreakdowns(trades);
+    }
+
+    function getTradeChecklistStats(trade) {
+      const status = normalizeChecklistStatus(trade?.checklist_status);
+      const chkId = trade?.checklist_id;
+      const rec = chkId ? checklistByIdMap.get(String(chkId)) : null;
+      const items = Array.isArray(rec?.checklist_items) ? rec.checklist_items : null;
+
+      if (items && items.length > 0) {
+        const total = items.length;
+        const checked = items.filter((it) => Boolean(it && it.checked)).length;
+        const pct = Math.round((checked / total) * 100);
+        const derivedStatus = checked === total ? 'complete' : checked > 0 ? 'partial' : 'not_filled';
+        return { status: derivedStatus, pct, checked, total, items, hasRecord: true };
+      }
+
+      if (rec && Number(rec.total_items) > 0) {
+        const total = Number(rec.total_items);
+        const checked = Math.max(0, Math.min(total, Number(rec.checked_items) || 0));
+        const pct = Math.round((checked / total) * 100);
+        return { status, pct, checked, total, items: null, hasRecord: true };
+      }
+
+      if (status === 'complete') return { status: 'complete', pct: 100, checked: 14, total: 14, items: null, hasRecord: false };
+      if (status === 'partial') return { status: 'partial', pct: 50, checked: 7, total: 14, items: null, hasRecord: false };
+      return { status: 'not_filled', pct: 0, checked: 0, total: 14, items: null, hasRecord: false };
+    }
+
+    function toggleShowAllMissedChecklistItems() {
+      showAllMissedChecklistItems = !showAllMissedChecklistItems;
+      renderChecklistAnalyticsBreakdowns(lastEdgeLabTradesSnapshot);
+    }
+
+    function renderChecklistAnalyticsBreakdowns(trades) {
+      const totalTrades = trades.length;
+      let filledTrades = 0;
+      let filledPctSum = 0;
+
+      trades.forEach((t) => {
+        const st = getTradeChecklistStats(t);
+        if (st.status !== 'not_filled') {
+          filledTrades++;
+          filledPctSum += st.pct;
+        }
+      });
+
+      const covPct = totalTrades ? Math.round((filledTrades / totalTrades) * 100) : 0;
+      const avgScore = filledTrades ? Math.round(filledPctSum / filledTrades) : 0;
+      setText('chk-analytics-coverage', `Terisi: ${filledTrades}/${totalTrades} (${covPct}%)`);
+      setText('chk-analytics-avg-score', `Avg Skor: ${avgScore}%`);
+
+      // 1. Tabel Performa Berdasarkan Status Checklist
+      setHtml('breakdown-checklist-body', buildBreakdownHtml(trades, (t) => {
+        const st = getTradeChecklistStats(t);
+        if (st.status === 'complete') return 'Complete (100% Terisi)';
+        if (st.status === 'partial') return 'Partial (Terisi Sebagian)';
+        return 'Not Filled (Belum Mengisi Checklist)';
+      }, 'AVG_R'));
+
+      // 2. Tabel Performa per Tingkat Skor Checklist
+      setHtml('breakdown-checklist-score-body', buildBreakdownHtml(trades, (t) => {
+        const st = getTradeChecklistStats(t);
+        if (st.status === 'not_filled' || st.pct <= 0) return '0% (Belum Terisi)';
+        if (st.pct === 100) return '100% (Siap Penuh)';
+        if (st.pct >= 75) return '75% – 99% (Tinggi)';
+        if (st.pct >= 50) return '50% – 74% (Sedang)';
+        return '1% – 49% (Rendah)';
+      }, 'AVG_R'));
+
+      // 3. Tabel Kepatuhan per Kategori & 4. Butir Paling Sering Terlewat Saat Loss
+      const catStats = new Map();
+      const itemMissStats = new Map();
+      let tradesWithDetailedItems = 0;
+
+      trades.forEach((t) => {
+        const st = getTradeChecklistStats(t);
+        if (!st.items || !st.items.length) return;
+        tradesWithDetailedItems++;
+        const pnl = Number(t.pnl) || 0;
+        const isWin = pnl > 0.005;
+        const isLoss = pnl < -0.005;
+
+        const perTradeCat = new Map();
+        st.items.forEach((it) => {
+          const cat = it.category || 'Struktur & Setup';
+          const checked = Boolean(it.checked);
+          const cObj = perTradeCat.get(cat) || { total: 0, checked: 0 };
+          cObj.total++;
+          if (checked) cObj.checked++;
+          perTradeCat.set(cat, cObj);
+
+          if (!checked) {
+            const lbl = String(it.label || it.id || 'Butir Checklist').trim();
+            const mObj = itemMissStats.get(lbl) || { label: lbl, category: cat, missedCount: 0, lossCount: 0, pnlSum: 0 };
+            mObj.missedCount++;
+            if (isLoss) mObj.lossCount++;
+            mObj.pnlSum += pnl;
+            itemMissStats.set(lbl, mObj);
+          }
+        });
+
+        perTradeCat.forEach((cVal, catName) => {
+          const agg = catStats.get(catName) || {
+            cat: catName,
+            totalItems: 0,
+            checkedItems: 0,
+            fullTrades: 0,
+            fullWins: 0,
+            fullPnl: 0,
+            partialTrades: 0,
+            partialWins: 0,
+            partialPnl: 0
+          };
+          agg.totalItems += cVal.total;
+          agg.checkedItems += cVal.checked;
+          if (cVal.checked === cVal.total) {
+            agg.fullTrades++;
+            if (isWin) agg.fullWins++;
+            agg.fullPnl += pnl;
+          } else {
+            agg.partialTrades++;
+            if (isWin) agg.partialWins++;
+            agg.partialPnl += pnl;
+          }
+          catStats.set(catName, agg);
+        });
+      });
+
+      const catBody = document.getElementById('breakdown-checklist-category-body');
+      if (catBody) {
+        if (!tradesWithDetailedItems || !catStats.size) {
+          catBody.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-slate-400">Belum ada trade dengan detail item checklist terhubung</td></tr>';
+        } else {
+          catBody.innerHTML = Array.from(catStats.values()).map((c) => {
+            const fillPct = c.totalItems ? Math.round((c.checkedItems / c.totalItems) * 100) : 0;
+            const winFull = c.fullTrades ? `${((c.fullWins / c.fullTrades) * 100).toFixed(0)}% (${c.fullTrades})` : '-';
+            const winPart = c.partialTrades ? `${((c.partialWins / c.partialTrades) * 100).toFixed(0)}% (${c.partialTrades})` : '-';
+            const diffPnl = c.fullPnl - c.partialPnl;
+            return `
+              <tr>
+                <td class="py-2 font-semibold text-slate-200">${escapeHtml(c.cat)}</td>
+                <td class="py-2 text-right num-mono text-cyan-300">${fillPct}%</td>
+                <td class="py-2 text-right num-mono text-slate-300">${winFull}</td>
+                <td class="py-2 text-right num-mono text-slate-300">${winPart}</td>
+                <td class="py-2 text-right num-mono font-bold ${diffPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diffPnl >= 0 ? '+' : ''}${formatMoney(diffPnl)}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      const missedBody = document.getElementById('breakdown-checklist-missed-body');
+      const toggleBtn = document.getElementById('btn-toggle-missed-items');
+      if (missedBody) {
+        const sortedMissed = Array.from(itemMissStats.values()).sort((a, b) => {
+          if (b.lossCount !== a.lossCount) return b.lossCount - a.lossCount;
+          return a.pnlSum - b.pnlSum;
+        });
+
+        if (toggleBtn) {
+          toggleBtn.classList.toggle('hidden', sortedMissed.length <= 5);
+          toggleBtn.textContent = showAllMissedChecklistItems ? 'Ringkas (Top 5)' : `Lihat Semua (${sortedMissed.length})`;
+        }
+
+        if (!sortedMissed.length) {
+          missedBody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-slate-400">Belum ada butir checklist terlewat yang tercatat</td></tr>';
+        } else {
+          const visibleMissed = showAllMissedChecklistItems ? sortedMissed : sortedMissed.slice(0, 5);
+          missedBody.innerHTML = visibleMissed.map((m) => {
+            const lossPct = m.missedCount ? Math.round((m.lossCount / m.missedCount) * 100) : 0;
+            return `
+              <tr>
+                <td class="py-2">
+                  <div class="font-semibold text-slate-200 leading-snug">${escapeHtml(m.label)}</div>
+                  <div class="text-[10px] text-slate-400">${escapeHtml(m.category)}</div>
+                </td>
+                <td class="py-2 text-right num-mono text-slate-300 whitespace-nowrap">${m.missedCount}x</td>
+                <td class="py-2 text-right num-mono text-amber-300 whitespace-nowrap">${lossPct}% (${m.lossCount}L)</td>
+                <td class="py-2 text-right num-mono font-bold whitespace-nowrap ${m.pnlSum >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${m.pnlSum >= 0 ? '+' : ''}${formatMoney(m.pnlSum)}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
     }
 
     // ==================== CHART ENGINE (CANDLESTICK, INDIKATOR & BAR REPLAY) ====================
@@ -3798,7 +4083,7 @@
               </div>
               <div class="grid grid-cols-2 gap-x-3 gap-y-1 num-mono">
                 <div class="text-sky-300"><strong>ENTRY:</strong> ${escapeHtml(String(entryTxt))}</div>
-                <div class="text-rose-300"><strong>EXIT:</strong> ${escapeHtml(String(exitTxt))}</div>
+                <div class="text-amber-300"><strong>EXIT:</strong> ${escapeHtml(String(exitTxt))}</div>
                 <div class="text-rose-400"><strong>SL:</strong> ${escapeHtml(String(slTxt))}</div>
                 <div class="text-emerald-400"><strong>TP:</strong> ${escapeHtml(String(tpTxt))}</div>
                 <div class="col-span-2 text-[10px] text-slate-400 pt-0.5 border-t border-slate-800/80">
@@ -3830,7 +4115,25 @@
       const exitPrice = Number(trade.exit_price) || 0;
       const slPrice = Number(meta.sl) || 0;
       const tpPrice = Number(meta.tp) || 0;
-      const isProfitTrade = (Number(trade.pnl) || 0) >= 0;
+
+      // Skema warna unik & konsisten untuk garis putus-putus horizontal, label sumbu harga, dan pin titik
+      const levelColors = visualTheme === 'warm-light'
+        ? {
+            entryLine: '#1d4ed8',
+            entryPin: '#1d4ed8',
+            exitLine: '#d97706',
+            exitPin: '#d97706',
+            slLine: '#dc2626',
+            tpLine: '#059669'
+          }
+        : {
+            entryLine: '#38bdf8',
+            entryPin: '#2563eb',
+            exitLine: '#fbbf24',
+            exitPin: '#f59e0b',
+            slLine: '#fb7185',
+            tpLine: '#34d399'
+          };
 
       if (isForm) {
         if (mt5Extracted) {
@@ -3893,52 +4196,58 @@
       const coordPointSeries = chart.addLineSeries({
         priceScaleId: 'right',
         color: 'rgba(0, 0, 0, 0)',
-        lineWidth: 0,
-        priceLineVisible: false,
+        lineWidth: 1,
         lastValueVisible: false,
+        priceLineVisible: false,
         crosshairMarkerVisible: false
       });
 
-      // Garis putus-putus Entry & Exit di sumbu harga utama (ikut zoom & pinch otomatis)
+      // Garis putus-putus horizontal Entry (Biru), Exit (Amber/Oranye), SL (Merah), dan TP (Hijau)
       if (entryPrice > 0) {
         candleSeries.createPriceLine({
           price: entryPrice,
-          color: 'rgba(37, 99, 235, 0.58)',
-          lineWidth: 1,
+          color: levelColors.entryLine,
+          lineWidth: 1.3,
           lineStyle: LightweightCharts.LineStyle.Dashed,
           axisLabelVisible: true,
-          title: `ENTRY (${entryPrice})`
+          axisLabelColor: levelColors.entryLine,
+          axisLabelTextColor: '#0f172a',
+          title: `ENTRY ${entryPrice}`
         });
       }
       if (exitPrice > 0) {
         candleSeries.createPriceLine({
           price: exitPrice,
-          color: isProfitTrade ? 'rgba(16, 185, 129, 0.58)' : 'rgba(220, 38, 38, 0.58)',
-          lineWidth: 1,
+          color: levelColors.exitLine,
+          lineWidth: 1.3,
           lineStyle: LightweightCharts.LineStyle.Dashed,
           axisLabelVisible: true,
-          title: `EXIT (${exitPrice})`
+          axisLabelColor: levelColors.exitLine,
+          axisLabelTextColor: '#0f172a',
+          title: `EXIT ${exitPrice}`
         });
       }
-
-      // Garis putus-putus SL (merah) & TP (hijau) di sumbu harga utama agar ikut zoom/pinch & tetap menampilkan nilainya
       if (slPrice > 0) {
         candleSeries.createPriceLine({
           price: slPrice,
-          color: 'rgba(220, 38, 38, 0.85)',
-          lineWidth: 1.2,
+          color: levelColors.slLine,
+          lineWidth: 1.3,
           lineStyle: LightweightCharts.LineStyle.Dashed,
           axisLabelVisible: true,
+          axisLabelColor: levelColors.slLine,
+          axisLabelTextColor: '#ffffff',
           title: `SL ${slPrice}`
         });
       }
       if (tpPrice > 0) {
         candleSeries.createPriceLine({
           price: tpPrice,
-          color: 'rgba(16, 185, 129, 0.85)',
-          lineWidth: 1.2,
+          color: levelColors.tpLine,
+          lineWidth: 1.3,
           lineStyle: LightweightCharts.LineStyle.Dashed,
           axisLabelVisible: true,
+          axisLabelColor: levelColors.tpLine,
+          axisLabelTextColor: '#0f172a',
           title: `TP ${tpPrice}`
         });
       }
@@ -3996,7 +4305,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
-        const drawPin = (timeSec, priceVal, primaryColor, tagText) => {
+        const drawPin = (timeSec, priceVal, primaryColor) => {
           if (!timeSec || !priceVal || priceVal <= 0) return;
           const x = chart.timeScale().timeToCoordinate(timeSec);
           const y = candleSeries.priceToCoordinate(priceVal);
@@ -4004,40 +4313,19 @@
 
           ctx.save();
           ctx.beginPath();
-          ctx.arc(x, y, 10, 0, Math.PI * 2);
+          ctx.arc(x, y, 5.5, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
           ctx.fill();
 
           ctx.beginPath();
-          ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
           ctx.fillStyle = primaryColor;
           ctx.fill();
 
           ctx.beginPath();
-          ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+          ctx.arc(x, y, 1.5, 0, Math.PI * 2);
           ctx.fillStyle = '#ffffff';
           ctx.fill();
-
-          const label = `${tagText} ${priceVal}`;
-          ctx.font = 'bold 10px "JetBrains Mono", monospace';
-          const padX = 6;
-          const boxW = ctx.measureText(label).width + padX * 2;
-          const boxH = 18;
-          const boxX = Math.max(4, Math.min(w - boxW - 56, x - boxW / 2));
-          const boxY = Math.max(4, y - 28);
-
-          ctx.fillStyle = primaryColor;
-          ctx.beginPath();
-          ctx.roundRect(boxX, boxY, boxW, boxH, 5);
-          ctx.fill();
-
-          ctx.lineWidth = 1.5;
-          ctx.strokeStyle = '#ffffff';
-          ctx.stroke();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(label, boxX + padX, boxY + boxH / 2 + 0.5);
           ctx.restore();
         };
 
@@ -4047,10 +4335,10 @@
           : (candles.length ? candles[candles.length - 1].time : Infinity);
 
         if (entryTime <= maxVisTime) {
-          drawPin(entryTime, entryPrice, '#2563eb', 'ENTRY');
+          drawPin(entryTime, entryPrice, levelColors.entryPin);
         }
         if (exitTime <= maxVisTime) {
-          drawPin(exitTime, exitPrice, '#dc2626', 'EXIT');
+          drawPin(exitTime, exitPrice, levelColors.exitPin);
         }
       };
 
@@ -4286,43 +4574,126 @@
     }
 
     // ==================== MODAL HANDLERS ====================
+    let tradeDraftSaveTimer = null;
+
+    function getTradeDraftMap() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_TRADE_DRAFT);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveTradeDraftToLocal() {
+      const modal = document.getElementById('trade-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+
+      const draftKey = (document.getElementById('f-id')?.value || '').trim() || '__NEW_TRADE__';
+      const drafts = getTradeDraftMap();
+      drafts[draftKey] = {
+        savedAt: Date.now(),
+        symbol: document.getElementById('f-symbol')?.value || '',
+        side: document.getElementById('f-side')?.value || 'BUY',
+        lot: document.getElementById('f-lot')?.value || '',
+        entry: document.getElementById('f-entry')?.value || '',
+        exit: document.getElementById('f-exit')?.value || '',
+        sl: document.getElementById('f-sl')?.value || '',
+        tp: document.getElementById('f-tp')?.value || '',
+        opened: document.getElementById('f-opened')?.value || '',
+        closed: document.getElementById('f-closed')?.value || '',
+        pnl: document.getElementById('f-pnl')?.value || '',
+        session: document.getElementById('f-session')?.value || 'London',
+        discipline: document.getElementById('f-discipline')?.value || '4',
+        emotion: document.getElementById('f-emotion')?.value || 'Tenang & Disiplin',
+        trend: document.getElementById('f-trend')?.value || 'With Trend',
+        ruleStatus: document.getElementById('f-rule-status')?.value || 'ON_PLAN',
+        newsImpact: document.getElementById('f-news-impact')?.value || 'Normal',
+        maeR: document.getElementById('f-mae-r')?.value || '',
+        mfeR: document.getElementById('f-mfe-r')?.value || '',
+        setup: document.getElementById('f-setup')?.value || '',
+        confirmUnified: document.getElementById('f-confirm-unified')?.value || '',
+        notes: document.getElementById('f-notes')?.value || ''
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY_TRADE_DRAFT, JSON.stringify(drafts));
+      } catch (e) {}
+    }
+
+    function scheduleTradeDraftSave() {
+      clearTimeout(tradeDraftSaveTimer);
+      tradeDraftSaveTimer = setTimeout(saveTradeDraftToLocal, 180);
+    }
+
+    function clearTradeDraftFromLocal(tradeId) {
+      const draftKey = (tradeId || '').trim() || '__NEW_TRADE__';
+      const drafts = getTradeDraftMap();
+      if (draftKey in drafts) {
+        delete drafts[draftKey];
+        try {
+          localStorage.setItem(STORAGE_KEY_TRADE_DRAFT, JSON.stringify(drafts));
+        } catch (e) {}
+      }
+    }
+
+    function bindTradeFormAutoDraft() {
+      const form = document.getElementById('trade-form');
+      if (!form || form.dataset.draftBound === '1') return;
+      form.dataset.draftBound = '1';
+      form.addEventListener('input', scheduleTradeDraftSave);
+      form.addEventListener('change', scheduleTradeDraftSave);
+    }
+
     function openTradeModal(tradeId = null) {
       const modal = document.getElementById('trade-modal');
       if (!modal) return;
+      bindTradeFormAutoDraft();
+
       const t = tradeId ? allTrades.find((x) => String(x.id) === String(tradeId)) : null;
       const meta = parseTradeMeta(t);
+      const draftKey = t ? String(t.id) : '__NEW_TRADE__';
+      const savedDraft = getTradeDraftMap()[draftKey] || null;
 
       document.getElementById('f-id').value = t ? t.id : '';
-      document.getElementById('f-symbol').value = t ? (t.symbol || '') : 'XAUUSD';
-      document.getElementById('f-side').value = t ? (t.side || 'BUY').toUpperCase() : 'BUY';
-      document.getElementById('f-lot').value = t ? (t.lot_size || 0.1) : 0.1;
-      document.getElementById('f-entry').value = t ? (t.entry_price || '') : '';
-      document.getElementById('f-exit').value = t ? (t.exit_price || '') : '';
-      document.getElementById('f-sl').value = meta.sl || '';
-      document.getElementById('f-tp').value = meta.tp || '';
-      document.getElementById('f-opened').value = toLocalDatetimeInputValue(t?.opened_at);
-      document.getElementById('f-closed').value = toLocalDatetimeInputValue(t?.closed_at);
-      document.getElementById('f-pnl').value = t ? (t.pnl ?? 0) : '';
-      document.getElementById('f-session').value = t?.session_name || 'London';
-      document.getElementById('f-discipline').value = String(getTradeDisciplineScore(t));
-      document.getElementById('f-emotion').value = t?.emotion_tag || 'Tenang & Disiplin';
-      document.getElementById('f-trend').value = meta.trendAlign || 'With Trend';
-      document.getElementById('f-rule-status').value = meta.ruleStatus || (isTradeOffPlan(t) ? 'OFF_PLAN' : 'ON_PLAN');
-      document.getElementById('f-news-impact').value = meta.newsImpact || 'Normal';
-      document.getElementById('f-mae-r').value = meta.maeR !== null && !isNaN(meta.maeR) ? meta.maeR : '';
-      document.getElementById('f-mfe-r').value = meta.mfeR !== null && !isNaN(meta.mfeR) ? meta.mfeR : '';
-      document.getElementById('f-setup').value = t?.setup_tag || '';
-      document.getElementById('f-confirm-unified').value = meta.hasConfirmation === false ? 'Tanpa Konfirmasi' : (meta.confirmationType || '');
-      document.getElementById('f-notes').value = meta.text || '';
+      document.getElementById('f-symbol').value = savedDraft?.symbol ?? (t ? (t.symbol || '') : 'XAUUSD');
+      document.getElementById('f-side').value = savedDraft?.side ?? (t ? (t.side || 'BUY').toUpperCase() : 'BUY');
+      document.getElementById('f-lot').value = savedDraft?.lot ?? (t ? (t.lot_size || 0.1) : 0.1);
+      document.getElementById('f-entry').value = savedDraft?.entry ?? (t ? (t.entry_price || '') : '');
+      document.getElementById('f-exit').value = savedDraft?.exit ?? (t ? (t.exit_price || '') : '');
+      document.getElementById('f-sl').value = savedDraft?.sl ?? (meta.sl || '');
+      document.getElementById('f-tp').value = savedDraft?.tp ?? (meta.tp || '');
+      document.getElementById('f-opened').value = savedDraft?.opened ?? toLocalDatetimeInputValue(t?.opened_at);
+      document.getElementById('f-closed').value = savedDraft?.closed ?? toLocalDatetimeInputValue(t?.closed_at);
+      document.getElementById('f-pnl').value = savedDraft?.pnl ?? (t ? (t.pnl ?? 0) : '');
+      document.getElementById('f-session').value = savedDraft?.session ?? (t?.session_name || 'London');
+      document.getElementById('f-discipline').value = savedDraft?.discipline ?? String(getTradeDisciplineScore(t));
+      document.getElementById('f-emotion').value = savedDraft?.emotion ?? (t?.emotion_tag || 'Tenang & Disiplin');
+      document.getElementById('f-trend').value = savedDraft?.trend ?? (meta.trendAlign || 'With Trend');
+      document.getElementById('f-rule-status').value = savedDraft?.ruleStatus ?? (meta.ruleStatus || (isTradeOffPlan(t) ? 'OFF_PLAN' : 'ON_PLAN'));
+      document.getElementById('f-news-impact').value = savedDraft?.newsImpact ?? (meta.newsImpact || 'Normal');
+      document.getElementById('f-mae-r').value = savedDraft?.maeR ?? (meta.maeR !== null && !isNaN(meta.maeR) ? meta.maeR : '');
+      document.getElementById('f-mfe-r').value = savedDraft?.mfeR ?? (meta.mfeR !== null && !isNaN(meta.mfeR) ? meta.mfeR : '');
+      document.getElementById('f-setup').value = savedDraft?.setup ?? (t?.setup_tag || '');
+      document.getElementById('f-confirm-unified').value = savedDraft?.confirmUnified ?? (meta.hasConfirmation === false ? 'Tanpa Konfirmasi' : (meta.confirmationType || ''));
+      document.getElementById('f-notes').value = savedDraft?.notes ?? (meta.text || '');
       renderChecklistDetailsInForm(t);
 
       modal.classList.remove('hidden');
+      saveTradeDraftToLocal();
+
+      if (savedDraft) {
+        showToast('Draft lokal dipulihkan. Klik Simpan Transaksi untuk mengirim ke database.');
+      }
+
       const autoTf = t ? detectPreferredTimeframe(t) : 'H1';
       setFormChartTimeframe(autoTf);
       refreshIcons();
     }
 
     function closeTradeModal() {
+      saveTradeDraftToLocal();
       document.getElementById('trade-modal')?.classList.add('hidden');
     }
 
@@ -4394,6 +4765,7 @@
       else allTrades.unshift(tradeObj);
 
       saveLocalTrades();
+      clearTradeDraftFromLocal(id);
       closeTradeModal();
       applyFilters();
       showToast('Transaksi berhasil disimpan.');
