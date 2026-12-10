@@ -4628,7 +4628,43 @@
           axisLabelVisible: true,
           axisLabelColor: levelColors.entryLine,
           axisLabelTextColor: '#0f172a',
-          title: `ENTRY ${entryPrice}`
+          title: 'ENTRY'
+        });
+      }
+      if (exitPrice > 0) {
+        candleSeries.createPriceLine({
+          price: exitPrice,
+          color: levelColors.exitLine,
+          lineWidth: 1.3,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          axisLabelVisible: true,
+          axisLabelColor: levelColors.exitLine,
+          axisLabelTextColor: '#0f172a',
+          title: 'EXIT'
+        });
+      }
+      if (slPrice > 0) {
+        candleSeries.createPriceLine({
+          price: slPrice,
+          color: levelColors.slLine,
+          lineWidth: 1.3,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          axisLabelVisible: true,
+          axisLabelColor: levelColors.slLine,
+          axisLabelTextColor: '#ffffff',
+          title: 'SL'
+        });
+      }
+      if (tpPrice > 0) {
+        candleSeries.createPriceLine({
+          price: tpPrice,
+          color: levelColors.tpLine,
+          lineWidth: 1.3,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          axisLabelVisible: true,
+          axisLabelColor: levelColors.tpLine,
+          axisLabelTextColor: '#0f172a',
+          title: 'TP'
         });
       }
       if (exitPrice > 0) {
@@ -5075,6 +5111,19 @@
       const meta = parseTradeMeta(t);
       const draftKey = t ? String(t.id) : '__NEW_TRADE__';
       const savedDraft = getTradeDraftMap()[draftKey] || null;
+      const isFirstManualEdit = Boolean(t) && Number(meta.manualEditCount || 0) < 1;
+
+      const defaultSetupVal = isFirstManualEdit
+        ? ''
+        : (t ? (t.setup_tag || '') : 'SMC');
+      const defaultRefinementVal = isFirstManualEdit
+        ? ''
+        : (meta.refinement || '');
+      const defaultConfirmVal = isFirstManualEdit
+        ? ''
+        : (t
+            ? (meta.hasConfirmation === false ? 'Tanpa Konfirmasi' : (meta.confirmationType || ''))
+            : 'CHoCH / MSS di Lower Timeframe (LTF)');
 
       document.getElementById('f-id').value = t ? t.id : '';
       document.getElementById('f-symbol').value = savedDraft?.symbol ?? (t ? (t.symbol || '') : 'XAUUSD');
@@ -5095,9 +5144,9 @@
       document.getElementById('f-news-impact').value = savedDraft?.newsImpact ?? (meta.newsImpact || 'Normal');
       document.getElementById('f-mae-r').value = savedDraft?.maeR ?? (meta.maeR !== null && !isNaN(meta.maeR) ? meta.maeR : '');
       document.getElementById('f-mfe-r').value = savedDraft?.mfeR ?? (meta.mfeR !== null && !isNaN(meta.mfeR) ? meta.mfeR : '');
-      document.getElementById('f-setup').value = savedDraft?.setup ?? (t?.setup_tag || 'SMC');
-      document.getElementById('f-refinement').value = savedDraft?.refinement ?? (meta.refinement || '');
-      document.getElementById('f-confirm-unified').value = savedDraft?.confirmUnified ?? (meta.hasConfirmation === false ? 'Tanpa Konfirmasi' : (meta.confirmationType || 'CHoCH / MSS di Lower Timeframe (LTF)'));
+      document.getElementById('f-setup').value = savedDraft?.setup ?? defaultSetupVal;
+      document.getElementById('f-refinement').value = savedDraft?.refinement ?? defaultRefinementVal;
+      document.getElementById('f-confirm-unified').value = savedDraft?.confirmUnified ?? defaultConfirmVal;
       document.getElementById('f-notes').value = savedDraft?.notes ?? (meta.text || '');
       renderSetupRefinementConfirmPickers();
       renderChecklistDetailsInForm(t);
@@ -5133,6 +5182,9 @@
       const hasConf = confirmRaw !== '' && confirmRaw.toLowerCase() !== 'tanpa konfirmasi';
       const maeRaw = document.getElementById('f-mae-r')?.value;
       const mfeRaw = document.getElementById('f-mfe-r')?.value;
+      const nextManualEditCount = existingTrade
+        ? (Number(existingMeta.manualEditCount || 0) + 1)
+        : 1;
 
       const metaObj = {
         text: document.getElementById('f-notes').value || '',
@@ -5147,7 +5199,7 @@
         trendAlign: document.getElementById('f-trend').value || 'With Trend',
         refinement: splitTagList(document.getElementById('f-refinement')?.value || '').join(', '),
         hasConfirmation: hasConf,
-        confirmationType: hasConf ? splitTagList(confirmRaw).join(', ') : 'Tanpa Konfirmasi',
+        confirmationType: hasConf ? splitTagList(confirmRaw).join(', ') : '',
         ruleStatus: document.getElementById('f-rule-status')?.value || 'ON_PLAN',
         newsImpact: document.getElementById('f-news-impact')?.value || 'Normal',
         maeR: maeRaw !== '' && maeRaw !== undefined ? Number(maeRaw) : null,
@@ -5155,7 +5207,8 @@
         candles: existingMeta.candles || null,
         candlesByTf: existingMeta.candlesByTf || null,
         candleTf: existingMeta.candleTf || '',
-        preferredTf: formChartTf
+        preferredTf: formChartTf,
+        manualEditCount: nextManualEditCount
       };
 
       const openedIso = document.getElementById('f-opened').value
