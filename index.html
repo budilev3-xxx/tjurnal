@@ -510,102 +510,83 @@
         <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7 flex flex-col justify-between">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
                 <i data-lucide="line-chart" class="w-4 h-4 text-emerald-400"></i>
-                Kurva Pertumbuhan Ekuitas (Equity Curve)
-              </h2>
-              <p class="text-xs text-slate-400">Akumulasi saldo bersih per eksekusi trade</p>
+                Kurva Pertumbuhan Ekuitas
+              </h3>
+              <p class="text-[11px] text-slate-400">Akumulasi saldo bersih dari Modal Awal berdasarkan urutan waktu close</p>
             </div>
             <span id="equity-growth-badge" class="text-xs font-bold num-mono px-2.5 py-1 rounded-lg bg-teal-500/15 text-emerald-300 border border-teal-500/30">+0.00%</span>
           </div>
-          <div class="relative h-72 sm:h-80 w-full">
+          <div class="relative h-64 sm:h-72 w-full">
             <canvas id="equityChart"></canvas>
           </div>
         </div>
 
         <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3 gap-2">
-              <div>
-                <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                  <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-400"></i>
-                  Kalender PnL Harian
-                </h2>
-                <p id="calendar-rollover-note" class="text-[11px] text-slate-400">Siklus buka hari 06:00</p>
-              </div>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg bg-slate-900/70 hover:bg-slate-800 border border-slate-700/60 text-slate-200">
-                  <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
-                </button>
-                <span id="calendar-month-label" class="text-xs font-bold text-white min-w-24 text-center">-</span>
-                <button type="button" onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg bg-slate-900/70 hover:bg-slate-800 border border-slate-700/60 text-slate-200">
-                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </div>
-            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1.5">
-              <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
-            </div>
-            <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- BARIS TENGAH: NET PNL HARIAN, JAM EKSEKUSI & DONUT/RADAR -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-5">
-          <div class="mb-3">
-            <h2 class="text-sm font-bold text-white">Net PnL Harian ($)</h2>
-            <p class="text-xs text-slate-400">Performa profit &amp; loss bersih per hari trading</p>
-          </div>
-          <div class="relative h-56 w-full">
-            <canvas id="dailyPnlChart"></canvas>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-4">
-          <div class="mb-3">
-            <h2 class="text-sm font-bold text-white">Performa Jam Eksekusi</h2>
-            <p class="text-xs text-slate-400">Jam profit vs rawan loss</p>
-          </div>
-          <div class="relative h-56 w-full">
-            <canvas id="hourlyChart"></canvas>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-3 flex flex-col justify-between space-y-3">
-          <div>
-            <h2 class="text-xs font-bold text-white flex items-center gap-1.5 mb-1">
-              <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-cyan-400"></i>
-              Win / Loss / BE
-            </h2>
-            <div class="relative h-24 w-full flex items-center justify-center">
-              <canvas id="winLossDonut"></canvas>
-            </div>
-          </div>
-          <div class="border-t border-slate-700/40 pt-2">
-            <div class="flex items-center justify-between mb-1">
-              <h3 class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i>
-                Edge Score Radar
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="calendar-days" class="w-4 h-4 text-cyan-400"></i>
+                Kalender PnL Harian
               </h3>
-              <span id="radar-discipline-badge" class="text-[10px] font-bold num-mono text-amber-300">Disiplin: 0.0/5</span>
+              <p id="calendar-rollover-note" class="text-[10px] text-slate-400">Siklus buka hari 06:00</p>
             </div>
-            <div class="relative h-28 w-full">
-              <canvas id="radarChart"></canvas>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <span id="calendar-month-label" class="text-xs font-bold text-white min-w-[100px] text-center">Bulan Ini</span>
+              <button type="button" onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
             </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400 mb-1">
+            <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- BARIS TENGAH: PnL HARIAN, JAM TERBAIK & RADAR SKOR -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <h4 class="text-xs font-bold text-white mb-0.5">PnL Harian (20 Hari Aktif Terakhir)</h4>
+          <p class="text-[11px] text-slate-400 mb-3">Konsistensi profit/loss per hari trading</p>
+          <div class="relative h-48 w-full"><canvas id="dailyPnlChart"></canvas></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <h4 class="text-xs font-bold text-white mb-0.5">Performa per Jam Entry</h4>
+          <p class="text-[11px] text-slate-400 mb-3">Distribusi PnL berdasarkan jam buka posisi</p>
+          <div class="relative h-48 w-full"><canvas id="hourlyChart"></canvas></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-0.5">
+            <h4 class="text-xs font-bold text-white">Rasio Menang &amp; Radar Skor</h4>
+            <span id="radar-discipline-badge" class="text-[10px] font-bold num-mono text-amber-300">Disiplin: 0.0/5</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mb-3">Proporsi Win/Loss &amp; kualitas eksekusi</p>
+          <div class="grid grid-cols-2 gap-2 h-48 items-center">
+            <div class="relative h-40 w-full"><canvas id="winLossDonut"></canvas></div>
+            <div class="relative h-44 w-full"><canvas id="radarChart"></canvas></div>
           </div>
         </div>
       </div>
 
-      <!-- ANALISA EDGE OTOMATIS & RULE ENGINE TERPRIORITAS -->
+      <!-- BARIS BAWAH: RINGKASAN REKOMENDASI KOREKTIF -->
       <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
             <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-            Saran Korektif Otomatis (Prioritized Rule Engine)
-          </h2>
-          <span class="text-[11px] text-slate-400">Diurutkan berdasarkan dampak finansial &amp; dijaga batas sampel</span>
+            Prioritas Tindakan Korektif &amp; Edge Insight
+          </h3>
+          <button type="button" onclick="switchTab('analytics')" class="text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 underline underline-offset-2">
+            Buka Analisis Lengkap &rarr;
+          </button>
         </div>
         <div id="edge-insights-container" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
       </div>
@@ -613,243 +594,191 @@
 
     <!-- ==================== TAB 2: RIWAYAT TRANSAKSI ==================== -->
     <div id="view-journal" class="hidden space-y-4">
-      <div class="glass-card rounded-2xl p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-base font-bold text-white">Log Riwayat Transaksi</h2>
-            <p class="text-xs text-slate-400">Tanggal &amp; jam tersusun atas-bawah; klik edit untuk detail setup, SL/TP, psikologi &amp; skor disiplin</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="relative">
-              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="search-trades" type="text" oninput="renderHistoryTable()" placeholder="Cari pair, setup, emosi..." class="bg-slate-900/70 border border-slate-700/60 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-teal-500 w-44 sm:w-52" />
-            </div>
-            <button type="button" id="btn-toggle-confirm-col" onclick="toggleConfirmationColumn()" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/60 text-xs font-medium text-slate-300 flex items-center gap-1.5" title="Tampilkan atau sembunyikan kolom Konfirmasi Entry">
-              <i data-lucide="eye-off" class="w-3.5 h-3.5 text-cyan-400"></i>
-              <span id="label-toggle-confirm-col">Konfirmasi: Off</span>
-            </button>
-            <button type="button" onclick="exportCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/60 text-xs font-medium text-slate-200 flex items-center gap-1.5">
-              <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i> Export CSV
-            </button>
-            <button type="button" onclick="exportSupabaseCSV()" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-xs font-medium text-sky-300 flex items-center gap-1.5" title="Export CSV sesuai skema tabel trades di Supabase (siap upload langsung)">
-              <i data-lucide="database" class="w-3.5 h-3.5"></i> Export Supabase
-            </button>
-            <button type="button" onclick="openLocalClearModal()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-medium text-amber-300 flex items-center gap-1.5" title="Hapus data yang tersimpan di browser/HP ini saja (Cloud tetap aman)">
-              <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> Bersihkan Lokal
-            </button>
-          </div>
+      <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="search-trades" type="text" oninput="renderHistoryTable()" placeholder="Cari pair, setup, emosi, atau catatan..." class="w-full bg-slate-900/75 border border-slate-700/60 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-teal-500" />
         </div>
 
-        <div class="history-scroll-container overflow-x-auto max-h-[560px] overflow-y-auto rounded-xl border border-slate-700/40">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button type="button" id="btn-toggle-confirm-col" onclick="toggleConfirmationColumn()" class="px-3 py-2 rounded-xl bg-slate-800/85 hover:bg-slate-700 text-slate-200 border border-slate-700/60 font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="eye" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span id="label-toggle-confirm-col">Konfirmasi: On</span>
+          </button>
+          <button type="button" onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-slate-800/85 hover:bg-slate-700 text-slate-200 border border-slate-700/60 font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Export CSV</span>
+          </button>
+          <button type="button" onclick="exportSupabaseCSV()" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            <span>CSV Supabase</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto history-scroll-container">
           <table class="w-full text-left border-collapse text-xs">
-            <thead class="sticky top-0 z-10 bg-slate-900/95 text-[11px] text-slate-400 border-b border-slate-700/50">
-              <tr id="trades-table-head-row">
-                <th class="py-2.5 px-3">Waktu Close</th>
-                <th class="py-2.5 px-3">Pair</th>
-                <th class="py-2.5 px-3">Arah</th>
-                <th class="py-2.5 px-3 text-right">Lot</th>
-                <th class="py-2.5 px-3 text-right">Entry &rarr; Exit</th>
-                <th class="py-2.5 px-3 text-right">Realized R</th>
-                <th class="py-2.5 px-3">Setup &amp; Sesi</th>
-                <th class="py-2.5 px-3 col-confirm-history hidden">Konfirmasi Entry</th>
-                <th class="py-2.5 px-3">Psikologi &amp; Disiplin</th>
-                <th class="py-2.5 px-3 text-right">Net PnL</th>
-                <th class="py-2.5 px-3 text-center">Aksi</th>
+            <thead>
+              <tr class="border-b border-slate-700/50 bg-slate-900/65 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-3">Waktu Close</th>
+                <th class="py-3 px-3">Pair</th>
+                <th class="py-3 px-3">Arah</th>
+                <th class="py-3 px-3 text-right">Lot</th>
+                <th class="py-3 px-3 text-right">Entry &rarr; Exit</th>
+                <th class="py-3 px-3 text-right">Realized R</th>
+                <th class="py-3 px-3">Metode &amp; Sesi</th>
+                <th class="py-3 px-3 col-confirm-history">Konfirmasi</th>
+                <th class="py-3 px-3">Psikologi &amp; Rules</th>
+                <th class="py-3 px-3 text-right">Net PnL</th>
+                <th class="py-3 px-3 text-center">Aksi</th>
               </tr>
             </thead>
             <tbody id="trades-table-body" class="divide-y divide-slate-800/50"></tbody>
           </table>
-          <div id="history-scroll-sentinel" class="h-2"></div>
         </div>
 
-        <div id="history-pagination-bar" class="hidden flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-slate-400">
-          <span id="history-page-info">Menampilkan 0 dari 0 transaksi</span>
-          <button id="btn-load-more-history" type="button" onclick="loadMoreHistoryRows()" class="px-3.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 font-semibold">Muat 50 Lagi</button>
+        <div id="history-pagination-bar" class="hidden px-4 py-3 border-t border-slate-700/40 bg-slate-900/45 flex items-center justify-between gap-2 text-xs">
+          <span id="history-page-info" class="text-slate-400 num-mono">Menampilkan 0 dari 0 transaksi</span>
+          <button type="button" id="btn-load-more-history" onclick="loadMoreHistoryRows()" class="px-3 py-1.5 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 text-emerald-300 border border-teal-500/35 font-semibold transition">
+            Muat Lebih Banyak
+          </button>
         </div>
+        <div id="history-scroll-sentinel" class="h-2 w-full"></div>
       </div>
     </div>
 
-    <!-- ==================== TAB 3: ANALISIS KUANTITATIF & PSIKOLOGI ==================== -->
-    <div id="view-analytics" class="hidden space-y-4">
-      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <i data-lucide="radar" class="w-4 h-4 text-cyan-400"></i>
-              Analisis — Evaluasi Edge, Konfirmasi &amp; Psikologi
-            </h2>
-            <p id="el-sample-info" class="text-xs text-slate-400">Sampel Analisis: 0 transaksi</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <select id="el-period" onchange="renderEdgeLab()" class="bg-slate-900/70 border border-slate-700/60 text-slate-200 rounded-xl px-2.5 py-1.5">
-              <option value="ALL">Semua Waktu</option>
-              <option value="7D">7 Hari</option>
-              <option value="30D">30 Hari</option>
-              <option value="90D">90 Hari</option>
-              <option value="YTD">Tahun Ini (YTD)</option>
-            </select>
-            <select id="el-symbol" onchange="renderEdgeLab()" class="bg-slate-900/70 border border-slate-700/60 text-slate-200 rounded-xl px-2.5 py-1.5">
-              <option value="ALL">Semua Pair</option>
-            </select>
-            <select id="el-setup" onchange="renderEdgeLab()" class="bg-slate-900/70 border border-slate-700/60 text-slate-200 rounded-xl px-2.5 py-1.5">
-              <option value="ALL">Semua Metode</option>
-            </select>
-            <select id="el-confirm" onchange="renderEdgeLab()" class="bg-slate-900/70 border border-slate-700/60 text-slate-200 rounded-xl px-2.5 py-1.5">
-              <option value="ALL">Semua Konfirmasi</option>
-              <option value="YES">Ada Konfirmasi</option>
-              <option value="NO">Tanpa Konfirmasi</option>
-            </select>
-            <select id="el-session" onchange="renderEdgeLab()" class="bg-slate-900/70 border border-slate-700/60 text-slate-200 rounded-xl px-2.5 py-1.5">
-              <option value="ALL">Semua Sesi</option>
-              <option value="Asia">Asia</option>
-              <option value="London">London</option>
-              <option value="London-NY Overlap">London-NY Overlap</option>
-              <option value="New York">New York</option>
-            </select>
-            <button type="button" onclick="resetEdgeLabFilters()" class="px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60">Reset</button>
-          </div>
+    <!-- ==================== TAB 3: ANALISIS KUANTITATIF (EDGE LAB) ==================== -->
+    <div id="view-analytics" class="hidden space-y-5">
+      <!-- Filter Khusus Analisis -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="el-period" onchange="renderEdgeLab()" class="bg-slate-900/75 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-slate-200">
+            <option value="ALL">Semua Periode</option>
+            <option value="7D">7 Hari Terakhir</option>
+            <option value="30D">30 Hari Terakhir</option>
+            <option value="90D">90 Hari Terakhir</option>
+            <option value="YTD">Tahun Ini (YTD)</option>
+          </select>
+          <select id="el-symbol" onchange="renderEdgeLab()" class="bg-slate-900/75 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-slate-200">
+            <option value="ALL">Semua Pair</option>
+          </select>
+          <select id="el-setup" onchange="renderEdgeLab()" class="bg-slate-900/75 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-slate-200">
+            <option value="ALL">Semua Metode</option>
+          </select>
+          <select id="el-confirm" onchange="renderEdgeLab()" class="bg-slate-900/75 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-slate-200">
+            <option value="ALL">Semua Konfirmasi</option>
+            <option value="YES">Dengan Konfirmasi</option>
+            <option value="NO">Tanpa Konfirmasi</option>
+          </select>
+          <select id="el-session" onchange="renderEdgeLab()" class="bg-slate-900/75 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-slate-200">
+            <option value="ALL">Semua Sesi</option>
+            <option value="Asia">Asia</option>
+            <option value="London">London</option>
+            <option value="London-NY Overlap">London-NY Overlap</option>
+            <option value="New York">New York</option>
+          </select>
+          <button type="button" onclick="resetEdgeLabFilters()" class="px-3 py-1.5 rounded-xl bg-slate-800/85 hover:bg-slate-700 text-slate-300 font-semibold transition">Reset</button>
         </div>
+        <span id="el-sample-info" class="text-[11px] font-bold num-mono text-cyan-300">Sampel Analisis: 0 transaksi</span>
+      </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/40 text-xs num-mono">
-          <span>Net PnL: <strong id="el-kpi-pnl" class="text-emerald-400">$0.00</strong></span>
-          <span>Win Rate: <strong id="el-kpi-wr" class="text-white">0.0%</strong></span>
-          <span>PF: <strong id="el-kpi-pf" class="text-amber-300">0.00</strong></span>
-          <span>Avg Disiplin: <strong id="el-kpi-discipline" class="text-amber-300">0.0/5</strong></span>
-          <span>Avg Hold: <strong id="el-kpi-duration" class="text-cyan-300">-</strong></span>
+      <!-- KPI Utama Edge Lab -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-slate-400 mb-1">Net PnL Sampel</div>
+          <div id="el-kpi-pnl" class="text-lg font-extrabold num-mono text-emerald-400">$0.00</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-slate-400 mb-1">Win Rate</div>
+          <div id="el-kpi-wr" class="text-lg font-extrabold num-mono text-white">0.0%</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-slate-400 mb-1">Profit Factor</div>
+          <div id="el-kpi-pf" class="text-lg font-extrabold num-mono text-white">0.00</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-slate-400 mb-1">Skor Disiplin</div>
+          <div id="el-kpi-discipline" class="text-lg font-extrabold num-mono text-amber-300">0.0/5</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5 col-span-2 sm:col-span-1">
+          <div class="text-slate-400 mb-1">Rata-rata Durasi</div>
+          <div id="el-kpi-duration" class="text-lg font-extrabold num-mono text-cyan-300">-</div>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <!-- Metrik Kuantitatif Lanjutan -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
         <div class="glass-card rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400">SQN Score</div>
-          <div id="el-sqn-val" class="text-xl font-extrabold num-mono text-cyan-300 mt-1">0.00</div>
-          <div id="el-sqn-grade" class="text-[11px] text-slate-400 mt-0.5">Belajar</div>
+          <div class="text-slate-400">SQN Score</div>
+          <div id="el-sqn-val" class="text-base font-extrabold num-mono text-white mt-0.5">0.00</div>
+          <div id="el-sqn-grade" class="text-[10px] text-emerald-400 mt-0.5">-</div>
         </div>
         <div class="glass-card rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400">Rule Adherence</div>
-          <div id="el-adherence-val" class="text-xl font-extrabold num-mono text-emerald-300 mt-1">100%</div>
-          <div id="el-impulsive-rate" class="text-[11px] text-slate-400 mt-0.5">Impulsif Post-Loss: 0%</div>
+          <div class="text-slate-400">Sharpe / Sortino</div>
+          <div id="el-sharpe-val" class="text-base font-extrabold num-mono text-white mt-0.5">0.00</div>
+          <div id="el-sortino-val" class="text-[10px] text-slate-400 num-mono mt-0.5">Sortino: 0.00</div>
         </div>
         <div class="glass-card rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400">RR Leakage</div>
-          <div id="el-rr-leakage-val" class="text-xl font-extrabold num-mono text-amber-300 mt-1">0.00 R</div>
-          <div id="el-rr-plan-vs-real" class="text-[11px] text-slate-400 mt-0.5">Plan 0.0R &rarr; Real 0.0R</div>
+          <div class="text-slate-400">Recovery &amp; Kelly</div>
+          <div id="el-recovery-val" class="text-base font-extrabold num-mono text-white mt-0.5">0.00</div>
+          <div id="el-kelly-val" class="text-[10px] text-cyan-300 num-mono mt-0.5">Half-Kelly: 0.0%</div>
         </div>
         <div class="glass-card rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400">Avg MAE / MFE</div>
-          <div id="el-mae-mfe-val" class="text-lg font-extrabold num-mono text-sky-300 mt-1">- / -</div>
-          <div id="el-left-on-table" class="text-[11px] text-slate-400 mt-0.5">Left on Table: 0.0R</div>
+          <div class="text-slate-400">Kepatuhan Rules</div>
+          <div id="el-adherence-val" class="text-base font-extrabold num-mono text-emerald-400 mt-0.5">100%</div>
+          <div id="el-impulsive-rate" class="text-[10px] text-slate-400 num-mono mt-0.5">Impulsif Post-Loss: 0%</div>
         </div>
         <div class="glass-card rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400">Sharpe / Sortino</div>
-          <div id="el-sharpe-val" class="text-xl font-extrabold num-mono text-white mt-1">0.00</div>
-          <div id="el-sortino-val" class="text-[11px] text-emerald-300 num-mono mt-0.5">Sortino: 0.00</div>
+          <div class="text-slate-400">Kebocoran R:R</div>
+          <div id="el-rr-leakage-val" class="text-base font-extrabold num-mono text-amber-300 mt-0.5">0.00 R</div>
+          <div id="el-rr-plan-vs-real" class="text-[10px] text-slate-400 num-mono mt-0.5">Plan 0.0R &rarr; Real 0.0R</div>
         </div>
         <div class="glass-card rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400">Recovery &amp; Kelly</div>
-          <div id="el-recovery-val" class="text-xl font-extrabold num-mono text-amber-300 mt-1">0.00</div>
-          <div id="el-kelly-val" class="text-[11px] text-slate-400 num-mono mt-0.5">Half-Kelly: 0.0%</div>
+          <div class="text-slate-400">Avg MAE / MFE</div>
+          <div id="el-mae-mfe-val" class="text-base font-extrabold num-mono text-white mt-0.5">- / -</div>
+          <div id="el-left-on-table" class="text-[10px] text-slate-400 num-mono mt-0.5">Isi MAE/MFE di form</div>
         </div>
       </div>
 
-      <!-- PANEL SARAN KOREKTIF OTOMATIS LENGKAP (RULE ENGINE) -->
+      <!-- Actionable Rule Engine -->
       <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-              Saran Korektif Otomatis (Actionable Rule Engine)
+              <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+              Actionable Rule Engine — Evaluasi &amp; Saran Korektif Otomatis
             </h3>
-            <p class="text-[11px] text-slate-400">Diurutkan berdasarkan kebocoran/dampak terbesar dengan validasi kecukupan sampel &amp; target evaluasi ulang</p>
+            <p class="text-[11px] text-slate-400">Diurutkan berdasarkan estimasi dampak kerugian ($), pelanggaran disiplin, dan ukuran sampel</p>
           </div>
           <span id="el-rule-engine-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-teal-500/15 text-emerald-300 border border-teal-500/30">0 Rekomendasi Aktif</span>
         </div>
         <div id="el-rule-engine-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7">
-          <h3 class="text-sm font-bold text-white mb-1">Underwater Equity Curve (Drawdown %)</h3>
-          <p class="text-xs text-slate-400 mb-3">Kedalaman penurunan dari puncak ekuitas pada sampel terfilter</p>
-          <div class="relative h-56 w-full">
-            <canvas id="elDrawdownChart"></canvas>
-          </div>
+      <!-- Grafik Drawdown & Distribusi R-Multiple -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <h4 class="text-xs font-bold text-white mb-1">Kurva Underwater Drawdown (%)</h4>
+          <p class="text-[11px] text-slate-400 mb-3">Kedalaman penurunan dari puncak ekuitas tertinggi</p>
+          <div class="relative h-52 w-full"><canvas id="elDrawdownChart"></canvas></div>
         </div>
-        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-5">
-          <h3 class="text-sm font-bold text-white mb-1">Distribusi Return (R-Multiple)</h3>
-          <p class="text-xs text-slate-400 mb-3">Sebaran hasil transaksi dalam satuan risiko (R)</p>
-          <div class="relative h-56 w-full">
-            <canvas id="elDistChart"></canvas>
-          </div>
+        <div class="glass-card rounded-2xl p-4">
+          <h4 class="text-xs font-bold text-white mb-1">Distribusi Realized R-Multiple</h4>
+          <p class="text-[11px] text-slate-400 mb-3">Sebaran hasil profit &amp; loss dalam satuan risiko R</p>
+          <div class="relative h-52 w-full"><canvas id="elDistChart"></canvas></div>
         </div>
       </div>
 
+      <!-- Grid Tabel Breakdown Performa -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
         <div class="glass-card rounded-2xl p-4">
-          <h3 class="text-sm font-bold text-white mb-2.5">Kepatuhan Aturan (On-Plan vs Off-Plan)</h3>
+          <h4 class="font-bold text-white mb-2">Performa Berdasarkan Metode / Setup</h4>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left">
               <thead>
-                <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
-                  <th class="py-2">Status Kepatuhan</th>
-                  <th class="py-2 text-right">Trade</th>
-                  <th class="py-2 text-right">Win%</th>
-                  <th class="py-2 text-right">Avg R</th>
-                  <th class="py-2 text-right">Net PnL</th>
-                </tr>
-              </thead>
-              <tbody id="breakdown-adherence-body" class="divide-y divide-slate-800/50"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4">
-          <h3 class="text-sm font-bold text-white mb-2.5">Konteks Berita &amp; Volatilitas Market</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
-                  <th class="py-2">Kondisi Berita</th>
-                  <th class="py-2 text-right">Trade</th>
-                  <th class="py-2 text-right">Win%</th>
-                  <th class="py-2 text-right">Avg R</th>
-                  <th class="py-2 text-right">Net PnL</th>
-                </tr>
-              </thead>
-              <tbody id="breakdown-news-body" class="divide-y divide-slate-800/50"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4">
-          <h3 class="text-sm font-bold text-white mb-2.5">Performa Hari (Senin–Minggu) &amp; Arah</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
-                  <th class="py-2">Hari</th>
-                  <th class="py-2 text-right">Trade</th>
-                  <th class="py-2 text-right">Win%</th>
-                  <th class="py-2 text-right">PF</th>
-                  <th class="py-2 text-right">Net PnL</th>
-                </tr>
-              </thead>
-              <tbody id="breakdown-day-body" class="divide-y divide-slate-800/50"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4">
-          <h3 class="text-sm font-bold text-white mb-2.5">Performa Setup / Metode</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
-                  <th class="py-2">Metode / Setup</th>
-                  <th class="py-2 text-right">Trade</th>
-                  <th class="py-2 text-right">Win%</th>
-                  <th class="py-2 text-right">Avg R</th>
-                  <th class="py-2 text-right">Net PnL</th>
+                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
+                  <th class="py-1.5">Metode</th><th class="py-1.5 text-right">Trade</th><th class="py-1.5 text-right">Win%</th><th class="py-1.5 text-right">Avg R</th><th class="py-1.5 text-right">Net PnL</th>
                 </tr>
               </thead>
               <tbody id="breakdown-setup-body" class="divide-y divide-slate-800/50"></tbody>
@@ -858,16 +787,12 @@
         </div>
 
         <div class="glass-card rounded-2xl p-4">
-          <h3 class="text-sm font-bold text-white mb-2.5">Performa Konfirmasi Entry</h3>
+          <h4 class="font-bold text-white mb-2">Performa Refinement &amp; Konfirmasi Entry</h4>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left">
               <thead>
-                <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
-                  <th class="py-2">Jenis Konfirmasi</th>
-                  <th class="py-2 text-right">Trade</th>
-                  <th class="py-2 text-right">Win%</th>
-                  <th class="py-2 text-right">Avg R</th>
-                  <th class="py-2 text-right">Net PnL</th>
+                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
+                  <th class="py-1.5">Refinement / Konfirmasi</th><th class="py-1.5 text-right">Trade</th><th class="py-1.5 text-right">Win%</th><th class="py-1.5 text-right">Avg R</th><th class="py-1.5 text-right">Net PnL</th>
                 </tr>
               </thead>
               <tbody id="breakdown-confirm-body" class="divide-y divide-slate-800/50"></tbody>
@@ -876,16 +801,12 @@
         </div>
 
         <div class="glass-card rounded-2xl p-4">
-          <h3 class="text-sm font-bold text-white mb-2.5">Performa Sesi Market &amp; Pair</h3>
+          <h4 class="font-bold text-white mb-2">Performa Berdasarkan Sesi Market</h4>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left">
               <thead>
-                <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
-                  <th class="py-2">Sesi Market</th>
-                  <th class="py-2 text-right">Trade</th>
-                  <th class="py-2 text-right">Win%</th>
-                  <th class="py-2 text-right">Exp ($)</th>
-                  <th class="py-2 text-right">Net PnL</th>
+                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
+                  <th class="py-1.5">Sesi</th><th class="py-1.5 text-right">Trade</th><th class="py-1.5 text-right">Win%</th><th class="py-1.5 text-right">Exp ($)</th><th class="py-1.5 text-right">Net PnL</th>
                 </tr>
               </thead>
               <tbody id="breakdown-session-body" class="divide-y divide-slate-800/50"></tbody>
@@ -893,17 +814,41 @@
           </div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 lg:col-span-2">
-          <h3 class="text-sm font-bold text-white mb-2.5">Psikologi, Emosi &amp; Skor Disiplin</h3>
+        <div class="glass-card rounded-2xl p-4">
+          <h4 class="font-bold text-white mb-2">Performa Berdasarkan Hari Trading</h4>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left">
               <thead>
-                <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
-                  <th class="py-2">Kondisi Psikologi / Emosi</th>
-                  <th class="py-2 text-right">Trade</th>
-                  <th class="py-2 text-right">Win%</th>
-                  <th class="py-2 text-right">Avg R</th>
-                  <th class="py-2 text-right">Net PnL</th>
+                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
+                  <th class="py-1.5">Hari</th><th class="py-1.5 text-right">Trade</th><th class="py-1.5 text-right">Win%</th><th class="py-1.5 text-right">PF</th><th class="py-1.5 text-right">Net PnL</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-day-body" class="divide-y divide-slate-800/50"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <h4 class="font-bold text-white mb-2">Kepatuhan Rules (On-Plan vs Off-Plan)</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
+                  <th class="py-1.5">Status</th><th class="py-1.5 text-right">Trade</th><th class="py-1.5 text-right">Win%</th><th class="py-1.5 text-right">Avg R</th><th class="py-1.5 text-right">Net PnL</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-adherence-body" class="divide-y divide-slate-800/50"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <h4 class="font-bold text-white mb-2">Performa Berdasarkan Psikologi &amp; Emosi</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
+                  <th class="py-1.5">Emosi</th><th class="py-1.5 text-right">Trade</th><th class="py-1.5 text-right">Win%</th><th class="py-1.5 text-right">Avg R</th><th class="py-1.5 text-right">Net PnL</th>
                 </tr>
               </thead>
               <tbody id="breakdown-emotion-body" class="divide-y divide-slate-800/50"></tbody>
@@ -911,95 +856,121 @@
           </div>
         </div>
 
-        <!-- ANALISA PRE-ENTRY CHECKLIST -->
-        <div class="glass-card rounded-2xl p-4 lg:col-span-2 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/40 pb-2.5">
+        <div class="glass-card rounded-2xl p-4 lg:col-span-2">
+          <h4 class="font-bold text-white mb-2">Kondisi Berita / Volatilitas Market</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
+                  <th class="py-1.5">Kondisi</th><th class="py-1.5 text-right">Trade</th><th class="py-1.5 text-right">Win%</th><th class="py-1.5 text-right">Avg R</th><th class="py-1.5 text-right">Net PnL</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-news-body" class="divide-y divide-slate-800/50"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 lg:col-span-2 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                <i data-lucide="list-checks" class="w-4 h-4 text-emerald-400"></i>
-                Analisa &amp; Kepatuhan Pre-Entry Checklist
-              </h3>
-              <p class="text-[11px] text-slate-400">Perbandingan performa berdasarkan kelengkapan checklist, skor kesiapan, kategori &amp; butir yang terlewat saat loss</p>
+              <h4 class="font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="git-merge" class="w-4 h-4 text-cyan-400"></i>
+                Matriks Keterkaitan Metode + Refinement + Konfirmasi terhadap Win Rate
+              </h4>
+              <p class="text-[11px] text-slate-400">Mengukur kombinasi setup, area refinement, dan konfirmasi entry mana yang paling konsisten menghasilkan win rate &amp; profit</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-[11px] num-mono">
-              <span id="chk-analytics-coverage" class="px-2.5 py-1 rounded-full bg-slate-900/75 border border-slate-700/60 text-slate-300">Terisi: 0/0 (0%)</span>
-              <span id="chk-analytics-avg-score" class="px-2.5 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-emerald-300 font-bold">Avg Skor: 0%</span>
+            <span id="el-combo-winrate-summary" class="text-[11px] font-bold num-mono px-2.5 py-1 rounded-lg bg-slate-900/75 border border-slate-700/60 text-cyan-300">Kombinasi: -</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
+                  <th class="py-1.5">Metode</th>
+                  <th class="py-1.5">Refinement</th>
+                  <th class="py-1.5">Konfirmasi Entry</th>
+                  <th class="py-1.5 text-right">Trade</th>
+                  <th class="py-1.5 text-right">Win Rate</th>
+                  <th class="py-1.5 text-right">Avg R</th>
+                  <th class="py-1.5 text-right">Net PnL</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-combo-mrf-body" class="divide-y divide-slate-800/50"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALISA PRE-ENTRY CHECKLIST -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/40 pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-4 h-4 text-emerald-400"></i>
+              Analisa Dampak Pre-Entry Checklist
+            </h3>
+            <p class="text-[11px] text-slate-400">Perbandingan performa transaksi berdasarkan kelengkapan checklist sebelum entry</p>
+          </div>
+          <div class="flex items-center gap-2 num-mono text-[11px]">
+            <span id="chk-analytics-coverage" class="px-2.5 py-1 rounded-lg bg-slate-900/75 border border-slate-700/60 text-slate-200">Terisi: 0/0 (0%)</span>
+            <span id="chk-analytics-avg-score" class="px-2.5 py-1 rounded-lg bg-teal-500/15 border border-teal-500/35 text-emerald-300 font-bold">Avg Skor: 0%</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-slate-900/45 border border-slate-700/45 rounded-xl p-3.5">
+            <h4 class="font-bold text-white mb-2">Performa Pre-Entry Checklist (Complete / Partial / Not Filled)</h4>
+            <table class="w-full text-left">
+              <thead>
+                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
+                  <th class="py-1.5">Status</th><th class="py-1.5 text-right">Trade</th><th class="py-1.5 text-right">Win%</th><th class="py-1.5 text-right">Avg R</th><th class="py-1.5 text-right">Net PnL</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-checklist-body" class="divide-y divide-slate-800/50"></tbody>
+            </table>
+          </div>
+
+          <div class="bg-slate-900/45 border border-slate-700/45 rounded-xl p-3.5">
+            <h4 class="font-bold text-white mb-2">Performa per Tingkat Skor Checklist</h4>
+            <table class="w-full text-left">
+              <thead>
+                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
+                  <th class="py-1.5">Rentang Skor</th><th class="py-1.5 text-right">Trade</th><th class="py-1.5 text-right">Win%</th><th class="py-1.5 text-right">Avg R</th><th class="py-1.5 text-right">Net PnL</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-checklist-score-body" class="divide-y divide-slate-800/50"></tbody>
+            </table>
+          </div>
+
+          <div class="bg-slate-900/45 border border-slate-700/45 rounded-xl p-3.5">
+            <h4 class="font-bold text-white mb-2">Kepatuhan per Kategori Checklist</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead>
+                  <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
+                    <th class="py-1.5">Kategori</th><th class="py-1.5 text-right">Terisi</th><th class="py-1.5 text-right">Win Full</th><th class="py-1.5 text-right">Win Sebagian</th><th class="py-1.5 text-right">Selisih PnL</th>
+                  </tr>
+                </thead>
+                <tbody id="breakdown-checklist-category-body" class="divide-y divide-slate-800/50"></tbody>
+              </table>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="bg-slate-900/40 border border-slate-700/40 rounded-xl p-3">
-              <h4 class="text-xs font-bold text-slate-200 mb-2">Performa Berdasarkan Status Checklist</h4>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
-                      <th class="py-1.5">Status Checklist</th>
-                      <th class="py-1.5 text-right">Trade</th>
-                      <th class="py-1.5 text-right">Win%</th>
-                      <th class="py-1.5 text-right">Avg R</th>
-                      <th class="py-1.5 text-right">Net PnL</th>
-                    </tr>
-                  </thead>
-                  <tbody id="breakdown-checklist-body" class="divide-y divide-slate-800/50"></tbody>
-                </table>
-              </div>
+          <div class="bg-slate-900/45 border border-slate-700/45 rounded-xl p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h4 class="font-bold text-white">Butir Paling Sering Terlewat Saat Loss</h4>
+              <button type="button" id="btn-toggle-missed-items" onclick="toggleShowAllMissedChecklistItems()" class="hidden text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 underline underline-offset-2">
+                Lihat Semua
+              </button>
             </div>
-
-            <div class="bg-slate-900/40 border border-slate-700/40 rounded-xl p-3">
-              <h4 class="text-xs font-bold text-slate-200 mb-2">Performa per Tingkat Skor Checklist</h4>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
-                      <th class="py-1.5">Tingkat Pemenuhan</th>
-                      <th class="py-1.5 text-right">Trade</th>
-                      <th class="py-1.5 text-right">Win%</th>
-                      <th class="py-1.5 text-right">Avg R</th>
-                      <th class="py-1.5 text-right">Net PnL</th>
-                    </tr>
-                  </thead>
-                  <tbody id="breakdown-checklist-score-body" class="divide-y divide-slate-800/50"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="bg-slate-900/40 border border-slate-700/40 rounded-xl p-3">
-              <h4 class="text-xs font-bold text-slate-200 mb-2">Kepatuhan per Kategori Checklist</h4>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
-                      <th class="py-1.5">Kategori</th>
-                      <th class="py-1.5 text-right">Pemenuhan</th>
-                      <th class="py-1.5 text-right">Win% Penuh</th>
-                      <th class="py-1.5 text-right">Win% Kurang</th>
-                      <th class="py-1.5 text-right">Selisih PnL</th>
-                    </tr>
-                  </thead>
-                  <tbody id="breakdown-checklist-category-body" class="divide-y divide-slate-800/50"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="bg-slate-900/40 border border-slate-700/40 rounded-xl p-3">
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <h4 class="text-xs font-bold text-slate-200">Butir Paling Sering Terlewat Saat Loss</h4>
-                <button type="button" id="btn-toggle-missed-items" onclick="toggleShowAllMissedChecklistItems()" class="hidden text-[10px] font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-2">Lihat Semua</button>
-              </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="text-[11px] text-slate-400 border-b border-slate-700/40">
-                      <th class="py-1.5">Butir Checklist</th>
-                      <th class="py-1.5 text-right">Terlewat</th>
-                      <th class="py-1.5 text-right">Loss Rate</th>
-                      <th class="py-1.5 text-right">PnL Saat Lewat</th>
-                    </tr>
-                  </thead>
-                  <tbody id="breakdown-checklist-missed-body" class="divide-y divide-slate-800/50"></tbody>
-                </table>
-              </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead>
+                  <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
+                    <th class="py-1.5">Butir Checklist</th><th class="py-1.5 text-right">Terlewat</th><th class="py-1.5 text-right">Rasio Loss</th><th class="py-1.5 text-right">Total PnL</th>
+                  </tr>
+                </thead>
+                <tbody id="breakdown-checklist-missed-body" class="divide-y divide-slate-800/50"></tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -1007,28 +978,26 @@
     </div>
   </main>
 
-  <!-- ==================== MODAL 1: CATAT / EDIT TRANSAKSI + CHART SISI KIRI ==================== -->
+  <!-- ==================== MODAL 1: FORM TAMBAH / EDIT TRANSAKSI ==================== -->
   <div id="trade-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-5">
     <div class="min-h-full flex items-center justify-center">
-      <div class="glass-card w-full max-w-7xl rounded-2xl border border-slate-700/60 p-4 sm:p-6 space-y-4 text-xs">
-        <div class="flex items-center justify-between border-b border-slate-700/40 pb-3">
-          <div>
-            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <i data-lucide="candlestick-chart" class="w-4 h-4 text-emerald-400"></i>
-              Catat / Edit Transaksi &amp; Chart Koordinat
-            </h3>
-            <p class="text-[11px] text-slate-400">
-              <span id="form-chart-tz-badge">Zona Waktu Lokal</span> • <span id="form-chart-status" class="text-cyan-300">-</span>
-            </p>
-          </div>
+      <div class="glass-card w-full max-w-6xl rounded-2xl border border-slate-700/60 overflow-hidden text-xs">
+        <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-700/40 bg-slate-900/60">
+          <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="candlestick-chart" class="w-4 h-4 text-emerald-400"></i>
+            Catat / Edit Transaksi &amp; Analisis Chart
+          </h3>
           <button type="button" onclick="closeTradeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
 
-        <form id="trade-form" onsubmit="saveTradeForm(event)" class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-          <div class="md:col-span-7 space-y-3 md:sticky md:top-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        <form id="trade-form" onsubmit="saveTradeForm(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 sm:p-5">
+          <input id="f-id" type="hidden" />
+
+          <!-- Kolom Kiri Modal: Preview Chart Koordinat -->
+          <div class="lg:col-span-5 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex items-center gap-1 bg-slate-900/70 p-1 rounded-xl border border-slate-700/50 text-[11px] font-bold">
                 <button type="button" data-form-tf="M5" onclick="setFormChartTimeframe('M5')" class="form-tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">M5</button>
                 <button type="button" data-form-tf="M15" onclick="setFormChartTimeframe('M15')" class="form-tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">M15</button>
@@ -1036,111 +1005,99 @@
                 <button type="button" data-form-tf="H4" onclick="setFormChartTimeframe('H4')" class="form-tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">H4</button>
               </div>
               <div class="flex items-center gap-1.5 text-[11px]">
-                <button type="button" onclick="toggleTradingViewEmbed('form')" id="btn-tv-form" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 font-semibold">TradingView</button>
-                <button type="button" onclick="toggleChartIndicator('rsi')" class="px-2.5 py-1 rounded-lg bg-slate-800/90 text-slate-200 border border-slate-600/60 font-semibold">RSI (14)</button>
-                <button type="button" onclick="toggleChartIndicator('stoch')" class="px-2.5 py-1 rounded-lg bg-slate-800/90 text-slate-200 border border-slate-600/60 font-semibold">Stoch (9,3,3)</button>
+                <button type="button" onclick="toggleTradingViewEmbed('form')" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 font-semibold">TradingView</button>
+                <button type="button" onclick="toggleChartIndicator('rsi')" class="px-2 py-1 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700/60 font-semibold">RSI</button>
+                <button type="button" onclick="toggleChartIndicator('stoch')" class="px-2 py-1 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700/60 font-semibold">Stoch</button>
               </div>
             </div>
 
-            <div id="tv-form-container" class="relative w-full h-[340px] sm:h-[460px] rounded-xl overflow-hidden border border-slate-700/50 bg-[#141923]"></div>
+            <div id="tv-form-container" class="relative w-full h-[300px] sm:h-[360px] rounded-xl overflow-hidden border border-slate-700/50 bg-[#141923]"></div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] num-mono">
-              <div class="bg-slate-900/70 border border-blue-500/45 rounded-xl px-3 py-2 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-blue-600 border border-white inline-block shrink-0"></span>
-                <span class="text-sky-400 font-bold">ENTRY:</span> <span id="legend-entry-val" class="text-white">-</span>
-              </div>
-              <div class="bg-slate-900/70 border border-amber-500/45 rounded-xl px-3 py-2 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 border border-white inline-block shrink-0"></span>
-                <span class="text-amber-400 font-bold">EXIT:</span> <span id="legend-exit-val" class="text-white">-</span>
-              </div>
-              <div class="bg-slate-900/70 border border-rose-500/45 rounded-xl px-3 py-2 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-600 border border-white inline-block shrink-0"></span>
-                <span class="text-rose-400 font-bold">SL:</span> <span id="legend-sl-val" class="text-white">-</span>
-              </div>
-              <div class="bg-slate-900/70 border border-emerald-500/45 rounded-xl px-3 py-2 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white inline-block shrink-0"></span>
-                <span class="text-emerald-400 font-bold">TP:</span> <span id="legend-tp-val" class="text-white">-</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-900/65 border border-slate-700/45 rounded-xl px-3 py-2 num-mono">
+              <span id="form-chart-status" class="text-slate-400">Simulasi Struktur Harga</span>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="text-sky-300">IN: <strong id="legend-entry-val">-</strong></span>
+                <span class="text-amber-300">OUT: <strong id="legend-exit-val">-</strong></span>
+                <span class="text-rose-400">SL: <strong id="legend-sl-val">-</strong></span>
+                <span class="text-emerald-400">TP: <strong id="legend-tp-val">-</strong></span>
               </div>
             </div>
           </div>
 
-          <div class="md:col-span-5 space-y-2.5">
-            <input id="f-id" type="hidden" />
-            <div class="grid grid-cols-3 gap-2">
+          <!-- Kolom Kanan Modal: Input Data & Evaluasi -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div>
-                <label class="block text-slate-400 mb-1">Pair / Aset</label>
-                <input id="f-symbol" type="text" required oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white uppercase focus:outline-none focus:border-teal-500" />
+                <label class="block text-slate-400 mb-1">Pair / Simbol</label>
+                <input id="f-symbol" type="text" required oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white uppercase font-bold focus:outline-none focus:border-teal-500" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Arah</label>
-                <select id="f-side" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-500">
+                <select id="f-side" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white font-bold focus:outline-none focus:border-teal-500">
                   <option value="BUY">BUY</option>
                   <option value="SELL">SELL</option>
                 </select>
               </div>
               <div>
-                <label class="block text-slate-400 mb-1">Lot</label>
-                <input id="f-lot" type="number" step="0.01" value="0.1" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white num-mono focus:outline-none focus:border-teal-500" />
+                <label class="block text-slate-400 mb-1">Lot Size</label>
+                <input id="f-lot" type="number" step="0.01" value="0.10" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white num-mono focus:outline-none focus:border-teal-500" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Net PnL ($)</label>
+                <input id="f-pnl" type="number" step="0.01" required class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white num-mono font-bold focus:outline-none focus:border-teal-500" />
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 num-mono">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div>
                 <label class="block text-slate-400 mb-1">Harga Entry</label>
-                <input id="f-entry" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-500" />
+                <input id="f-entry" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white num-mono focus:outline-none focus:border-teal-500" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Harga Exit</label>
-                <input id="f-exit" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-amber-500" />
+                <input id="f-exit" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white num-mono focus:outline-none focus:border-teal-500" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Stop Loss (SL)</label>
-                <input id="f-sl" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-rose-500" />
+                <input id="f-sl" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white num-mono focus:outline-none focus:border-teal-500" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Take Profit (TP)</label>
-                <input id="f-tp" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-emerald-500" />
+                <input id="f-tp" type="number" step="any" oninput="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white num-mono focus:outline-none focus:border-teal-500" />
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-slate-400 mb-1">Waktu Open (Lokal)</label>
-                <input id="f-opened" type="datetime-local" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-500" />
+                <label class="block text-slate-400 mb-1">Waktu Open</label>
+                <input id="f-opened" type="datetime-local" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white num-mono focus:outline-none focus:border-teal-500" />
               </div>
               <div>
-                <label class="block text-slate-400 mb-1">Waktu Close (Lokal)</label>
-                <input id="f-closed" type="datetime-local" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-500" />
+                <label class="block text-slate-400 mb-1">Waktu Close</label>
+                <input id="f-closed" type="datetime-local" onchange="scheduleFormChartRefresh()" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white num-mono focus:outline-none focus:border-teal-500" />
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="block text-slate-400 mb-1">Net PnL ($)</label>
-                <input id="f-pnl" type="number" step="any" required class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white num-mono focus:outline-none focus:border-teal-500" />
-              </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div>
                 <label class="block text-slate-400 mb-1">Sesi Market</label>
                 <select id="f-session" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-500">
                   <option value="Asia">Asia</option>
-                  <option value="London">London</option>
+                  <option value="London" selected>London</option>
                   <option value="London-NY Overlap">London-NY Overlap</option>
                   <option value="New York">New York</option>
                 </select>
               </div>
               <div>
-                <label class="block text-slate-400 mb-1">Skor Disiplin (1–5)</label>
-                <select id="f-discipline" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-amber-300 font-bold focus:outline-none focus:border-amber-500">
-                  <option value="5">5 — Sangat Disiplin</option>
-                  <option value="4" selected>4 — Disiplin</option>
-                  <option value="3">3 — Cukup</option>
-                  <option value="2">2 — Kurang Disiplin</option>
-                  <option value="1">1 — Melanggar Rules</option>
+                <label class="block text-slate-400 mb-1">Skor Disiplin (1-5)</label>
+                <select id="f-discipline" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-500">
+                  <option value="5">5 - Sangat Disiplin</option>
+                  <option value="4" selected>4 - Sesuai Rencana</option>
+                  <option value="3">3 - Cukup</option>
+                  <option value="2">2 - Kurang Disiplin</option>
+                  <option value="1">1 - Melanggar Rules</option>
                 </select>
               </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-slate-400 mb-1">Psikologi / Emosi</label>
                 <select id="f-emotion" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-500">
@@ -1149,60 +1106,77 @@
                   <option value="Ragu-ragu">Ragu-ragu</option>
                   <option value="FOMO">FOMO</option>
                   <option value="Revenge">Revenge</option>
+                  <option value="Serakah (Greedy)">Serakah (Greedy)</option>
                 </select>
               </div>
-              <div>
-                <label class="block text-slate-400 mb-1">Arah Tren</label>
-                <select id="f-trend" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-500">
-                  <option value="With Trend">With Trend (Searah)</option>
-                  <option value="Counter Trend">Counter Trend (Melawan)</option>
-                  <option value="Range / Sideways">Range / Sideways</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 num-mono">
               <div>
                 <label class="block text-slate-400 mb-1">Kepatuhan Rules</label>
-                <select id="f-rule-status" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2 py-1.5 text-white font-sans focus:outline-none focus:border-teal-500">
+                <select id="f-rule-status" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-500">
                   <option value="ON_PLAN">On-Plan (Sesuai)</option>
                   <option value="OFF_PLAN">Off-Plan (Melanggar)</option>
                 </select>
               </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div>
-                <label class="block text-slate-400 mb-1">Konteks Berita</label>
-                <select id="f-news-impact" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2 py-1.5 text-white font-sans focus:outline-none focus:border-amber-500">
-                  <option value="Normal">Normal Market</option>
-                  <option value="High Impact News">High-Impact News</option>
+                <label class="block text-slate-400 mb-1">Arah Trend HTF</label>
+                <select id="f-trend" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-500">
+                  <option value="With Trend">With Trend</option>
+                  <option value="Counter Trend">Counter Trend</option>
+                  <option value="Sideways / Range">Sideways / Range</option>
                 </select>
               </div>
               <div>
-                <label class="block text-slate-400 mb-1" title="Max Adverse Excursion dalam satuan R (misal 0.6)">MAE (R)</label>
-                <input id="f-mae-r" type="number" step="0.05" min="0" placeholder="0.40" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2 py-1.5 text-white focus:outline-none focus:border-rose-500" />
+                <label class="block text-slate-400 mb-1">Dampak Berita</label>
+                <select id="f-news-impact" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-500">
+                  <option value="Normal">Normal</option>
+                  <option value="High Impact News">High Impact News</option>
+                  <option value="Low Liquidity">Low Liquidity</option>
+                </select>
               </div>
               <div>
-                <label class="block text-slate-400 mb-1" title="Max Favorable Excursion dalam satuan R (misal 2.4)">MFE (R)</label>
-                <input id="f-mfe-r" type="number" step="0.05" min="0" placeholder="1.80" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-2 py-1.5 text-white focus:outline-none focus:border-teal-500" />
+                <label class="block text-slate-400 mb-1">MAE (Drawdown R)</label>
+                <input id="f-mae-r" type="number" step="0.05" placeholder="0.35" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white num-mono focus:outline-none focus:border-teal-500" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">MFE (Peak Profit R)</label>
+                <input id="f-mfe-r" type="number" step="0.05" placeholder="2.10" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white num-mono focus:outline-none focus:border-teal-500" />
               </div>
             </div>
 
             <div>
-              <label class="block text-slate-400 mb-1">Metode / Setup (Ketik Bebas atau Pilih)</label>
-              <input id="f-setup" type="text" list="setup-dynamic-list" placeholder="Contoh: SMC Orderblock, Breakout H1, RSI Divergence..." class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-teal-500" />
+              <label class="block text-slate-400 mb-1">Metode / Setup (Pilih 1 atau Lebih + Input Manual)</label>
+              <div id="setup-preset-chips" class="flex flex-wrap gap-1.5 mb-1.5"></div>
+              <input id="f-setup" type="text" list="setup-dynamic-list" value="SMC" oninput="renderSetupRefinementConfirmPickers()" placeholder="Klik chip di atas atau ketik manual (pisahkan koma jika >1)..." class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-teal-500" />
               <datalist id="setup-dynamic-list"></datalist>
             </div>
 
-            <div>
-              <label class="block text-slate-400 mb-1">Konfirmasi Entry (Pilih atau Ketik Bebas)</label>
-              <input id="f-confirm-unified" type="text" list="confirm-dynamic-list" placeholder="Pilih 'Tanpa Konfirmasi' atau jenis konfirmasi..." class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-teal-500" />
+            <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-700/50 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-slate-300 font-semibold">Refinement Zona / Area (Multi-Klik + Manual)</label>
+                <span class="text-[10px] text-cyan-300">Otomatis sesuai Metode terpilih</span>
+              </div>
+              <div id="refinement-preset-chips" class="flex flex-wrap gap-1.5"></div>
+              <input id="f-refinement" type="text" oninput="renderSetupRefinementConfirmPickers()" placeholder="Klik refinement di atas atau tulis manual (pisahkan dengan koma)..." class="w-full bg-slate-950/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-700/50 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-slate-300 font-semibold">Konfirmasi Entry (Multi-Klik + Manual)</label>
+                <button type="button" onclick="setNoConfirmationMode()" class="text-[10px] font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-2">Set Tanpa Konfirmasi</button>
+              </div>
+              <div id="confirm-preset-chips" class="flex flex-wrap gap-1.5"></div>
+              <input id="f-confirm-unified" type="text" list="confirm-dynamic-list" value="CHoCH / MSS di Lower Timeframe (LTF)" oninput="renderSetupRefinementConfirmPickers()" placeholder="Klik konfirmasi di atas atau ketik manual (pisahkan dengan koma)..." class="w-full bg-slate-950/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-teal-500" />
               <datalist id="confirm-dynamic-list">
                 <option value="Tanpa Konfirmasi"></option>
-                <option value="Stochastic Cross (9,3,3) + RSI (14)"></option>
-                <option value="Candlestick Rejection / Pinbar / Engulfing"></option>
-                <option value="Break of Structure (BOS) / CHoCH"></option>
-                <option value="RSI Divergence / Overbought-Oversold"></option>
-                <option value="Support / Resistance / SnD Retest"></option>
-                <option value="EMA Crossover / Trendline Bounce"></option>
+                <option value="CHoCH / MSS di Lower Timeframe (LTF)"></option>
+                <option value="Market Structure Shift (MSS) + Displacement"></option>
+                <option value="CISD"></option>
+                <option value="Engulfing"></option>
+                <option value="Wick Rejection kuat"></option>
+                <option value="Candle Close kembali ke dalam range"></option>
+                <option value="Pin Bar"></option>
               </datalist>
             </div>
 
@@ -1422,40 +1396,225 @@
     const STORAGE_KEY_TRADE_DRAFT = 'trade_jurnal_edit_draft_v1';
     const HISTORY_PAGE_SIZE = 50;
 
+    // Katalog terkelompok Metode -> Refinement -> Konfirmasi Entry
+    const STRATEGY_FRAMEWORK_CATALOG = [
+      {
+        method: 'SMC',
+        refinements: ['OB', 'Breaker', 'FVG', 'Inducement'],
+        confirmations: ['CHoCH / MSS di Lower Timeframe (LTF)', 'Engulfing']
+      },
+      {
+        method: 'ICT',
+        refinements: ['FVG', 'IFVG', 'OB', 'Breaker', 'OTE'],
+        confirmations: ['Market Structure Shift (MSS) + Displacement', 'CISD']
+      },
+      {
+        method: 'Liquidity Sweep',
+        refinements: ['EQH / EQL', 'BSL / SSL'],
+        confirmations: ['Wick Rejection kuat', 'Candle Close kembali ke dalam range', 'MSS LTF']
+      },
+      {
+        method: 'Supply & Demand',
+        refinements: ['Fresh Zone', 'Decisional / Origin'],
+        confirmations: ['Engulfing di dalam zona', 'Break struktur minor LTF']
+      },
+      {
+        method: 'Support & Resistance',
+        refinements: ['Flip Zone (RBS/SBR)', 'Major Level'],
+        confirmations: ['Wick Rejection', 'Bullish/Bearish Engulfing', 'Pin Bar']
+      },
+      {
+        method: 'Breakout & Retest',
+        refinements: ['Area bekas batas struktur (Retest)'],
+        confirmations: ['Rejection candle saat retest', 'Kelanjutan arah breakout']
+      },
+      {
+        method: 'Fakeout',
+        refinements: ['Batas luar range / SNR'],
+        confirmations: ['Trap candle diikuti candle impulsif berlawanan arah (Reclaim)']
+      },
+      {
+        method: 'Chart Pattern',
+        refinements: ['Neckline', 'Garis batas pola'],
+        confirmations: ['Candle Close menembus Neckline + Retest']
+      },
+      {
+        method: 'Candlestick Pattern',
+        refinements: ['Area SNR / SND / OB'],
+        confirmations: ['Candle berikutnya menembus High/Low pola candle konfirmasi']
+      },
+      {
+        method: 'Trendline',
+        refinements: ['Titik sentuhan ke-3 atau area Retest'],
+        confirmations: ['Bounce candle (Pin Bar/Engulfing)', 'Close menembus garis']
+      },
+      {
+        method: 'Fibonacci',
+        refinements: ['Golden Pocket (0.618–0.65)', 'OTE'],
+        confirmations: ['Reaksi penolakan di level Fibo + MSS / Engulfing LTF']
+      },
+      {
+        method: 'Elliott Wave',
+        refinements: ['Akhir Wave 2 atau Wave 4'],
+        confirmations: ['Awal impulsif Wave 3 atau Wave 5 (menembus sub-struktur koreksi)']
+      }
+    ];
+
+    function splitTagList(rawVal) {
+      return String(rawVal || '')
+        .split(/[,|;]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function toggleCommaTagInput(inputId, tagLabel, excludeValues = []) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const cleanTag = String(tagLabel || '').trim();
+      if (!cleanTag) return;
+
+      let list = splitTagList(el.value);
+      if (excludeValues.length) {
+        const lowerEx = excludeValues.map((x) => x.toLowerCase());
+        list = list.filter((item) => !lowerEx.includes(item.toLowerCase()));
+      }
+
+      const existingIdx = list.findIndex((item) => item.toLowerCase() === cleanTag.toLowerCase());
+      if (existingIdx >= 0) {
+        list.splice(existingIdx, 1);
+      } else {
+        list.push(cleanTag);
+      }
+
+      el.value = list.join(', ');
+      renderSetupRefinementConfirmPickers();
+      scheduleTradeDraftSave();
+    }
+
+    function setNoConfirmationMode() {
+      const el = document.getElementById('f-confirm-unified');
+      if (!el) return;
+      el.value = 'Tanpa Konfirmasi';
+      renderSetupRefinementConfirmPickers();
+      scheduleTradeDraftSave();
+    }
+
+    function renderSetupRefinementConfirmPickers() {
+      const setupInput = document.getElementById('f-setup');
+      const refInput = document.getElementById('f-refinement');
+      const confInput = document.getElementById('f-confirm-unified');
+
+      const setupChipsEl = document.getElementById('setup-preset-chips');
+      const refChipsEl = document.getElementById('refinement-preset-chips');
+      const confChipsEl = document.getElementById('confirm-preset-chips');
+      if (!setupChipsEl || !refChipsEl || !confChipsEl) return;
+
+      const selectedSetups = splitTagList(setupInput?.value);
+      const selectedRefs = splitTagList(refInput?.value);
+      const selectedConfs = splitTagList(confInput?.value);
+
+      const selectedSetupsLower = selectedSetups.map((s) => s.toLowerCase());
+      const selectedRefsLower = selectedRefs.map((s) => s.toLowerCase());
+      const selectedConfsLower = selectedConfs.map((s) => s.toLowerCase());
+
+      // 1. Render chip metode utama
+      setupChipsEl.innerHTML = STRATEGY_FRAMEWORK_CATALOG.map((item) => {
+        const isActive = selectedSetupsLower.includes(item.method.toLowerCase());
+        const cls = isActive
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/25 text-emerald-300 border border-teal-400/60 shadow-sm transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition';
+        return `<button type="button" onclick="toggleCommaTagInput('f-setup', '${escapeHtml(item.method)}')" class="${cls}">${isActive ? '✓ ' : ''}${escapeHtml(item.method)}</button>`;
+      }).join('');
+
+      // Tentukan grup metode aktif untuk menampilkan refinement & konfirmasi yang relevan
+      const matchedGroups = STRATEGY_FRAMEWORK_CATALOG.filter((item) =>
+        selectedSetupsLower.some((sel) => sel === item.method.toLowerCase() || sel.includes(item.method.toLowerCase()))
+      );
+
+      // Jika belum ada metode yang dipilih, kosongkan pilihan refinement & konfirmasi
+      if (!matchedGroups.length) {
+        refChipsEl.innerHTML = '<span class="text-[11px] text-slate-400 italic">Pilih minimal satu Metode / Setup di atas untuk menampilkan pilihan Refinement.</span>';
+        confChipsEl.innerHTML = '<span class="text-[11px] text-slate-400 italic">Pilih minimal satu Metode / Setup di atas untuk menampilkan pilihan Konfirmasi Entry.</span>';
+        return;
+      }
+
+      const activeGroups = matchedGroups;
+
+      // 2. Render chip refinement terkelompok per metode
+      const refSeen = new Set();
+      const refChipsHtml = [];
+      activeGroups.forEach((grp) => {
+        grp.refinements.forEach((refLabel) => {
+          const key = refLabel.toLowerCase();
+          if (refSeen.has(key)) return;
+          refSeen.add(key);
+          const isActive = selectedRefsLower.includes(key);
+          const cls = isActive
+            ? 'px-2 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/60 transition'
+            : 'px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800/75 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition';
+          const prefix = matchedGroups.length > 1 ? `<span class="opacity-65 mr-1">[${escapeHtml(grp.method)}]</span>` : '';
+          refChipsHtml.push(
+            `<button type="button" onclick="toggleCommaTagInput('f-refinement', '${escapeHtml(refLabel)}')" class="${cls}">${isActive ? '✓ ' : ''}${prefix}${escapeHtml(refLabel)}</button>`
+          );
+        });
+      });
+      refChipsEl.innerHTML = refChipsHtml.join('');
+
+      // 3. Render chip konfirmasi terkelompok per metode
+      const confSeen = new Set();
+      const confChipsHtml = [];
+      activeGroups.forEach((grp) => {
+        grp.confirmations.forEach((confLabel) => {
+          const key = confLabel.toLowerCase();
+          if (confSeen.has(key)) return;
+          confSeen.add(key);
+          const isActive = selectedConfsLower.includes(key);
+          const cls = isActive
+            ? 'px-2 py-1 rounded-lg text-[11px] font-bold bg-teal-500/25 text-emerald-200 border border-teal-400/60 transition'
+            : 'px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800/75 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition';
+          const prefix = matchedGroups.length > 1 ? `<span class="opacity-65 mr-1">[${escapeHtml(grp.method)}]</span>` : '';
+          confChipsHtml.push(
+            `<button type="button" onclick="toggleCommaTagInput('f-confirm-unified', '${escapeHtml(confLabel)}', ['Tanpa Konfirmasi'])" class="${cls}">${isActive ? '✓ ' : ''}${prefix}${escapeHtml(confLabel)}</button>`
+          );
+        });
+      });
+      confChipsEl.innerHTML = confChipsHtml.join('');
+    }
+
+    let allTrades = [];
+    let startingBalance = Number(localStorage.getItem(STORAGE_KEY_BALANCE)) || 10000;
+    let mt5ActualBalance = Number(localStorage.getItem(STORAGE_KEY_MT5_BAL)) || 0;
+    let manualStartingOverride = localStorage.getItem(STORAGE_KEY_BALANCE) !== null;
+    let dayStartHour = Number(localStorage.getItem(STORAGE_KEY_DAY_START));
+    if (isNaN(dayStartHour) || dayStartHour < 0 || dayStartHour > 23) dayStartHour = 6;
+    let visualTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'soft-dark';
+    let guardrailRules = { maxTradesPerDay: 15, maxDailyDdPct: 5, maxTotalDdPct: 10 };
+
     let sbClient = null;
     let currentUser = null;
-    let allTrades = [];
-    let startingBalance = parseFloat(localStorage.getItem(STORAGE_KEY_BALANCE) || '10000') || 10000;
-    let mt5ActualBalance = parseFloat(localStorage.getItem(STORAGE_KEY_MT5_BAL) || '0') || 0;
-    let manualStartingOverride = false;
-    let dayStartHour = Math.min(23, Math.max(0, parseInt(localStorage.getItem(STORAGE_KEY_DAY_START) || '6', 10) || 0));
-    let guardrailRules = { maxTradesPerDay: 15, maxDailyDdPct: 5, maxTotalDdPct: 10 };
-    let historyVisibleLimit = HISTORY_PAGE_SIZE;
-    let historyObserver = null;
-    let showConfirmationColumn = false;
-    let showAllMissedChecklistItems = false;
-    let lastEdgeLabTradesSnapshot = [];
-    let calendarViewDate = new Date();
-    let pendingDeleteMode = 'ALL';
-    let visualTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'soft-dark';
+    let checklistByIdMap = new Map();
+    const TRADES_TABLE = 'trades';
+    const TRADE_ID_FIELD = 'id';
+    const OPEN_TIME_FIELD = 'opened_at';
 
     let chartInstances = {};
+    let calendarViewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let showConfirmationColumn = true;
+    let historyVisibleLimit = HISTORY_PAGE_SIZE;
+    let historyObserver = null;
+    let lastEdgeLabTradesSnapshot = [];
+    let showAllMissedChecklistItems = false;
+
     let formChartTf = 'H1';
     let replayChartTf = 'H1';
     let activeReplayTrade = null;
     let showRsiIndicator = true;
     let showStochIndicator = true;
-    let formChartRefreshTimer = null;
     let useTvEmbedForm = false;
     let useTvEmbedReplay = false;
-    const marketCandleCache = new Map();
-    const checklistByIdMap = new Map();
+    let formChartRefreshTimer = null;
+    let pendingDeleteMode = 'ALL';
 
-    const TRADES_TABLE = 'trades';
-    const TRADE_ID_FIELD = 'id';
-    const OPEN_TIME_FIELD = 'opened_at';
-
-    // State Bar Replay
     let replayState = {
       fullCandles: [],
       entryTime: 0,
@@ -1475,19 +1634,19 @@
       applySliceFn: null
     };
 
-    // ==================== TEMA VISUAL & SIKLUS HARI ====================
     function applyVisualTheme(theme) {
       visualTheme = theme === 'warm-light' ? 'warm-light' : 'soft-dark';
-      document.body.classList.toggle('theme-warm-light', visualTheme === 'warm-light');
-      document.documentElement.classList.toggle('dark', visualTheme !== 'warm-light');
+      const isLight = visualTheme === 'warm-light';
+      document.body.classList.toggle('theme-warm-light', isLight);
+      document.documentElement.classList.toggle('dark', !isLight);
       try {
         localStorage.setItem(STORAGE_KEY_THEME, visualTheme);
       } catch (e) {}
 
       const icon = document.getElementById('theme-toggle-icon');
-      const lbl = document.getElementById('theme-toggle-label');
-      if (icon) icon.setAttribute('data-lucide', visualTheme === 'warm-light' ? 'moon' : 'sun');
-      if (lbl) lbl.textContent = visualTheme === 'warm-light' ? 'Mode Gelap' : 'Mode Terang';
+      const label = document.getElementById('theme-toggle-label');
+      if (icon) icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+      if (label) label.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
 
       if (!document.getElementById('trade-modal')?.classList.contains('hidden')) {
         refreshFormChartNow();
@@ -1758,8 +1917,9 @@
         currentBalance: 0,
         discipline: 4,
         trendAlign: 'With Trend',
+        refinement: '',
         hasConfirmation: true,
-        confirmationType: 'Stochastic Cross (9,3,3) + RSI (14)',
+        confirmationType: 'CHoCH / MSS di Lower Timeframe (LTF)',
         ruleStatus: 'ON_PLAN',
         newsImpact: 'Normal',
         maeR: null,
@@ -1789,6 +1949,7 @@
           initialSl: slVal,
           initialTp: tpVal,
           riskUsd: riskVal,
+          refinement: obj.refinement || obj.refinementType || '',
           hasConfirmation: obj.hasConfirmation !== undefined ? Boolean(obj.hasConfirmation) : true,
           confirmationType: obj.confirmationType || fallback.confirmationType,
           ruleStatus: obj.ruleStatus || fallback.ruleStatus,
@@ -1885,15 +2046,18 @@
           listEl.textContent = `Terhubung ke Checklist ID #${chkId} (${status}).`;
         } else {
           listEl.textContent = status === 'not_filled'
-            ? 'Belum ada checklist pre-entry yang cocok dengan waktu & pair transaksi ini.'
+            ? 'Belum ada checklist pre-entry yang cocok dengan waktu, pair & harga entry transaksi ini.'
             : `Status checklist tercatat: ${status}.`;
         }
         return;
       }
 
+      const planEntry = extractPlannedEntryFromChecklist(chkRecord);
+      const planEntryText = planEntry !== null ? ` • Plan Entry: ${planEntry}` : '';
+
       listEl.innerHTML = `
         <div class="text-[10px] text-slate-400 mb-1.5">
-          Dicocokkan dari checklist ${chkRecord.created_at ? formatLocalDateTime(chkRecord.created_at) : ''} (${chkRecord.checked_items ?? items.filter(i => i.checked).length}/${chkRecord.total_items ?? items.length} item)
+          Dicocokkan dari checklist ${chkRecord.created_at ? formatLocalDateTime(chkRecord.created_at) : ''}${escapeHtml(planEntryText)} (${chkRecord.checked_items ?? items.filter(i => i.checked).length}/${chkRecord.total_items ?? items.length} item)
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
           ${items.map((it) => {
@@ -1907,6 +2071,94 @@
           }).join('')}
         </div>
       `;
+    }
+
+    function extractPlannedEntryFromChecklist(chk) {
+      if (!chk) return null;
+      const direct = Number(chk.planned_entry_price ?? chk.entry_price);
+      if (Number.isFinite(direct) && direct > 0) return direct;
+      const note = String(chk.plan_note || '');
+      const m = note.match(/(?:\bentry\b|\bdi\b|\b@\b|\bharga\b)\s*[:=@]?\s*([0-9]+(?:\.[0-9]+)?)/i);
+      if (m) {
+        const parsed = parseFloat(m[1]);
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+      }
+      return null;
+    }
+
+    function scoreChecklistAgainstTrade(chk, trade) {
+      if (!chk || !trade) return -1;
+
+      const chkSym = chk.symbol ? normalizeBrokerSymbol(chk.symbol) : '';
+      const trSym = trade.symbol ? normalizeBrokerSymbol(trade.symbol) : '';
+      if (chkSym && trSym && chkSym !== trSym) return -1;
+
+      const chkSide = String(chk.side || '').toUpperCase();
+      const trSide = String(trade.side || '').toUpperCase();
+      if ((chkSide === 'BUY' || chkSide === 'SELL') && (trSide === 'BUY' || trSide === 'SELL') && chkSide !== trSide) {
+        return -1;
+      }
+
+      const chkMs = new Date(chk.created_at).getTime();
+      const openRaw = trade[OPEN_TIME_FIELD] || trade.opened_at || trade.closed_at;
+      const openMs = new Date(openRaw).getTime();
+      if (!Number.isFinite(chkMs) || !Number.isFinite(openMs) || openMs <= 0) return -1;
+
+      const diffMinutes = (openMs - chkMs) / 60000;
+      if (diffMinutes < -60 || diffMinutes > 1440) return -1;
+
+      let score = 0;
+
+      // 1. Kecocokan Pair (25 poin)
+      if (chkSym && trSym && chkSym === trSym) score += 25;
+      else if (!chkSym) score += 10;
+
+      // 2. Kecocokan Arah (15 poin)
+      if ((chkSide === 'BUY' || chkSide === 'SELL') && chkSide === trSide) score += 15;
+      else if (!chkSide) score += 6;
+
+      // 3. Kecocokan Nilai / Harga Entry (maks 35 poin)
+      const plannedEntry = extractPlannedEntryFromChecklist(chk);
+      const actualEntry = Number(trade.entry_price);
+      if (plannedEntry && Number.isFinite(actualEntry) && actualEntry > 0) {
+        const relDiffPct = (Math.abs(actualEntry - plannedEntry) / actualEntry) * 100;
+        if (relDiffPct <= 0.05) score += 35;
+        else if (relDiffPct <= 0.15) score += 28;
+        else if (relDiffPct <= 0.35) score += 20;
+        else if (relDiffPct <= 0.80) score += 10;
+        else score -= 12;
+      }
+
+      // 4. Kedekatan Waktu (maks 15 poin)
+      const absMin = Math.abs(diffMinutes);
+      if (absMin <= 15) score += 15;
+      else if (absMin <= 60) score += 12;
+      else if (absMin <= 240) score += 8;
+      else score += 4;
+
+      // 5. Parameter Catatan Setup / Plan & Angka di Catatan (maks 10 poin)
+      const planNoteLower = String(chk.plan_note || '').toLowerCase();
+      const trSetupLower = String(trade.setup_tag || '').toLowerCase();
+      const trSessionLower = String(trade.session_name || '').toLowerCase();
+      const trNotesLower = String(trade.notes || '').toLowerCase();
+      if (planNoteLower) {
+        const keywords = planNoteLower.split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+        const matchedKw = keywords.filter((kw) =>
+          trSetupLower.includes(kw) || trSessionLower.includes(kw) || trNotesLower.includes(kw)
+        );
+        if (matchedKw.length > 0) score += Math.min(6, matchedKw.length * 3);
+
+        if (!plannedEntry && Number.isFinite(actualEntry) && actualEntry > 0) {
+          const numMatches = String(chk.plan_note || '').match(/[0-9]+(?:\.[0-9]+)?/g) || [];
+          const hitNum = numMatches
+            .map((v) => parseFloat(v))
+            .filter((v) => Number.isFinite(v) && v > 0)
+            .some((num) => (Math.abs(actualEntry - num) / actualEntry) * 100 <= 0.25);
+          if (hitNum) score += 18;
+        }
+      }
+
+      return score >= 20 ? score : -1;
     }
 
     async function matchPendingChecklistsToTrades(trades) {
@@ -1936,67 +2188,67 @@
           ? allChecklists.filter((c) => c && c.match_status === 'pending')
           : [];
 
-        const usedChecklistIds = new Set();
+        const unmatchedTrades = trades.filter((tr) => !tr.checklist_id);
+        const candidatePairs = [];
 
-        for (const trade of trades) {
-          const tradeKey = trade[TRADE_ID_FIELD];
-          if (trade.checklist_id) {
-            trade.checklist_status = normalizeChecklistStatus(trade.checklist_status);
-            continue;
-          }
-
-          const openRaw = trade[OPEN_TIME_FIELD] || trade.opened_at;
-          const openMs = new Date(openRaw).getTime();
-          if (!Number.isFinite(openMs)) {
-            trade.checklist_status = normalizeChecklistStatus(trade.checklist_status);
-            continue;
-          }
-
-          const candidate = pendingList.find((chk) => {
-            if (usedChecklistIds.has(chk.id)) return false;
-            const chkMs = new Date(chk.created_at).getTime();
-            if (!Number.isFinite(chkMs)) return false;
-            const diffMinutes = (openMs - chkMs) / 60000;
-            const timeOk = diffMinutes >= -60 && diffMinutes <= 1440;
-            const symbolOk = !chk.symbol || !trade.symbol || normalizeBrokerSymbol(chk.symbol) === normalizeBrokerSymbol(trade.symbol);
-            const sideOk = !chk.side || !trade.side || String(chk.side).toUpperCase() === String(trade.side).toUpperCase();
-            return timeOk && symbolOk && sideOk;
-          });
-
-          if (candidate) {
-            usedChecklistIds.add(candidate.id);
-            const mappedStatus = candidate.completion_status === 'complete'
-              ? 'complete'
-              : candidate.completion_status === 'partial'
-                ? 'partial'
-                : 'not_filled';
-
-            await sbClient
-              .from('pre_entry_checklists')
-              .update({
-                match_status: 'matched',
-                matched_trade_key: String(tradeKey),
-                matched_at: new Date().toISOString()
-              })
-              .eq('id', candidate.id);
-
-            if (tradeKey !== undefined && tradeKey !== null) {
-              await sbClient
-                .from(TRADES_TABLE)
-                .update({
-                  checklist_id: candidate.id,
-                  checklist_status: mappedStatus
-                })
-                .eq(TRADE_ID_FIELD, tradeKey);
+        for (const trade of unmatchedTrades) {
+          for (const chk of pendingList) {
+            const score = scoreChecklistAgainstTrade(chk, trade);
+            if (score >= 20) {
+              candidatePairs.push({ trade, chk, score });
             }
-
-            trade.checklist_id = candidate.id;
-            trade.checklist_status = mappedStatus;
-            checklistByIdMap.set(String(candidate.id), { ...candidate, match_status: 'matched', matched_trade_key: String(tradeKey) });
-          } else {
-            trade.checklist_status = normalizeChecklistStatus(trade.checklist_status);
           }
         }
+
+        // Urutkan pasangan dengan kemiripan multi-parameter tertinggi terlebih dahulu
+        candidatePairs.sort((a, b) => b.score - a.score);
+
+        const usedChecklistIds = new Set();
+        const usedTradeKeys = new Set();
+
+        for (const pair of candidatePairs) {
+          const trade = pair.trade;
+          const candidate = pair.chk;
+          const tradeKey = String(trade[TRADE_ID_FIELD] ?? '');
+          const chkKey = String(candidate.id);
+          if (!tradeKey || usedChecklistIds.has(chkKey) || usedTradeKeys.has(tradeKey)) continue;
+
+          usedChecklistIds.add(chkKey);
+          usedTradeKeys.add(tradeKey);
+
+          const mappedStatus = candidate.completion_status === 'complete'
+            ? 'complete'
+            : candidate.completion_status === 'partial'
+              ? 'partial'
+              : 'not_filled';
+
+          await sbClient
+            .from('pre_entry_checklists')
+            .update({
+              match_status: 'matched',
+              matched_trade_key: tradeKey,
+              matched_at: new Date().toISOString()
+            })
+            .eq('id', candidate.id);
+
+          if (trade[TRADE_ID_FIELD] !== undefined && trade[TRADE_ID_FIELD] !== null) {
+            await sbClient
+              .from(TRADES_TABLE)
+              .update({
+                checklist_id: candidate.id,
+                checklist_status: mappedStatus
+              })
+              .eq(TRADE_ID_FIELD, trade[TRADE_ID_FIELD]);
+          }
+
+          trade.checklist_id = candidate.id;
+          trade.checklist_status = mappedStatus;
+          checklistByIdMap.set(chkKey, { ...candidate, match_status: 'matched', matched_trade_key: tradeKey });
+        }
+
+        trades.forEach((tr) => {
+          tr.checklist_status = normalizeChecklistStatus(tr.checklist_status);
+        });
       } catch (err) {
         console.warn('Gagal mencocokkan pre_entry_checklists:', err?.message || err);
         trades.forEach((tr) => {
@@ -2475,7 +2727,11 @@
 
     function populateFilterDropdowns() {
       const symbols = Array.from(new Set(allTrades.map((t) => normalizeBrokerSymbol(t.symbol)).filter(Boolean))).sort();
-      const setups = Array.from(new Set(allTrades.map((t) => t.setup_tag).filter(Boolean))).sort();
+      const setupTokens = new Set();
+      allTrades.forEach((t) => {
+        splitTagList(t.setup_tag).forEach((s) => setupTokens.add(s));
+      });
+      const setups = Array.from(setupTokens).sort();
 
       const symSel = document.getElementById('filter-symbol');
       if (symSel) {
@@ -2503,7 +2759,7 @@
 
       const setupDataList = document.getElementById('setup-dynamic-list');
       if (setupDataList) {
-        const defaults = ['SMC Orderblock', 'Breakout H1', 'RSI Divergence', 'Pullback EMA', 'Supply & Demand'];
+        const defaults = STRATEGY_FRAMEWORK_CATALOG.map((c) => c.method);
         const merged = Array.from(new Set([...defaults, ...setups]));
         setupDataList.innerHTML = merged.map((s) => `<option value="${escapeHtml(s)}"></option>`).join('');
       }
@@ -3044,6 +3300,7 @@
               <td class="py-2.5 px-3 text-right num-mono font-bold ${rMult >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${rMult >= 0 ? '+' : ''}${rMult.toFixed(2)}R</td>
               <td class="py-2.5 px-3">
                 <div class="font-semibold text-slate-200">${escapeHtml(t.setup_tag || '-')}</div>
+                ${meta.refinement ? `<div class="text-[10px] text-cyan-300">Ref: ${escapeHtml(meta.refinement)}</div>` : ''}
                 <div class="text-[10px] text-slate-400">${escapeHtml(t.session_name || '-')}</div>
               </td>
               <td class="py-2.5 px-3 col-confirm-history ${confirmHiddenCls} text-[11px] text-slate-300">
@@ -3113,7 +3370,10 @@
 
       const filtered = allTrades.filter((t) => {
         if (sym !== 'ALL' && normalizeBrokerSymbol(t.symbol) !== sym) return false;
-        if (setup !== 'ALL' && (t.setup_tag || '') !== setup) return false;
+        if (setup !== 'ALL') {
+          const tradeSetups = splitTagList(t.setup_tag).map((s) => s.toLowerCase());
+          if (!tradeSetups.includes(setup.toLowerCase())) return false;
+        }
         if (session !== 'ALL' && (t.session_name || '') !== session) return false;
         const meta = parseTradeMeta(t);
         if (confirm === 'YES' && meta.hasConfirmation === false) return false;
@@ -3390,16 +3650,172 @@
         const d = new Date(t.closed_at || t.opened_at);
         return isNaN(d.getTime()) ? 'Lainnya' : days[getTradingDayStartDate(d, dayStartHour).getDay()];
       }, 'PF'));
-      setHtml('breakdown-setup-body', buildBreakdownHtml(trades, (t) => t.setup_tag || 'Tanpa Setup', 'AVG_R'));
-      setHtml('breakdown-confirm-body', buildBreakdownHtml(trades, (t) => {
+      setHtml('breakdown-setup-body', buildMultiTagBreakdownHtml(trades, (t) => {
+        const list = splitTagList(t.setup_tag);
+        return list.length ? list : ['Tanpa Setup'];
+      }, 'AVG_R'));
+      setHtml('breakdown-confirm-body', buildMultiTagBreakdownHtml(trades, (t) => {
         const meta = parseTradeMeta(t);
-        return meta.hasConfirmation === false ? 'Tanpa Konfirmasi' : (meta.confirmationType || 'Terkonfirmasi');
+        if (meta.hasConfirmation === false) return ['Tanpa Konfirmasi'];
+        const confList = splitTagList(meta.confirmationType);
+        const refList = splitTagList(meta.refinement).map((r) => `Ref: ${r}`);
+        const combined = [...refList, ...(confList.length ? confList : ['Terkonfirmasi'])];
+        return combined;
       }, 'AVG_R'));
       setHtml('breakdown-session-body', buildBreakdownHtml(trades, (t) => t.session_name || 'Lainnya', 'EXP'));
       setHtml('breakdown-emotion-body', buildBreakdownHtml(trades, (t) => t.emotion_tag || 'Tenang & Disiplin', 'AVG_R'));
+      renderMethodRefinementConfirmWinrateMatrix(trades);
 
       lastEdgeLabTradesSnapshot = trades;
       renderChecklistAnalyticsBreakdowns(trades);
+    }
+
+    function renderMethodRefinementConfirmWinrateMatrix(trades) {
+      const tbody = document.getElementById('breakdown-combo-mrf-body');
+      const summaryEl = document.getElementById('el-combo-winrate-summary');
+      if (!tbody) return;
+
+      if (!Array.isArray(trades) || !trades.length) {
+        if (summaryEl) summaryEl.textContent = 'Kombinasi: 0 data';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-400">Belum ada data transaksi pada filter ini</td></tr>';
+        return;
+      }
+
+      const comboMap = new Map();
+
+      trades.forEach((t) => {
+        const meta = parseTradeMeta(t);
+        const methods = splitTagList(t.setup_tag);
+        const refinements = splitTagList(meta.refinement);
+        const confirmations = meta.hasConfirmation === false
+          ? ['Tanpa Konfirmasi']
+          : splitTagList(meta.confirmationType);
+
+        const mList = methods.length ? methods : ['Tanpa Metode'];
+        const rList = refinements.length ? refinements : ['Tanpa Refinement'];
+        const cList = confirmations.length ? confirmations : ['Terkonfirmasi'];
+
+        const pnl = Number(t.pnl) || 0;
+        const rMult = getTradeRMultiple(t);
+        const isWin = pnl > 0.005;
+        const isLoss = pnl < -0.005;
+
+        mList.forEach((m) => {
+          rList.forEach((r) => {
+            cList.forEach((c) => {
+              const key = `${m}||${r}||${c}`;
+              const cur = comboMap.get(key) || {
+                method: m,
+                refinement: r,
+                confirmation: c,
+                count: 0,
+                wins: 0,
+                losses: 0,
+                rSum: 0,
+                pnl: 0
+              };
+              cur.count++;
+              if (isWin) cur.wins++;
+              if (isLoss) cur.losses++;
+              cur.rSum += rMult;
+              cur.pnl += pnl;
+              comboMap.set(key, cur);
+            });
+          });
+        });
+      });
+
+      const rows = Array.from(comboMap.values())
+        .map((st) => {
+          const decided = st.wins + st.losses;
+          const winRate = decided > 0 ? (st.wins / decided) * 100 : (st.count > 0 && st.pnl > 0 ? 100 : 0);
+          const avgR = st.count > 0 ? st.rSum / st.count : 0;
+          return { ...st, winRate, avgR };
+        })
+        .sort((a, b) => {
+          if (Math.abs(b.winRate - a.winRate) > 0.5) return b.winRate - a.winRate;
+          if (b.count !== a.count) return b.count - a.count;
+          return b.pnl - a.pnl;
+        });
+
+      if (summaryEl) {
+        const qualified = rows.filter((r) => r.count >= 2);
+        const best = qualified[0] || rows[0];
+        if (best) {
+          summaryEl.textContent = `Top Win Rate: ${best.method} + ${best.refinement} + ${best.confirmation} (${best.winRate.toFixed(0)}% dari ${best.count}x)`;
+        }
+      }
+
+      tbody.innerHTML = rows.map((st) => {
+        const wrBadgeCls = st.winRate >= 60
+          ? 'text-emerald-300 bg-teal-500/15 border border-teal-500/30'
+          : st.winRate >= 45
+            ? 'text-amber-300 bg-amber-500/15 border border-amber-500/30'
+            : 'text-rose-300 bg-rose-500/15 border border-rose-500/30';
+
+        const sampleWarn = st.count < 3 ? ' <span class="text-[10px] text-slate-400">(sampel kecil)</span>' : '';
+
+        return `
+          <tr>
+            <td class="py-2 font-bold text-white">${escapeHtml(st.method)}</td>
+            <td class="py-2 text-cyan-300 font-medium">${escapeHtml(st.refinement)}</td>
+            <td class="py-2 text-slate-200">${escapeHtml(st.confirmation)}</td>
+            <td class="py-2 text-right num-mono text-slate-300 whitespace-nowrap">${st.count}x${sampleWarn}</td>
+            <td class="py-2 text-right whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold num-mono ${wrBadgeCls}">${st.winRate.toFixed(1)}%</span>
+            </td>
+            <td class="py-2 text-right num-mono font-semibold ${st.avgR >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${st.avgR >= 0 ? '+' : ''}${st.avgR.toFixed(2)}R</td>
+            <td class="py-2 text-right num-mono font-bold whitespace-nowrap ${st.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${st.pnl >= 0 ? '+' : ''}${formatMoney(st.pnl)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function buildMultiTagBreakdownHtml(trades, tagsFn, metricType = 'AVG_R') {
+      const map = new Map();
+      trades.forEach((t) => {
+        const rawTags = tagsFn(t);
+        const uniqueKeys = Array.from(new Set((Array.isArray(rawTags) ? rawTags : [rawTags]).filter(Boolean)));
+        const pnl = Number(t.pnl) || 0;
+        const rMult = getTradeRMultiple(t);
+
+        uniqueKeys.forEach((key) => {
+          const cur = map.get(key) || { count: 0, wins: 0, pnl: 0, rSum: 0, grossWin: 0, grossLoss: 0 };
+          cur.count++;
+          cur.pnl += pnl;
+          cur.rSum += rMult;
+          if (pnl > 0.005) { cur.wins++; cur.grossWin += pnl; }
+          else if (pnl < -0.005) { cur.grossLoss += Math.abs(pnl); }
+          map.set(key, cur);
+        });
+      });
+
+      const rows = Array.from(map.entries()).sort((a, b) => b[1].pnl - a[1].pnl);
+      if (!rows.length) {
+        return '<tr><td colspan="5" class="py-4 text-center text-slate-400">Belum ada data</td></tr>';
+      }
+
+      return rows.map(([label, st]) => {
+        const wr = st.count ? (st.wins / st.count) * 100 : 0;
+        const avgR = st.count ? st.rSum / st.count : 0;
+        const pf = st.grossLoss > 0 ? st.grossWin / st.grossLoss : (st.grossWin > 0 ? 99 : 0);
+        const exp = st.count ? st.pnl / st.count : 0;
+        const midMetric = metricType === 'PF'
+          ? (pf >= 99 ? '∞' : pf.toFixed(2))
+          : metricType === 'EXP'
+            ? formatMoney(exp)
+            : `${avgR >= 0 ? '+' : ''}${avgR.toFixed(2)}R`;
+
+        return `
+          <tr>
+            <td class="py-2 font-semibold text-slate-200">${escapeHtml(label)}</td>
+            <td class="py-2 text-right num-mono text-slate-300">${st.count}</td>
+            <td class="py-2 text-right num-mono text-slate-300">${wr.toFixed(0)}%</td>
+            <td class="py-2 text-right num-mono text-slate-300">${midMetric}</td>
+            <td class="py-2 text-right num-mono font-bold ${st.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${st.pnl >= 0 ? '+' : ''}${formatMoney(st.pnl)}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function getTradeChecklistStats(trade) {
@@ -4379,7 +4795,6 @@
       // Redraw otomatis saat zoom/pinch/geser skala waktu maupun skala harga
       chart.timeScale().subscribeVisibleTimeRangeChange(() => requestAnimationFrame(drawCoordPins));
       chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(drawCoordPins));
-      candleSeries.priceScale().subscribeVisibleLogicalRangeChange?.(() => requestAnimationFrame(drawCoordPins));
       container.addEventListener('wheel', () => requestAnimationFrame(drawCoordPins), { passive: true });
       container.addEventListener('pointermove', (ev) => {
         if (ev.buttons > 0 || ev.pointerType === 'touch') {
@@ -4411,6 +4826,9 @@
       }
       requestAnimationFrame(drawCoordPins);
 
+      if (container._resizeObserver) {
+        try { container._resizeObserver.disconnect(); } catch (e) {}
+      }
       if (typeof ResizeObserver !== 'undefined') {
         const ro = new ResizeObserver(() => {
           if (container.clientWidth > 0 && container.clientHeight > 0) {
@@ -4419,6 +4837,7 @@
           }
         });
         ro.observe(container);
+        container._resizeObserver = ro;
       }
     }
 
@@ -4613,6 +5032,7 @@
         maeR: document.getElementById('f-mae-r')?.value || '',
         mfeR: document.getElementById('f-mfe-r')?.value || '',
         setup: document.getElementById('f-setup')?.value || '',
+        refinement: document.getElementById('f-refinement')?.value || '',
         confirmUnified: document.getElementById('f-confirm-unified')?.value || '',
         notes: document.getElementById('f-notes')?.value || ''
       };
@@ -4675,9 +5095,11 @@
       document.getElementById('f-news-impact').value = savedDraft?.newsImpact ?? (meta.newsImpact || 'Normal');
       document.getElementById('f-mae-r').value = savedDraft?.maeR ?? (meta.maeR !== null && !isNaN(meta.maeR) ? meta.maeR : '');
       document.getElementById('f-mfe-r').value = savedDraft?.mfeR ?? (meta.mfeR !== null && !isNaN(meta.mfeR) ? meta.mfeR : '');
-      document.getElementById('f-setup').value = savedDraft?.setup ?? (t?.setup_tag || '');
-      document.getElementById('f-confirm-unified').value = savedDraft?.confirmUnified ?? (meta.hasConfirmation === false ? 'Tanpa Konfirmasi' : (meta.confirmationType || ''));
+      document.getElementById('f-setup').value = savedDraft?.setup ?? (t?.setup_tag || 'SMC');
+      document.getElementById('f-refinement').value = savedDraft?.refinement ?? (meta.refinement || '');
+      document.getElementById('f-confirm-unified').value = savedDraft?.confirmUnified ?? (meta.hasConfirmation === false ? 'Tanpa Konfirmasi' : (meta.confirmationType || 'CHoCH / MSS di Lower Timeframe (LTF)'));
       document.getElementById('f-notes').value = savedDraft?.notes ?? (meta.text || '');
+      renderSetupRefinementConfirmPickers();
       renderChecklistDetailsInForm(t);
 
       modal.classList.remove('hidden');
@@ -4723,8 +5145,9 @@
         currentBalance: existingMeta.currentBalance || 0,
         discipline: parseInt(document.getElementById('f-discipline').value, 10) || 4,
         trendAlign: document.getElementById('f-trend').value || 'With Trend',
+        refinement: splitTagList(document.getElementById('f-refinement')?.value || '').join(', '),
         hasConfirmation: hasConf,
-        confirmationType: hasConf ? confirmRaw : 'Tanpa Konfirmasi',
+        confirmationType: hasConf ? splitTagList(confirmRaw).join(', ') : 'Tanpa Konfirmasi',
         ruleStatus: document.getElementById('f-rule-status')?.value || 'ON_PLAN',
         newsImpact: document.getElementById('f-news-impact')?.value || 'Normal',
         maeR: maeRaw !== '' && maeRaw !== undefined ? Number(maeRaw) : null,
@@ -4752,7 +5175,7 @@
         pnl: parseFloat(document.getElementById('f-pnl').value) || 0,
         session_name: document.getElementById('f-session').value || 'London',
         emotion_tag: document.getElementById('f-emotion').value || 'Tenang & Disiplin',
-        setup_tag: (document.getElementById('f-setup').value || '').trim() || 'Manual Setup',
+        setup_tag: splitTagList(document.getElementById('f-setup').value || '').join(', ') || 'SMC',
         opened_at: openedIso,
         closed_at: closedIso,
         checklist_id: existingTrade?.checklist_id || null,
@@ -5179,7 +5602,7 @@
             pnl: Number(r.pnl) || 0,
             session_name: r.session_name || 'London',
             emotion_tag: r.emotion_tag || 'Tenang & Disiplin',
-            setup_tag: r.setup_tag || 'Manual Setup',
+            setup_tag: r.setup_tag || 'SMC',
             opened_at: toIsoUtc(r.opened_at),
             closed_at: toIsoUtc(r.closed_at),
             notes: notesStr
@@ -5244,7 +5667,7 @@
             maeR: isWin ? 0.35 : 1.0,
             mfeR: isWin ? 2.1 : 0.4,
             hasConfirmation: true,
-            confirmationType: 'Stochastic Cross (9,3,3) + RSI (14)'
+            confirmationType: 'CHoCH / MSS di Lower Timeframe (LTF)'
           })
         });
       }
