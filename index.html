@@ -1219,6 +1219,7 @@
                 <option value="Wick Rejection kuat"></option>
                 <option value="Candle Close kembali ke dalam range"></option>
                 <option value="Pin Bar"></option>
+                <option value="Re-entry"></option>
               </datalist>
             </div>
 
@@ -1462,62 +1463,62 @@
       {
         method: 'SMC',
         refinements: ['OB', 'Breaker', 'FVG', 'Inducement'],
-        confirmations: ['CHoCH / MSS di Lower Timeframe (LTF)', 'Engulfing']
+        confirmations: ['CHoCH / MSS di Lower Timeframe (LTF)', 'Engulfing', 'Re-entry']
       },
       {
         method: 'ICT',
         refinements: ['FVG', 'IFVG', 'OB', 'Breaker', 'OTE'],
-        confirmations: ['Market Structure Shift (MSS) + Displacement', 'CISD']
+        confirmations: ['Market Structure Shift (MSS) + Displacement', 'CISD', 'Re-entry']
       },
       {
         method: 'Liquidity Sweep',
         refinements: ['EQH / EQL', 'BSL / SSL'],
-        confirmations: ['Wick Rejection kuat', 'Candle Close kembali ke dalam range', 'MSS LTF']
+        confirmations: ['Wick Rejection kuat', 'Candle Close kembali ke dalam range', 'MSS LTF', 'Re-entry']
       },
       {
         method: 'Supply & Demand',
         refinements: ['Fresh Zone', 'Decisional / Origin'],
-        confirmations: ['Engulfing di dalam zona', 'Break struktur minor LTF']
+        confirmations: ['Engulfing di dalam zona', 'Break struktur minor LTF', 'Re-entry']
       },
       {
         method: 'Support & Resistance',
         refinements: ['Flip Zone (RBS/SBR)', 'Major Level'],
-        confirmations: ['Wick Rejection', 'Bullish/Bearish Engulfing', 'Pin Bar']
+        confirmations: ['Wick Rejection', 'Bullish/Bearish Engulfing', 'Pin Bar', 'Re-entry']
       },
       {
         method: 'Breakout & Retest',
         refinements: ['Area bekas batas struktur (Retest)'],
-        confirmations: ['Rejection candle saat retest', 'Kelanjutan arah breakout']
+        confirmations: ['Rejection candle saat retest', 'Kelanjutan arah breakout', 'Re-entry']
       },
       {
         method: 'Fakeout',
         refinements: ['Batas luar range / SNR'],
-        confirmations: ['Trap candle diikuti candle impulsif berlawanan arah (Reclaim)']
+        confirmations: ['Trap candle diikuti candle impulsif berlawanan arah (Reclaim)', 'Re-entry']
       },
       {
         method: 'Chart Pattern',
         refinements: ['Neckline', 'Garis batas pola'],
-        confirmations: ['Candle Close menembus Neckline + Retest']
+        confirmations: ['Candle Close menembus Neckline + Retest', 'Re-entry']
       },
       {
         method: 'Candlestick Pattern',
         refinements: ['Area SNR / SND / OB'],
-        confirmations: ['Candle berikutnya menembus High/Low pola candle konfirmasi']
+        confirmations: ['Candle berikutnya menembus High/Low pola candle konfirmasi', 'Re-entry']
       },
       {
         method: 'Trendline',
         refinements: ['Titik sentuhan ke-3 atau area Retest'],
-        confirmations: ['Bounce candle (Pin Bar/Engulfing)', 'Close menembus garis']
+        confirmations: ['Bounce candle (Pin Bar/Engulfing)', 'Close menembus garis', 'Re-entry']
       },
       {
         method: 'Fibonacci',
         refinements: ['Golden Pocket (0.618–0.65)', 'OTE'],
-        confirmations: ['Reaksi penolakan di level Fibo + MSS / Engulfing LTF']
+        confirmations: ['Reaksi penolakan di level Fibo + MSS / Engulfing LTF', 'Re-entry']
       },
       {
         method: 'Elliott Wave',
         refinements: ['Akhir Wave 2 atau Wave 4'],
-        confirmations: ['Awal impulsif Wave 3 atau Wave 5 (menembus sub-struktur koreksi)']
+        confirmations: ['Awal impulsif Wave 3 atau Wave 5 (menembus sub-struktur koreksi)', 'Re-entry']
       }
     ];
 
