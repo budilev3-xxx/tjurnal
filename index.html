@@ -2201,10 +2201,13 @@
 
       const planEntry = extractPlannedEntryFromChecklist(chkRecord);
       const planEntryText = planEntry !== null ? ` • Plan Entry: ${planEntry}` : '';
+      const checkedCount = items.filter((i) => Boolean(i.checked)).length;
+      const totalCount = items.length;
+      const computedPct = totalCount > 0 ? Math.round((checkedCount / totalCount) * 100) : 0;
 
       listEl.innerHTML = `
         <div class="text-[10px] text-slate-400 mb-1.5">
-          Dicocokkan dari checklist ${chkRecord.created_at ? formatLocalDateTime(chkRecord.created_at) : ''}${escapeHtml(planEntryText)} (${chkRecord.checked_items ?? items.filter(i => i.checked).length}/${chkRecord.total_items ?? items.length} item)
+          Dicocokkan dari checklist ${chkRecord.created_at ? formatLocalDateTime(chkRecord.created_at) : ''}${escapeHtml(planEntryText)} (${checkedCount}/${totalCount} item • ${computedPct}%)
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
           ${items.map((it) => {
@@ -3649,9 +3652,15 @@
 
         if (norm !== 'not_filled') filledCount++;
         const chk = t.checklist_id ? checklistByIdMap.get(String(t.checklist_id)) : null;
-        if (chk && Number.isFinite(Number(chk.score_pct))) {
-          scoreSum += Number(chk.score_pct);
-          scoredTrades++;
+        if (chk) {
+          if (Number.isFinite(Number(chk.score_pct)) && Number(chk.score_pct) > 0) {
+            scoreSum += Number(chk.score_pct);
+            scoredTrades++;
+          } else if (Array.isArray(chk.checklist_items) && chk.checklist_items.length > 0) {
+            const done = chk.checklist_items.filter((it) => Boolean(it.checked)).length;
+            scoreSum += Math.round((done / chk.checklist_items.length) * 100);
+            scoredTrades++;
+          }
         }
       });
 
