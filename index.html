@@ -4015,15 +4015,9 @@
       return { candles, entryTime: candles[entryIdx].time, exitTime: candles[exitIdx].time, sl, tp, isReal: false };
     }
 
-    function extractTradeCandles(trade, tf = 'H1') {
-      const meta = parseTradeMeta(trade);
-      const tfRaw = meta.candlesByTf && Array.isArray(meta.candlesByTf[tf]) && meta.candlesByTf[tf].length
-        ? meta.candlesByTf[tf]
-        : (Array.isArray(meta.candles) && meta.candles.length ? meta.candles : null);
-
-      if (!tfRaw) return buildSyntheticCandlesForTrade(trade, tf);
-
-      const parsed = tfRaw
+    function normalizeRawCandleArray(rawArr) {
+      if (!Array.isArray(rawArr) || !rawArr.length) return [];
+      return rawArr
         .map((row) => {
           if (Array.isArray(row) && row.length >= 5) {
             return { time: Number(row[0]), open: Number(row[1]), high: Number(row[2]), low: Number(row[3]), close: Number(row[4]) };
@@ -4033,8 +4027,81 @@
           }
           return null;
         })
-        .filter((c) => c && Number.isFinite(c.time) && Number.isFinite(c.close))
+        .filter((c) => c && Number.isFinite(c.time) && Number.isFinite(c.open) && Number.isFinite(c.high) && Number.isFinite(c.low) && Number.isFinite(c.close))
         .sort((a, b) => a.time - b.time);
+    }
+
+    // Agregasi OHLC lossless dari candle M5 ke timeframe lebih tinggi (M15, H1, H4)
+    function resampleCandlesFromM5(m5Candles, targetTf) {
+      const tfSecMap = { M5: 300, M15: 900, H1: 3600, H4: 14400 };
+      const bucketSec = tfSecMap[targetTf];
+      if (!bucketSec || targetTf === 'M5' || !Array.isArray(m5Candles) || !m5Candles.length) {
+        return m5Candles || [];
+      }
+
+      const buckets = new Map();
+      for (const c of m5Candles) {
+        const bTime = Math.floor(c.time / bucketSec) * bucketSec;
+        const existing = buckets.get(bTime);
+        if (!existing) {
+          buckets.set(bTime, {
+            time: bTime,
+            open: c.open,
+            high: c.high,
+            low: c.low,
+            close: c.close
+          });
+        } else {
+          if (c.high > existing.high) existing.high = c.high;
+          if (c.low < existing.low) existing.low = c.low;
+          existing.close = c.close;
+        }
+      }
+      return Array.from(buckets.values()).sort((a, b) => a.time - b.time);
+    }
+
+    // Gabungkan trailing context historis TF tinggi dengan hasil rebuild dari M5
+    function mergeContextAndRebuiltCandles(contextCandles, rebuiltCandles) {
+      const byTime = new Map();
+      for (const c of contextCandles) {
+        byTime.set(c.time, c);
+      }
+      for (const r of rebuiltCandles) {
+        const prev = byTime.get(r.time);
+        if (!prev) {
+          byTime.set(r.time, r);
+        } else {
+          // Gabungkan OHLC pada bar batas transisi agar high/low/close tetap utuh
+          byTime.set(r.time, {
+            time: r.time,
+            open: prev.open,
+            high: Math.max(prev.high, r.high),
+            low: Math.min(prev.low, r.low),
+            close: r.close
+          });
+        }
+      }
+      return Array.from(byTime.values()).sort((a, b) => a.time - b.time);
+    }
+
+    function extractTradeCandles(trade, tf = 'H1') {
+      const meta = parseTradeMeta(trade);
+      const m5Parsed = meta.candlesByTf && Array.isArray(meta.candlesByTf.M5)
+        ? normalizeRawCandleArray(meta.candlesByTf.M5)
+        : [];
+
+      const tfDirectRaw = meta.candlesByTf && Array.isArray(meta.candlesByTf[tf]) && meta.candlesByTf[tf].length
+        ? meta.candlesByTf[tf]
+        : (Array.isArray(meta.candles) && meta.candles.length ? meta.candles : null);
+      const tfDirectParsed = normalizeRawCandleArray(tfDirectRaw);
+
+      let parsed = tfDirectParsed;
+      if (tf !== 'M5' && m5Parsed.length >= 3) {
+        const rebuiltFromM5 = resampleCandlesFromM5(m5Parsed, tf);
+        parsed = tfDirectParsed.length
+          ? mergeContextAndRebuiltCandles(tfDirectParsed, rebuiltFromM5)
+          : rebuiltFromM5;
+      }
 
       if (parsed.length < 5) return buildSyntheticCandlesForTrade(trade, tf);
 
