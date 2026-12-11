@@ -1371,8 +1371,9 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="pullTradesFromCloud(true)" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">Tarik dari Cloud (Pull)</button>
-            <button type="button" onclick="pushAllLocalToCloud()" class="py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white font-semibold border border-slate-700/60">Kirim Lokal ke Cloud</button>
+            <button type="button" onclick="pushAllLocalToCloud(true)" class="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold" title="Hanya mengirim transaksi lokal yang belum ada di Cloud tanpa menimpa metode/catatan Cloud">Kirim Baru Saja (Aman)</button>
           </div>
+          <button type="button" onclick="pushAllLocalToCloud(false)" class="w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 font-semibold" title="Menimpa seluruh data di Cloud dengan data yang tampil di browser saat ini">Timpa Semua ke Cloud (Force Overwrite)</button>
           <button type="button" onclick="supabaseSignOut()" class="w-full py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 font-semibold">Logout</button>
         </div>
 
@@ -4737,12 +4738,41 @@
 
         const tradeRows = fetchedRows.filter((r) => r.symbol !== 'ACCOUNT_BALANCE' && r.external_ticket !== 'MT5_ACCOUNT_META');
         if (tradeRows.length > 0) {
-          // Gabungkan data Cloud dengan data Lokal yang belum ada di Cloud agar data lokal tidak hilang saat login
+          // Bangun indeks lokal agar metadata lokal yang belum ter-sync tetap dipertahankan bila Cloud masih kosong
+          const localByTicket = new Map();
+          const localById = new Map();
+          allTrades.forEach((loc) => {
+            if (!loc || loc.symbol === 'ACCOUNT_BALANCE' || loc.external_ticket === 'MT5_ACCOUNT_META') return;
+            if (loc.external_ticket) localByTicket.set(String(loc.external_ticket).trim(), loc);
+            if (loc.id) localById.set(String(loc.id).trim(), loc);
+          });
+
+          const mergedCloudRows = tradeRows.map((cloudRow) => {
+            const tkt = String(cloudRow.external_ticket || '').trim();
+            const locMatch = (tkt && localByTicket.get(tkt)) || localById.get(String(cloudRow.id || '').trim());
+            if (!locMatch) return cloudRow;
+
+            const cloudIsDefaultSync = !cloudRow.setup_tag || String(cloudRow.setup_tag).toLowerCase() === 'mt5 auto-sync';
+            const localHasManualSetup = locMatch.setup_tag && String(locMatch.setup_tag).toLowerCase() !== 'mt5 auto-sync';
+
+            if (cloudIsDefaultSync && localHasManualSetup) {
+              return {
+                ...cloudRow,
+                setup_tag: locMatch.setup_tag,
+                emotion_tag: locMatch.emotion_tag || cloudRow.emotion_tag,
+                session_name: locMatch.session_name || cloudRow.session_name,
+                notes: locMatch.notes || cloudRow.notes
+              };
+            }
+            return cloudRow;
+          });
+
+          // Gabungkan dengan data Lokal murni yang belum ada di Cloud
           const cloudTickets = new Set(
-            tradeRows.map((r) => String(r.external_ticket || '').trim()).filter(Boolean)
+            mergedCloudRows.map((r) => String(r.external_ticket || '').trim()).filter(Boolean)
           );
           const cloudFingerprints = new Set(
-            tradeRows.map((r) => `${String(r.symbol || '').toUpperCase()}_${r.side}_${r.opened_at}_${r.pnl}`)
+            mergedCloudRows.map((r) => `${String(r.symbol || '').toUpperCase()}_${r.side}_${r.opened_at}_${r.pnl}`)
           );
 
           const localOnlyTrades = allTrades.filter((loc) => {
@@ -4753,14 +4783,14 @@
             return !cloudFingerprints.has(fp);
           });
 
-          allTrades = [...tradeRows, ...localOnlyTrades];
+          allTrades = [...mergedCloudRows, ...localOnlyTrades];
           saveLocalTrades();
         }
 
         populateDynamicFilterDropdowns();
         applyFilters();
         if (notifyUser) {
-          showToast(`Sinkronisasi selesai: ${tradeRows.length} transaksi Cloud dimuat (data lokal tetap terjaga).`);
+          showToast(`Sinkronisasi selesai: ${tradeRows.length} transaksi Cloud dimuat (metode & catatan tetap terjaga).`);
         }
       } catch (err) {
         if (notifyUser) {
@@ -4769,7 +4799,7 @@
       }
     }
 
-    async function pushAllLocalToCloud() {
+    async function pushAllLocalToCloud(onlyNewTrades = true) {
       if (!sbClient || !currentUser) {
         showToast('Silakan login ke akun Cloud terlebih dahulu.', true);
         return;
@@ -4781,7 +4811,30 @@
       }
 
       try {
-        const payloads = valid.map((t) => ({
+        let targetTrades = valid;
+
+        if (onlyNewTrades) {
+          const { data: existingCloud, error: fetchErr } = await sbClient
+            .from(TRADES_TABLE)
+            .select('external_ticket')
+            .eq('user_id', currentUser.id);
+          if (fetchErr) throw fetchErr;
+
+          const existingTickets = new Set(
+            (existingCloud || []).map((r) => String(r.external_ticket || '').trim()).filter(Boolean)
+          );
+          targetTrades = valid.filter((t) => {
+            const tkt = String(t.external_ticket || '').trim();
+            return !tkt || !existingTickets.has(tkt);
+          });
+
+          if (!targetTrades.length) {
+            showToast('Semua data lokal sudah ada di Cloud. Tidak ada data Cloud yang ditimpa.');
+            return;
+          }
+        }
+
+        const payloads = targetTrades.map((t) => ({
           user_id: currentUser.id,
           external_ticket: t.external_ticket || `WEB_${t.id || Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           symbol: t.symbol,
@@ -4800,7 +4853,7 @@
 
         const { error } = await sbClient.from(TRADES_TABLE).upsert(payloads, { onConflict: 'external_ticket' });
         if (error) throw error;
-        showToast(`${payloads.length} transaksi lokal berhasil dikirim ke Cloud.`);
+        showToast(`${payloads.length} transaksi berhasil dikirim ke Cloud.`);
         await pullTradesFromCloud(false);
       } catch (err) {
         showToast('Gagal mengirim ke Cloud: ' + (err.message || err), true);
@@ -4978,6 +5031,50 @@
       return rows;
     }
 
+    function parseFlexibleCsvDate(rawVal) {
+      if (!rawVal) return null;
+      const str = String(rawVal).trim();
+      if (!str) return null;
+
+      // Format MT4/MT5 standar: "2026.12.10 14:30:00" atau "2026.12.10 14:30"
+      const mtMatch = str.match(/^(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+      if (mtMatch) {
+        const y = Number(mtMatch[1]);
+        const m = Number(mtMatch[2]) - 1;
+        const d = Number(mtMatch[3]);
+        const hh = Number(mtMatch[4] || 0);
+        const mm = Number(mtMatch[5] || 0);
+        const ss = Number(mtMatch[6] || 0);
+        const dt = new Date(y, m, d, hh, mm, ss);
+        if (!isNaN(dt.getTime())) return dt;
+      }
+
+      // Format DD/MM/YYYY atau DD-MM-YYYY atau DD.MM.YYYY
+      const dmyMatch = str.match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+      if (dmyMatch) {
+        const d = Number(dmyMatch[1]);
+        const m = Number(dmyMatch[2]) - 1;
+        const y = Number(dmyMatch[3]);
+        const hh = Number(dmyMatch[4] || 0);
+        const mm = Number(dmyMatch[5] || 0);
+        const ss = Number(dmyMatch[6] || 0);
+        const dt = new Date(y, m, d, hh, mm, ss);
+        if (!isNaN(dt.getTime())) return dt;
+      }
+
+      const fallback = new Date(str);
+      return !isNaN(fallback.getTime()) ? fallback : null;
+    }
+
+    function inferSessionFromDate(dt) {
+      if (!dt || isNaN(dt.getTime())) return 'London';
+      const utcH = dt.getUTCHours();
+      if (utcH >= 0 && utcH < 7) return 'Asia';
+      if (utcH >= 7 && utcH < 12) return 'London';
+      if (utcH >= 12 && utcH < 16) return 'London-NY Overlap';
+      return 'New York';
+    }
+
     function handleCsvFileUpload(ev) {
       const file = ev.target?.files?.[0];
       if (!file) return;
@@ -4990,40 +5087,55 @@
           return;
         }
 
-        const headers = parsedRows[0].map((h) => h.trim().toLowerCase());
+        const headers = parsedRows[0].map((h) => h.trim().toLowerCase().replace(/[^a-z0-9_ ]/g, ''));
         const idxOf = (...names) => headers.findIndex((h) => names.includes(h));
 
-        const iTicket = idxOf('external_ticket', 'ticket', 'id');
-        const iSym = idxOf('symbol', 'pair', 'item');
-        const iSide = idxOf('side', 'type', 'direction');
-        const iLot = idxOf('lot_size', 'lot', 'volume');
-        const iEntry = idxOf('entry_price', 'entry', 'open_price');
-        const iExit = idxOf('exit_price', 'exit', 'close_price');
-        const iSl = idxOf('sl', 'stop_loss', 'stoploss');
-        const iTp = idxOf('tp', 'take_profit', 'takeprofit');
-        const iPnl = idxOf('pnl', 'profit', 'net_pnl');
-        const iSession = idxOf('session_name', 'session');
-        const iSetup = idxOf('setup_tag', 'setup');
+        const iTicket = idxOf('external_ticket', 'ticket', 'position', 'order', 'deal', 'id');
+        const iSym = idxOf('symbol', 'pair', 'item', 'aset', 'instrument');
+        const iSide = idxOf('side', 'type', 'direction', 'aksi', 'posisi');
+        const iLot = idxOf('lot_size', 'lot', 'lots', 'volume', 'size');
+        const iEntry = idxOf('entry_price', 'entry', 'open_price', 'open price', 'price');
+        const iExit = idxOf('exit_price', 'exit', 'close_price', 'close price');
+        const iSl = idxOf('sl', 'stop_loss', 'stop loss', 'stoploss');
+        const iTp = idxOf('tp', 'take_profit', 'take profit', 'takeprofit');
+        const iPnl = idxOf('pnl', 'profit', 'net_pnl', 'net pnl', 'hasil');
+        const iSession = idxOf('session_name', 'session', 'sesi');
+        const iSetup = idxOf('setup_tag', 'setup', 'metode', 'strategy');
         const iRef = idxOf('refinement');
-        const iConf = idxOf('confirmation', 'confirmation_type');
-        const iEmo = idxOf('emotion_tag', 'emotion');
-        const iDisc = idxOf('discipline');
-        const iRule = idxOf('rulestatus', 'rule_status');
-        const iNotes = idxOf('notes', 'note', 'comment');
-        const iOpen = idxOf('opened_at', 'open_time');
-        const iClose = idxOf('closed_at', 'close_time');
+        const iConf = idxOf('confirmation', 'confirmation_type', 'konfirmasi');
+        const iEmo = idxOf('emotion_tag', 'emotion', 'emosi', 'psikologi');
+        const iDisc = idxOf('discipline', 'disiplin');
+        const iRule = idxOf('rulestatus', 'rule_status', 'rules');
+        const iNotes = idxOf('notes', 'note', 'comment', 'catatan');
+
+        // Deteksi kolom waktu (mendukung 2 kolom "time" ala laporan MT5 maupun variasi nama kolom)
+        const timeIndices = headers
+          .map((h, idx) => (['time', 'date', 'datetime', 'timestamp', 'waktu'].includes(h) ? idx : -1))
+          .filter((idx) => idx >= 0);
+
+        let iOpen = idxOf('opened_at', 'open_time', 'open time', 'entry_time', 'entry time', 'waktu open', 'waktu_open');
+        let iClose = idxOf('closed_at', 'close_time', 'close time', 'exit_time', 'exit time', 'waktu close', 'waktu_close');
+
+        if (iOpen < 0 && timeIndices.length > 0) iOpen = timeIndices[0];
+        if (iClose < 0 && timeIndices.length > 1) iClose = timeIndices[1];
+        if (iClose < 0 && iOpen >= 0) iClose = iOpen;
 
         let added = 0;
         let updated = 0;
 
         for (let i = 1; i < parsedRows.length; i++) {
           const cols = parsedRows[i];
-          const sym = (cols[iSym] || '').toUpperCase();
+          const sym = (cols[iSym] || '').toUpperCase().trim();
           if (!sym || sym === 'ACCOUNT_BALANCE') continue;
 
           const sideRaw = (cols[iSide] || 'BUY').toUpperCase();
           const side = sideRaw.includes('SELL') ? 'SELL' : 'BUY';
           const extTicket = (iTicket >= 0 && cols[iTicket]) ? cols[iTicket] : `CSV_${Date.now()}_${i}`;
+
+          const parsedOpenDt = iOpen >= 0 ? parseFlexibleCsvDate(cols[iOpen]) : null;
+          const parsedCloseDt = iClose >= 0 ? parseFlexibleCsvDate(cols[iClose]) : parsedOpenDt;
+          const finalOpenDt = parsedOpenDt || parsedCloseDt || new Date();
+          const finalCloseDt = parsedCloseDt || finalOpenDt;
 
           // Pertahankan objek JSON notes asli jika file berasal dari CSV Supabase
           const rawNotesCell = iNotes >= 0 ? (cols[iNotes] || '') : '';
@@ -5045,6 +5157,10 @@
             finalNotesStr = JSON.stringify(metaPayload);
           }
 
+          const detectedSession = (iSession >= 0 && cols[iSession])
+            ? cols[iSession]
+            : inferSessionFromDate(finalOpenDt);
+
           const newRecord = {
             id: `csv_${Date.now()}_${i}`,
             external_ticket: extTicket,
@@ -5054,18 +5170,28 @@
             entry_price: iEntry >= 0 ? (Number(cols[iEntry]) || 0) : 0,
             exit_price: iExit >= 0 ? (Number(cols[iExit]) || 0) : 0,
             pnl: iPnl >= 0 ? (Number(cols[iPnl]) || 0) : 0,
-            session_name: (iSession >= 0 && cols[iSession]) ? cols[iSession] : 'London',
+            session_name: detectedSession,
             setup_tag: (iSetup >= 0 && cols[iSetup]) ? cols[iSetup] : 'CSV Import',
             emotion_tag: (iEmo >= 0 && cols[iEmo]) ? cols[iEmo] : 'Tenang & Disiplin',
             notes: finalNotesStr,
-            opened_at: (iOpen >= 0 && cols[iOpen]) ? new Date(cols[iOpen]).toISOString() : new Date().toISOString(),
-            closed_at: (iClose >= 0 && cols[iClose]) ? new Date(cols[iClose]).toISOString() : new Date().toISOString()
+            opened_at: finalOpenDt.toISOString(),
+            closed_at: finalCloseDt.toISOString()
           };
 
-          // Cek apakah tiket yang sama sudah ada agar tidak duplikat melainkan diperbarui
+          // Cek apakah tiket yang sama sudah ada agar tidak duplikat melainkan diperbarui tanpa menghapus metode manual
           const existingIdx = allTrades.findIndex((t) => String(t.external_ticket || '') === String(extTicket));
           if (existingIdx >= 0) {
-            allTrades[existingIdx] = { ...allTrades[existingIdx], ...newRecord, id: allTrades[existingIdx].id };
+            const prev = allTrades[existingIdx];
+            const prevHasCustomSetup = prev.setup_tag && !['mt5 auto-sync', 'csv import'].includes(String(prev.setup_tag).toLowerCase());
+            const csvIsGenericSetup = !newRecord.setup_tag || String(newRecord.setup_tag).toLowerCase() === 'csv import';
+            allTrades[existingIdx] = {
+              ...prev,
+              ...newRecord,
+              id: prev.id,
+              setup_tag: (prevHasCustomSetup && csvIsGenericSetup) ? prev.setup_tag : newRecord.setup_tag,
+              emotion_tag: prevHasCustomSetup ? (prev.emotion_tag || newRecord.emotion_tag) : newRecord.emotion_tag,
+              notes: (prevHasCustomSetup && prev.notes) ? prev.notes : newRecord.notes
+            };
             updated++;
           } else {
             allTrades.unshift(newRecord);
