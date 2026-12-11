@@ -275,42 +275,43 @@
   <header class="sticky top-0 z-40 border-b border-slate-700/40 bg-[#151a24]/95 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
       <!-- Kiri: Logo & Brand -->
-      <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
         <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-teal-500/90 to-sky-500/90 flex items-center justify-center text-slate-950 font-extrabold shadow-sm">
           <i data-lucide="candlestick-chart" class="w-4 h-4 sm:w-5 sm:h-5"></i>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-base sm:text-lg tracking-tight text-white whitespace-nowrap">Trade <span class="text-emerald-400">Jurnal</span></span>
-            <span id="app-version-badge" class="inline-flex items-center text-[10px] font-bold num-mono px-2 py-0.5 rounded-full bg-teal-500/15 text-emerald-300 border border-teal-500/30 shrink-0" title="Versi Aplikasi Web">v2.4.0</span>
-            <span id="cloud-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/60 shrink-0">
+        <div class="min-w-0 leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-sm sm:text-base lg:text-lg tracking-tight text-white whitespace-nowrap">Trade <span class="text-emerald-400">Jurnal</span></span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="app-version-badge" class="inline-flex items-center text-[9px] sm:text-[10px] font-bold num-mono px-1.5 py-0 rounded-md bg-teal-500/15 text-emerald-300 border border-teal-500/30 shrink-0" title="Versi Aplikasi Web">v2.4.1</span>
+            <span id="cloud-status-badge" class="hidden sm:inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/60 shrink-0">
               <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
               <span id="cloud-status-text">Local Mode</span>
             </span>
           </div>
-          <p class="text-[11px] text-slate-400 hidden lg:block truncate">Jurnal Multi-Aset • Analitik &amp; Risk Guardrail • Build 2026.12.12</p>
         </div>
       </div>
 
       <!-- Tengah (Desktop): Navigasi Tab -->
-      <nav class="hidden md:flex items-center bg-[#1b2230] p-1 rounded-xl border border-slate-700/45 shadow-inner">
-        <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab active px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-teal-500/15 text-emerald-300 border border-teal-500/30">
+      <nav class="hidden md:flex items-center bg-[#1b2230] p-1 rounded-xl border border-slate-700/45 shadow-inner shrink-0">
+        <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab active px-3 lg:px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-teal-500/15 text-emerald-300 border border-teal-500/30">
           <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
         </button>
-        <button type="button" onclick="switchTab('journal')" data-tab="journal" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
+        <button type="button" onclick="switchTab('journal')" data-tab="journal" class="nav-tab px-3 lg:px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
           <i data-lucide="table-2" class="w-3.5 h-3.5"></i> Riwayat
         </button>
-        <button type="button" onclick="switchTab('analytics')" data-tab="analytics" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
+        <button type="button" onclick="switchTab('analytics')" data-tab="analytics" class="nav-tab px-3 lg:px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
           <i data-lucide="radar" class="w-3.5 h-3.5"></i> Analisis
         </button>
       </nav>
 
-      <!-- Kanan: Tombol Aksi Kompak & Rapi -->
+      <!-- Kanan: Tema, Cloud, Import, Checklist & Tambah Trade -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div class="flex items-center bg-[#1b2230] p-0.5 sm:p-1 rounded-xl border border-slate-700/45">
-          <button type="button" onclick="toggleVisualTheme()" id="btn-theme-toggle" title="Ganti Mode Warna" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+          <button type="button" onclick="toggleVisualTheme()" title="Ganti Tema (Mode Gelap / Mode Terang)" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
             <i id="theme-toggle-icon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span id="theme-toggle-label" class="hidden xl:inline">Mode Terang</span>
+            <span id="theme-toggle-label" class="hidden lg:inline">Mode Terang</span>
           </button>
           <button type="button" onclick="openCloudModal()" title="Status & Pengaturan Cloud Sync" class="relative p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
             <span class="relative inline-flex">
@@ -319,7 +320,7 @@
             </span>
             <span class="hidden sm:inline">Cloud</span>
           </button>
-          <button type="button" onclick="openImportModal()" title="Import CSV / Demo" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+          <button type="button" onclick="openImportModal()" title="Import Backup JSON / CSV" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
             <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i>
             <span class="hidden sm:inline">Import</span>
           </button>
@@ -618,9 +619,9 @@
             <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
             <span>Export CSV</span>
           </button>
-          <button type="button" onclick="exportSupabaseCSV()" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 font-semibold flex items-center gap-1.5 transition">
-            <i data-lucide="database" class="w-3.5 h-3.5"></i>
-            <span>CSV Supabase</span>
+          <button type="button" onclick="exportBackupJSON()" title="Backup utuh anti-perubahan Excel, 100% presisi saat di-import kembali" class="px-3 py-2 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 text-emerald-300 border border-teal-500/35 font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i>
+            <span>Backup JSON</span>
           </button>
         </div>
       </div>
@@ -632,10 +633,10 @@
               <tr class="border-b border-slate-700/50 bg-slate-900/65 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 <th class="py-3 px-3">Waktu &amp; Sesi</th>
                 <th class="py-3 px-3">Pair &amp; Posisi</th>
-                <th class="py-3 px-3 text-right">Entry &rarr; Exit</th>
+                <th class="py-3 px-3 text-center">Entry &rarr; Exit</th>
                 <th class="py-3 px-3">Metode &amp; Konfirmasi</th>
                 <th class="py-3 px-3">Psikologi &amp; Rules</th>
-                <th class="py-3 px-3 text-right">Hasil (PnL / R)</th>
+                <th class="py-3 px-3 text-center">Hasil (PnL / R)</th>
                 <th class="py-3 px-3 text-center">Aksi</th>
               </tr>
             </thead>
@@ -1406,21 +1407,21 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: IMPORT CSV / MT5 ==================== -->
+  <!-- ==================== MODAL 4: IMPORT CSV / JSON / MT5 ==================== -->
   <div id="import-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
     <div class="min-h-full flex items-center justify-center">
       <div class="glass-card w-full max-w-lg rounded-2xl border border-slate-700/60 p-5 space-y-4 text-xs">
         <div class="flex items-center justify-between border-b border-slate-700/40 pb-3">
           <h3 class="text-base font-bold text-white flex items-center gap-2">
             <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i>
-            Import Laporan CSV / MT5
+            Import Backup JSON / CSV MT5
           </h3>
           <button type="button" onclick="closeImportModal()" class="p-1 text-slate-400 hover:text-white">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
-        <p class="text-slate-400">Pilih file CSV riwayat transaksi atau muat data contoh untuk menguji analitik.</p>
-        <input id="csv-file-input" type="file" accept=".csv" onchange="handleCsvFileUpload(event)" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl p-2.5 text-slate-200" />
+        <p class="text-slate-400">Pilih file <strong class="text-emerald-300">.json</strong> (Backup Utuh tanpa distorsi Excel, termasuk candle &amp; metadata) atau file <strong class="text-slate-200">.csv</strong> riwayat transaksi.</p>
+        <input id="csv-file-input" type="file" accept=".json,.csv" onchange="handleImportFileUpload(event)" class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl p-2.5 text-slate-200" />
         <div class="flex items-center justify-between pt-2 border-t border-slate-700/40">
           <button type="button" onclick="loadDemoSampleTrades()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold">Muat 20 Data Demo</button>
           <button type="button" onclick="closeImportModal()" class="px-4 py-2 rounded-xl bg-slate-800/80 text-slate-300">Tutup</button>
@@ -1441,7 +1442,7 @@
     });
 
     // ==================== KONFIGURASI & STATE ====================
-    const APP_VERSION = 'v2.4.0';
+    const APP_VERSION = 'v2.4.1';
     const APP_BUILD_DATE = '2026-12-12';
     const SUPABASE_URL = 'https://tmttmwvhfzpmxcighjpj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_yscQ6sEimvAGJUPlNrqFcA_L9CFBaq1';
@@ -1970,12 +1971,13 @@
         minute: '2-digit'
       });
       const sessionHtml = sessionLabel
-        ? ` <span class="text-slate-500">•</span> <span class="text-cyan-300/90">${escapeHtml(sessionLabel)}</span>`
+        ? `<div class="mt-0.5"><span class="inline-block px-1.5 py-0 rounded bg-cyan-500/10 text-cyan-300/95 border border-cyan-500/20 text-[9px] font-semibold tracking-tight">${escapeHtml(sessionLabel)}</span></div>`
         : '';
       return `
         <div class="leading-tight">
-          <div class="text-slate-200 font-semibold">${escapeHtml(datePart)}</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(timePart)}${sessionHtml}</div>
+          <div class="text-slate-200 font-semibold num-mono">${escapeHtml(datePart)}</div>
+          <div class="text-[10px] text-slate-400 num-mono mt-0.5">${escapeHtml(timePart)}</div>
+          ${sessionHtml}
         </div>
       `;
     }
@@ -2005,6 +2007,7 @@
       'cloud': '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
       'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
       'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+      'file-code-2': '<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m5 12-3 3 3 3"/><path d="m9 18 3-3-3-3"/>',
       'database': '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
       'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
       'sliders-horizontal': '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
@@ -4077,8 +4080,32 @@
             ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px]">Chk ${chk.pct}%</span>`
             : '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px]">No Chk</span>');
 
-        const detailSub = showConfirmationColumn
-          ? `<div class="text-[10px] text-slate-400 mt-0.5 truncate max-w-[210px]">${escapeHtml([meta.refinement, meta.confirmationType].filter(Boolean).join(' • ') || '-')}</div>`
+        const methodTags = splitTagList(t.setup_tag);
+        const isGenericSync = methodTags.length === 1 && ['mt5 auto-sync', 'csv import', 'backup import'].includes(methodTags[0].toLowerCase());
+        const methodTextHtml = methodTags.length
+          ? `<div class="text-xs leading-snug ${isGenericSync ? 'text-slate-400 font-medium' : 'text-emerald-400 font-bold'}">${escapeHtml(methodTags.join(', '))}</div>`
+          : '<span class="text-slate-500 text-[11px]">-</span>';
+
+        const refinementTags = splitTagList(meta.refinement);
+        const refinementTextHtml = refinementTags.length
+          ? `<span class="text-[11px] font-semibold text-cyan-300">${escapeHtml(refinementTags.join(', '))}</span>`
+          : '';
+
+        const confirmTags = splitTagList(meta.confirmationType);
+        const confirmTextHtml = confirmTags.length
+          ? confirmTags.map((tag) => {
+              const isNoConf = tag.toLowerCase() === 'tanpa konfirmasi';
+              const cls = isNoConf ? 'text-slate-400 italic' : 'text-amber-300 font-medium';
+              return `<span class="text-[11px] ${cls}">${escapeHtml(tag)}</span>`;
+            }).join('<span class="text-slate-600 mx-1">,</span>')
+          : '';
+
+        const detailParts = [];
+        if (refinementTextHtml) detailParts.push(refinementTextHtml);
+        if (confirmTextHtml) detailParts.push(confirmTextHtml);
+
+        const detailSub = (showConfirmationColumn && detailParts.length)
+          ? `<div class="text-[11px] leading-snug mt-0.5 max-w-[270px]">${detailParts.join('<span class="text-slate-500 mx-1.5">•</span>')}</div>`
           : '';
 
         return `
@@ -4091,37 +4118,45 @@
               </div>
               <div class="text-[10px] text-slate-400 num-mono mt-0.5">${Number(t.lot_size || 0).toFixed(2)} lot</div>
             </td>
-            <td class="py-2.5 px-3 text-right num-mono whitespace-nowrap">
-              <div class="text-slate-200">${t.entry_price ?? '-'}</div>
-              <div class="text-[10px] text-slate-400">&rarr; ${t.exit_price ?? '-'}</div>
+            <td class="py-2.5 px-3 text-center num-mono whitespace-nowrap">
+              <div class="inline-flex flex-col items-stretch gap-1 min-w-[104px] bg-slate-900/55 border border-slate-700/45 rounded-lg px-2 py-1 leading-none">
+                <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-200">
+                  <span class="px-1 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[9px] font-bold tracking-wider">IN</span>
+                  <span>${t.entry_price ?? '-'}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-200 border-t border-slate-700/40 pt-1">
+                  <span class="px-1 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[9px] font-bold tracking-wider">OUT</span>
+                  <span>${t.exit_price ?? '-'}</span>
+                </div>
+              </div>
             </td>
             <td class="py-2.5 px-3">
-              <div class="font-semibold text-slate-200 truncate max-w-[210px]">${escapeHtml(t.setup_tag || '-')}</div>
+              <div class="max-w-[270px]">${methodTextHtml}</div>
               ${detailSub}
             </td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
-              <div class="flex items-center gap-1">
-                <span class="text-slate-200">${escapeHtml(t.emotion_tag || '-')}</span>
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${comp.isOffPlan ? 'bg-rose-500/15 text-rose-300' : 'bg-teal-500/15 text-emerald-300'}">${comp.label}</span>
-              </div>
-              <div class="flex items-center gap-1.5 mt-0.5">
+            <td class="py-2.5 px-3">
+              <div class="text-slate-200 font-medium">${escapeHtml(t.emotion_tag || '-')}</div>
+              <div class="flex flex-wrap items-center gap-1 mt-0.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${comp.isOffPlan ? 'bg-rose-500/15 text-rose-300' : 'bg-teal-500/15 text-emerald-300'}">${comp.label}</span>
                 <span class="text-[10px] text-slate-400 num-mono">Disc ${meta.discipline || 4}/5</span>
                 ${chkPill}
               </div>
             </td>
-            <td class="py-2.5 px-3 text-right num-mono whitespace-nowrap">
-              <div class="font-extrabold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}</div>
-              <div class="text-[10px] ${rVal >= 0 ? 'text-emerald-300/80' : 'text-rose-300/80'}">${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R</div>
+            <td class="py-2.5 px-3 text-center num-mono whitespace-nowrap">
+              <div class="inline-flex flex-col items-center justify-center leading-tight">
+                <span class="text-xs font-extrabold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}</span>
+                <span class="mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-semibold ${rVal >= 0 ? 'bg-teal-500/10 text-emerald-300/90' : 'bg-rose-500/10 text-rose-300/90'}">${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R</span>
+              </div>
             </td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="openReplayModal('${escapeHtml(String(t[TRADE_ID_FIELD]))}')" title="Chart & Bar Replay" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-teal-600/30 text-emerald-300 transition">
+                <button type="button" onclick="openReplayModal('${escapeHtml(t[TRADE_ID_FIELD])}')" title="Chart & Bar Replay" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-teal-500/20 text-emerald-300 transition">
                   <i data-lucide="play" class="w-3.5 h-3.5"></i>
                 </button>
-                <button type="button" onclick="openTradeModal('${escapeHtml(String(t[TRADE_ID_FIELD]))}')" title="Edit Transaksi" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-sky-600/30 text-sky-300 transition">
+                <button type="button" onclick="openTradeModal('${escapeHtml(t[TRADE_ID_FIELD])}')" title="Edit Transaksi" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-sky-500/20 text-sky-300 transition">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
-                <button type="button" onclick="deleteTradeById('${escapeHtml(String(t[TRADE_ID_FIELD]))}')" title="Hapus Transaksi" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-600/30 text-rose-300 transition">
+                <button type="button" onclick="deleteTradeById('${escapeHtml(t[TRADE_ID_FIELD])}')" title="Hapus Transaksi" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-rose-300 transition">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -4130,10 +4165,12 @@
         `;
       }).join('');
 
-      if (pagerBar && pageInfo && loadMoreBtn) {
+      if (pagerBar && pageInfo) {
         pagerBar.classList.remove('hidden');
         pageInfo.textContent = `Menampilkan ${slice.length} dari ${filtered.length} transaksi`;
-        loadMoreBtn.classList.toggle('hidden', slice.length >= filtered.length);
+        if (loadMoreBtn) {
+          loadMoreBtn.classList.toggle('hidden', slice.length >= filtered.length);
+        }
       }
 
       refreshIcons();
@@ -4930,9 +4967,9 @@
     }
 
     function downloadCsvFile(filename, rows) {
-      const csvContent = rows
+      const csvContent = '\uFEFF' + rows
         .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-        .join('\n');
+        .join('\r\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -4942,57 +4979,219 @@
       URL.revokeObjectURL(url);
     }
 
+    function parseCsvNumericValue(rawVal, fallback = 0) {
+      if (rawVal === null || rawVal === undefined) return fallback;
+      const cleaned = String(rawVal)
+        .replace(/[$€£¥,\s]/g, (m) => (m === ',' ? '.' : ''))
+        .replace(/[^0-9.\-]/g, '');
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : fallback;
+    }
+
+    // Export Backup JSON utuh: menyimpan tipe data asli (number, string, JSON metadata, candle MT5, & checklist terkait)
+    function exportBackupJSON() {
+      const validTrades = allTrades.filter((t) => t && t.symbol !== 'ACCOUNT_BALANCE');
+      const checklistsArr = Array.from(checklistByIdMap.values());
+      const backupPayload = {
+        app: 'Trade Jurnal',
+        version: APP_VERSION,
+        exported_at: new Date().toISOString(),
+        user_id: currentUser?.id || null,
+        starting_balance: startingBalance,
+        mt5_actual_balance: mt5ActualBalance,
+        day_start_hour: dayStartHour,
+        guardrail_rules: guardrailRules,
+        total_trades: validTrades.length,
+        total_checklists: checklistsArr.length,
+        checklists: checklistsArr,
+        trades: validTrades.map((t) => ({
+          ...t,
+          notes: typeof t.notes === 'string' ? t.notes : JSON.stringify(t.notes || {}),
+          linked_checklist: t.checklist_id ? (checklistByIdMap.get(String(t.checklist_id)) || null) : null
+        }))
+      };
+
+      const jsonStr = JSON.stringify(backupPayload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `trade_jurnal_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Backup JSON berhasil diunduh (${validTrades.length} transaksi & ${checklistsArr.length} checklist).`);
+    }
+
+    function mergeImportedTradeRecords(recordsList) {
+      let added = 0;
+      let updated = 0;
+
+      for (const rawItem of recordsList) {
+        if (!rawItem || !rawItem.symbol || rawItem.symbol === 'ACCOUNT_BALANCE') continue;
+
+        if (rawItem.linked_checklist && rawItem.linked_checklist.id) {
+          checklistByIdMap.set(String(rawItem.linked_checklist.id), rawItem.linked_checklist);
+        }
+
+        const cleanRecord = {
+          ...rawItem,
+          id: rawItem.id || `imp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          external_ticket: String(rawItem.external_ticket || rawItem.id || `IMP_${Date.now()}_${added + updated}`),
+          symbol: String(rawItem.symbol).toUpperCase().trim(),
+          side: String(rawItem.side || 'BUY').toUpperCase().includes('SELL') ? 'SELL' : 'BUY',
+          lot_size: Number(rawItem.lot_size) || 0.1,
+          entry_price: Number(rawItem.entry_price) || 0,
+          exit_price: Number(rawItem.exit_price) || 0,
+          pnl: Number(rawItem.pnl) || 0,
+          commission: Number(rawItem.commission) || 0,
+          swap: Number(rawItem.swap) || 0,
+          session_name: rawItem.session_name || 'London',
+          setup_tag: rawItem.setup_tag || 'Backup Import',
+          emotion_tag: rawItem.emotion_tag || 'Tenang & Disiplin',
+          notes: typeof rawItem.notes === 'string' ? rawItem.notes : JSON.stringify(rawItem.notes || {}),
+          opened_at: rawItem.opened_at || rawItem.closed_at || new Date().toISOString(),
+          closed_at: rawItem.closed_at || rawItem.opened_at || new Date().toISOString(),
+          checklist_id: rawItem.checklist_id || null,
+          checklist_status: rawItem.checklist_status || 'not_filled'
+        };
+        delete cleanRecord.parsed_meta;
+        delete cleanRecord.linked_checklist;
+
+        const existingIdx = allTrades.findIndex((t) => String(t.external_ticket || '') === cleanRecord.external_ticket);
+        if (existingIdx >= 0) {
+          const prev = allTrades[existingIdx];
+          allTrades[existingIdx] = {
+            ...prev,
+            ...cleanRecord,
+            id: prev.id
+          };
+          updated++;
+        } else {
+          allTrades.unshift(cleanRecord);
+          added++;
+        }
+      }
+
+      return { added, updated };
+    }
+
+    function handleImportFileUpload(ev) {
+      const file = ev.target?.files?.[0];
+      if (!file) return;
+      const fileName = String(file.name || '').toLowerCase();
+
+      if (fileName.endsWith('.json')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(String(e.target?.result || '{}'));
+            const rows = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.trades) ? parsed.trades : []);
+            if (!rows.length) {
+              showToast('File JSON tidak berisi daftar transaksi yang valid.', true);
+              return;
+            }
+
+            if (!Array.isArray(parsed)) {
+              if (Array.isArray(parsed.checklists)) {
+                parsed.checklists.forEach((chk) => {
+                  if (chk && chk.id) checklistByIdMap.set(String(chk.id), chk);
+                });
+              }
+              if (Number(parsed.starting_balance) > 0) {
+                startingBalance = Number(parsed.starting_balance);
+                const balInp = document.getElementById('starting-balance-input');
+                if (balInp) balInp.value = String(startingBalance);
+                try { localStorage.setItem(STORAGE_KEY_BALANCE, String(startingBalance)); } catch (err) {}
+              }
+            }
+
+            const { added, updated } = mergeImportedTradeRecords(rows);
+            saveLocalTrades();
+            populateDynamicFilterDropdowns();
+            applyFilters();
+            closeImportModal();
+            ev.target.value = '';
+            showToast(`Restore JSON presisi selesai: ${added} baru, ${updated} diperbarui.`);
+          } catch (err) {
+            showToast('File JSON rusak atau format tidak dikenali: ' + (err.message || err), true);
+          }
+        };
+        reader.readAsText(file);
+        return;
+      }
+
+      handleCsvFileUpload(ev);
+    }
+
+    // Export CSV dengan nama kolom yang sesuai skema tabel public.trades di Supabase
     function exportCSV() {
-      const trades = getFilteredTrades();
+      const q = (document.getElementById('search-trades')?.value || '').toLowerCase().trim();
+      const trades = getFilteredTrades()
+        .filter((t) => {
+          if (!q) return true;
+          const meta = parseTradeMeta(t);
+          const hay = `${t.symbol} ${t.side} ${t.setup_tag} ${meta.refinement} ${meta.confirmationType} ${t.emotion_tag} ${meta.text}`.toLowerCase();
+          return hay.includes(q);
+        })
+        .sort((a, b) => new Date(b.closed_at || b.opened_at || 0) - new Date(a.closed_at || a.opened_at || 0));
+
+      if (!trades.length) {
+        showToast('Tidak ada data transaksi di Riwayat untuk di-export.', true);
+        return;
+      }
+
       const header = [
-        'external_ticket', 'Symbol', 'Side', 'Lot', 'Entry', 'Exit', 'SL', 'TP',
-        'PnL', 'Session', 'Setup', 'Refinement', 'Confirmation', 'Emotion',
-        'Discipline', 'RuleStatus', 'Notes', 'OpenedAt', 'ClosedAt'
+        'external_ticket',
+        'symbol',
+        'side',
+        'lot_size',
+        'entry_price',
+        'exit_price',
+        'pnl',
+        'commission',
+        'swap',
+        'session_name',
+        'setup_tag',
+        'emotion_tag',
+        'notes',
+        'opened_at',
+        'closed_at',
+        'checklist_id',
+        'checklist_status'
       ];
       const rows = [
         header,
         ...trades.map((t) => {
-          const meta = parseTradeMeta(t);
+          const notesStr = typeof t.notes === 'string' ? t.notes : JSON.stringify(t.notes || {});
+          const openedIso = t.opened_at ? new Date(t.opened_at).toISOString() : '';
+          const closedIso = t.closed_at ? new Date(t.closed_at).toISOString() : openedIso;
           return [
-            t.external_ticket || `EXP_${t.id || ''}`,
-            t.symbol,
-            t.side,
-            t.lot_size,
-            t.entry_price,
-            t.exit_price,
-            meta.sl || 0,
-            meta.tp || 0,
-            t.pnl,
+            t.external_ticket || `CSV_${t.id || Date.now()}`,
+            String(t.symbol || '').toUpperCase().trim(),
+            String(t.side || 'BUY').toUpperCase().trim(),
+            Number(t.lot_size) || 0,
+            Number(t.entry_price) || 0,
+            Number(t.exit_price) || 0,
+            Number(t.pnl) || 0,
+            Number(t.commission) || 0,
+            Number(t.swap) || 0,
             t.session_name || 'London',
             t.setup_tag || '',
-            meta.refinement || '',
-            meta.confirmationType || '',
-            t.emotion_tag || '',
-            meta.discipline || 4,
-            meta.ruleStatus || 'ON_PLAN',
-            meta.text || '',
-            t.opened_at,
-            t.closed_at
+            t.emotion_tag || 'Tenang & Disiplin',
+            notesStr,
+            openedIso,
+            closedIso,
+            t.checklist_id || '',
+            t.checklist_status || 'not_filled'
           ];
         })
       ];
-      downloadCsvFile(`trade_jurnal_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+      downloadCsvFile(`supabase_trades_import_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+      showToast(`Export CSV Supabase selesai (${trades.length} transaksi siap impor).`);
     }
 
     function exportSupabaseCSV() {
-      const trades = getFilteredTrades();
-      const header = ['external_ticket', 'symbol', 'side', 'lot_size', 'entry_price', 'exit_price', 'pnl', 'session_name', 'setup_tag', 'emotion_tag', 'notes', 'opened_at', 'closed_at'];
-      const rows = [
-        header,
-        ...trades.map((t) => [
-          t.external_ticket || `CSV_${t.id}`,
-          t.symbol, t.side, t.lot_size, t.entry_price, t.exit_price, t.pnl,
-          t.session_name, t.setup_tag, t.emotion_tag,
-          typeof t.notes === 'string' ? t.notes : JSON.stringify(t.notes || {}),
-          t.opened_at, t.closed_at
-        ])
-      ];
-      downloadCsvFile(`supabase_trades_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+      exportCSV();
     }
 
     function parseCsvRowsProperly(csvText) {
@@ -5105,6 +5304,8 @@
         const iSl = idxOf('sl', 'stop_loss', 'stop loss', 'stoploss');
         const iTp = idxOf('tp', 'take_profit', 'take profit', 'takeprofit');
         const iPnl = idxOf('pnl', 'profit', 'net_pnl', 'net pnl', 'hasil');
+        const iComm = idxOf('commission', 'comm', 'komisi');
+        const iSwap = idxOf('swap');
         const iSession = idxOf('session_name', 'session', 'sesi');
         const iSetup = idxOf('setup_tag', 'setup', 'metode', 'strategy');
         const iRef = idxOf('refinement');
@@ -5152,12 +5353,12 @@
             const confStr = iConf >= 0 ? (cols[iConf] || '') : '';
             const metaPayload = {
               text: rawNotesCell,
-              sl: iSl >= 0 ? (Number(cols[iSl]) || 0) : 0,
-              tp: iTp >= 0 ? (Number(cols[iTp]) || 0) : 0,
+              sl: iSl >= 0 ? parseCsvNumericValue(cols[iSl], 0) : 0,
+              tp: iTp >= 0 ? parseCsvNumericValue(cols[iTp], 0) : 0,
               refinement: iRef >= 0 ? (cols[iRef] || '') : '',
               confirmationType: confStr || 'Tanpa Konfirmasi',
               hasConfirmation: Boolean(confStr) && confStr.toLowerCase() !== 'tanpa konfirmasi',
-              discipline: iDisc >= 0 ? (Number(cols[iDisc]) || 4) : 4,
+              discipline: iDisc >= 0 ? parseCsvNumericValue(cols[iDisc], 4) : 4,
               ruleStatus: (iRule >= 0 && cols[iRule]) ? cols[iRule] : 'ON_PLAN'
             };
             finalNotesStr = JSON.stringify(metaPayload);
@@ -5172,10 +5373,12 @@
             external_ticket: extTicket,
             symbol: sym,
             side,
-            lot_size: iLot >= 0 ? (Number(cols[iLot]) || 0.1) : 0.1,
-            entry_price: iEntry >= 0 ? (Number(cols[iEntry]) || 0) : 0,
-            exit_price: iExit >= 0 ? (Number(cols[iExit]) || 0) : 0,
-            pnl: iPnl >= 0 ? (Number(cols[iPnl]) || 0) : 0,
+            lot_size: iLot >= 0 ? parseCsvNumericValue(cols[iLot], 0.1) : 0.1,
+            entry_price: iEntry >= 0 ? parseCsvNumericValue(cols[iEntry], 0) : 0,
+            exit_price: iExit >= 0 ? parseCsvNumericValue(cols[iExit], 0) : 0,
+            pnl: iPnl >= 0 ? parseCsvNumericValue(cols[iPnl], 0) : 0,
+            commission: iComm >= 0 ? parseCsvNumericValue(cols[iComm], 0) : 0,
+            swap: iSwap >= 0 ? parseCsvNumericValue(cols[iSwap], 0) : 0,
             session_name: detectedSession,
             setup_tag: (iSetup >= 0 && cols[iSetup]) ? cols[iSetup] : 'CSV Import',
             emotion_tag: (iEmo >= 0 && cols[iEmo]) ? cols[iEmo] : 'Tenang & Disiplin',
