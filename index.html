@@ -3311,8 +3311,19 @@
       populateDynamicFilterDropdowns();
       applyFilters();
 
-      if (sbClient && currentUser) {
+      if (sbClient) {
         try {
+          if (!currentUser) {
+            const { data: sessData } = await sbClient.auth.getSession();
+            currentUser = sessData?.session?.user || null;
+            if (currentUser) updateCloudAuthUi();
+          }
+
+          if (!currentUser) {
+            showToast('Tersimpan di Lokal saja (Belum login Cloud). Klik tombol Cloud untuk sinkron.', true);
+            return;
+          }
+
           const payload = {
             user_id: currentUser.id,
             external_ticket: record.external_ticket,
@@ -3329,21 +3340,46 @@
             opened_at: record.opened_at,
             closed_at: record.closed_at
           };
-          const { data, error } = await sbClient
-            .from(TRADES_TABLE)
-            .upsert(payload, { onConflict: 'external_ticket' })
-            .select();
-          if (!error && data && data[0]) {
-            const idx = allTrades.findIndex((t) => t.external_ticket === record.external_ticket);
-            if (idx >= 0) allTrades[idx] = data[0];
-            saveLocalTrades();
+
+          const hasCloudId = existing && existing.id && !String(existing.id).startsWith('local_') && !String(existing.id).startsWith('demo_') && !String(existing.id).startsWith('csv_');
+
+          let dbRes;
+          if (hasCloudId) {
+            dbRes = await sbClient
+              .from(TRADES_TABLE)
+              .update(payload)
+              .eq('id', existing.id)
+              .select();
+          } else {
+            dbRes = await sbClient
+              .from(TRADES_TABLE)
+              .upsert(payload, { onConflict: 'external_ticket' })
+              .select();
           }
-          showToast('Transaksi tersimpan ke Lokal & Cloud Supabase.');
+
+          if (dbRes.error) {
+            throw dbRes.error;
+          }
+
+          if (dbRes.data && dbRes.data[0]) {
+            const updatedRow = dbRes.data[0];
+            const idx = allTrades.findIndex((t) =>
+              (hasCloudId && String(t.id) === String(existing.id)) ||
+              t.external_ticket === record.external_ticket
+            );
+            if (idx >= 0) allTrades[idx] = updatedRow;
+            saveLocalTrades();
+          } else if (hasCloudId) {
+            throw new Error('Baris tidak ter-update di database (cek izin RLS UPDATE pada tabel trades).');
+          }
+
+          showToast('Perubahan berhasil disimpan ke Lokal & Cloud Supabase.');
         } catch (err) {
-          showToast('Tersimpan di Lokal (Cloud gagal: ' + (err.message || err) + ')', true);
+          console.error('Supabase save error:', err);
+          showToast('Tersimpan di Lokal, gagal update Cloud: ' + (err.message || err), true);
         }
       } else {
-        showToast('Transaksi berhasil disimpan.');
+        showToast('Transaksi berhasil disimpan di Lokal.');
       }
     }
 
