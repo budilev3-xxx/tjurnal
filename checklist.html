@@ -157,8 +157,9 @@
           <h1 class="text-sm sm:text-base font-bold text-white truncate flex items-center gap-2">
             <i data-lucide="list-checks" class="w-4 h-4 text-emerald-400 shrink-0"></i>
             <span>Pre-Entry Checklist</span>
+            <span class="inline-flex items-center text-[10px] font-bold num-mono px-2 py-0.5 rounded-full bg-teal-500/15 text-emerald-300 border border-teal-500/30 shrink-0">v2.4.0</span>
           </h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block truncate">Validasi kesiapan entry sebelum eksekusi order di MT5</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block truncate">Validasi kesiapan entry sebelum eksekusi order di MT5 • Build 2026.12.12</p>
         </div>
       </div>
 
@@ -763,7 +764,6 @@
               delete candidate[missingMatch[1]];
               continue;
             }
-            // Fallback jika kolom status memiliki check constraint lama ('not_filled' vs 'empty')
             if (/violates check constraint/i.test(errMsg) && candidate.status === "empty") {
               candidate.status = "not_filled";
               continue;
@@ -780,7 +780,6 @@
           );
           if (error) throw error;
 
-          // Perbarui juga status checklist pada trade yang terhubung bila sudah matched
           await db
             .from("trades")
             .update({ checklist_status: tradeChecklistStatus })
@@ -1011,7 +1010,7 @@
         .limit(500);
 
       if (currentUser && currentUser.id) {
-        query = query.eq("user_id", currentUser.id);
+        query = query.or(`user_id.eq.${currentUser.id},user_id.is.null`);
       }
 
       const { data, error } = await query;
@@ -1456,8 +1455,9 @@
           .order("created_at", { ascending: false })
           .limit(300);
 
+        // Sertakan data lama yang user_id-nya masih kosong (null) agar tidak hilang
         if (currentUser && currentUser.id) {
-          chkQuery = chkQuery.eq("user_id", currentUser.id);
+          chkQuery = chkQuery.or(`user_id.eq.${currentUser.id},user_id.is.null`);
         }
 
         const [{ data, error }] = await Promise.all([
@@ -1467,6 +1467,19 @@
         if (error) throw error;
 
         recentRowsCache = Array.isArray(data) ? data : [];
+
+        // Klaim otomatis baris checklist lama yang user_id-nya masih null ke user aktif
+        if (currentUser && currentUser.id) {
+          const orphanIds = recentRowsCache.filter(r => !r.user_id).map(r => r.id);
+          if (orphanIds.length > 0) {
+            db.from("pre_entry_checklists")
+              .update({ user_id: currentUser.id })
+              .in("id", orphanIds)
+              .then(() => {})
+              .catch(() => {});
+          }
+        }
+
         renderSymbolSuggestions();
         renderRecentStats();
         renderFilteredRecentList();
