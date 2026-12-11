@@ -714,7 +714,14 @@
         const side = String(document.getElementById("inputSide")?.value || "").toUpperCase().trim();
         const plannedEntryRaw = document.getElementById("inputPlannedEntry")?.value;
         const plannedEntry = plannedEntryRaw !== "" && plannedEntryRaw !== null ? Number(plannedEntryRaw) : null;
-        const planNote = String(document.getElementById("inputPlanNote")?.value || "").trim();
+        const hasValidPlannedEntry = Number.isFinite(plannedEntry) && plannedEntry > 0;
+        const rawNote = String(document.getElementById("inputPlanNote")?.value || "").trim();
+
+        // Sisipkan juga @harga ke plan_note agar terbaca walau kolom planned_entry_price belum dibuat di schema
+        let planNoteWithPrice = rawNote;
+        if (hasValidPlannedEntry && !/@[0-9]/.test(rawNote)) {
+          planNoteWithPrice = rawNote ? `${rawNote} @${plannedEntry}` : `@${plannedEntry}`;
+        }
 
         const sum = computeChecklistSummary(currentItems);
         const checklistTableStatus = sum.status; // 'empty' | 'partial' | 'complete'
@@ -722,11 +729,10 @@
 
         if (symbol) rememberSymbol(symbol);
 
-        const payload = {
+        const basePayload = {
           symbol: symbol || null,
           side: side || null,
-          planned_entry_price: Number.isFinite(plannedEntry) && plannedEntry > 0 ? plannedEntry : null,
-          plan_note: planNote || null,
+          plan_note: planNoteWithPrice || null,
           checklist_items: currentItems,
           total_items: sum.total,
           checked_items: sum.checked,
@@ -735,14 +741,43 @@
         };
 
         if (currentUser && currentUser.id) {
-          payload.user_id = currentUser.id;
+          basePayload.user_id = currentUser.id;
         }
 
+        const fullPayload = {
+          ...basePayload,
+          planned_entry_price: hasValidPlannedEntry ? plannedEntry : null
+        };
+
+        // Helper otomatis melepas kolom yang belum ada di schema cache Supabase dan mencoba ulang
+        const executeWriteWithColumnFallback = async (writeFn, initialObj) => {
+          const candidate = { ...initialObj };
+          const maxRetries = 12;
+          for (let attempt = 0; attempt <= maxRetries; attempt++) {
+            const res = await writeFn(candidate);
+            if (!res || !res.error) return res;
+            const errMsg = String(res.error.message || res.error || "");
+            const missingMatch = errMsg.match(/Could not find the '([^']+)' column/i) ||
+                                 errMsg.match(/column "([^"]+)" of relation/i);
+            if (missingMatch && missingMatch[1] && Object.prototype.hasOwnProperty.call(candidate, missingMatch[1])) {
+              delete candidate[missingMatch[1]];
+              continue;
+            }
+            // Fallback jika kolom status memiliki check constraint lama ('not_filled' vs 'empty')
+            if (/violates check constraint/i.test(errMsg) && candidate.status === "empty") {
+              candidate.status = "not_filled";
+              continue;
+            }
+            return res;
+          }
+          return await writeFn(candidate);
+        };
+
         if (editingChecklistId) {
-          const { error } = await db
-            .from("pre_entry_checklists")
-            .update(payload)
-            .eq("id", editingChecklistId);
+          const { error } = await executeWriteWithColumnFallback(
+            (payload) => db.from("pre_entry_checklists").update(payload).eq("id", editingChecklistId),
+            fullPayload
+          );
           if (error) throw error;
 
           // Perbarui juga status checklist pada trade yang terhubung bila sudah matched
@@ -754,10 +789,10 @@
           cancelEditChecklist();
           setFeedback("Perubahan checklist berhasil disimpan.", "success");
         } else {
-          payload.match_status = "pending";
-          const { error } = await db
-            .from("pre_entry_checklists")
-            .insert(payload);
+          const { error } = await executeWriteWithColumnFallback(
+            (payload) => db.from("pre_entry_checklists").insert(payload),
+            { ...fullPayload, match_status: "pending" }
+          );
           if (error) throw error;
 
           resetCurrentChecklist();
@@ -781,12 +816,17 @@
         ? row.checklist_items.map(it => ({ ...it }))
         : cloneDefaultItems();
 
+      const extractedEntry = extractPlannedEntryFromChecklist(row);
+      const cleanedNote = String(row.plan_note || "")
+        .replace(/\s*@[0-9]+(?:\.[0-9]+)?\s*$/, "")
+        .trim();
+
       const symEl = document.getElementById("inputSymbol");
       const entryEl = document.getElementById("inputPlannedEntry");
       const noteEl = document.getElementById("inputPlanNote");
       if (symEl) symEl.value = row.symbol || "";
-      if (entryEl) entryEl.value = row.planned_entry_price ?? "";
-      if (noteEl) noteEl.value = row.plan_note || "";
+      if (entryEl) entryEl.value = extractedEntry !== null ? extractedEntry : "";
+      if (noteEl) noteEl.value = cleanedNote;
       selectPlannedSide(row.side || "");
 
       document.getElementById("editModeIndicator")?.classList.remove("hidden");
@@ -810,7 +850,6 @@
     async function deleteChecklist(checklistId) {
       if (!db || !checklistId) return;
       try {
-        // Lepas tautan dari trades terlebih dahulu agar tidak meninggalkan referensi yatim
         await db
           .from("trades")
           .update({ checklist_id: null, checklist_status: "not_filled" })
@@ -883,7 +922,7 @@
       const direct = Number(chk.planned_entry_price ?? chk.entry_price);
       if (Number.isFinite(direct) && direct > 0) return direct;
       const note = String(chk.plan_note || "");
-      const m = note.match(/(?:\bentry\b|\bdi\b|\b@\b|\bharga\b)\s*[:=@]?\s*([0-9]+(?:\.[0-9]+)?)/i);
+      const m = note.match(/(?:\bentry\b|\bdi\b|@|\bharga\b)\s*[:=@]?\s*([0-9]+(?:\.[0-9]+)?)/i);
       if (m) {
         const parsed = parseFloat(m[1]);
         if (Number.isFinite(parsed) && parsed > 0) return parsed;
@@ -994,7 +1033,6 @@
       return `${tr.symbol} ${tr.side || ""} @${tr.entry_price ?? "-"} • ${pnlText} • ${dtText}${scoreTag}`;
     }
 
-    // Pasangkan satu checklist tertentu ke trade pilihan pengguna (baik saat pending maupun saat mengubah match yang salah)
     async function linkChecklistToSelectedTrade(checklistId) {
       if (!db || !checklistId) return;
       const selectEl = document.getElementById("tradeSelect_" + checklistId);
@@ -1018,7 +1056,6 @@
         const summary = computeChecklistSummary(chk.checklist_items);
         const mappedStatus = summary.status === "empty" ? "not_filled" : summary.status;
 
-        // Bersihkan tautan lama apabila checklist ini sebelumnya salah terpasang ke trade lain
         await db
           .from("trades")
           .update({
@@ -1028,7 +1065,6 @@
           .eq("checklist_id", chk.id)
           .neq("id", tr.id);
 
-        // Jika trade tujuan sebelumnya terpasang ke checklist lain, kembalikan checklist lama itu ke pending
         if (tr.checklist_id && String(tr.checklist_id) !== String(chk.id)) {
           await db
             .from("pre_entry_checklists")
@@ -1059,7 +1095,6 @@
           .eq("id", tr.id);
         if (trdErr) throw trdErr;
 
-        // Pastikan trade yang baru dipasangkan tidak berada di daftar abaikan
         const ignoredSet = getIgnoredTradeIdsSet();
         if (ignoredSet.has(String(tr.id))) {
           ignoredSet.delete(String(tr.id));
@@ -1079,7 +1114,6 @@
       }
     }
 
-    // Sinkronisasi manual checklist pending ke riwayat transaksi trades di Supabase menggunakan analisis multi-parameter
     async function syncChecklistsManually() {
       if (!db) {
         setFeedback("Koneksi Supabase belum siap.", "error");
