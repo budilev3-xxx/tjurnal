@@ -282,12 +282,13 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-bold text-base sm:text-lg tracking-tight text-white whitespace-nowrap">Trade <span class="text-emerald-400">Jurnal</span></span>
+            <span id="app-version-badge" class="inline-flex items-center text-[10px] font-bold num-mono px-2 py-0.5 rounded-full bg-teal-500/15 text-emerald-300 border border-teal-500/30 shrink-0" title="Versi Aplikasi Web">v2.4.0</span>
             <span id="cloud-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/60 shrink-0">
               <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
               <span id="cloud-status-text">Local Mode</span>
             </span>
           </div>
-          <p class="text-[11px] text-slate-400 hidden lg:block truncate">Jurnal Multi-Aset • Analitik &amp; Risk Guardrail</p>
+          <p class="text-[11px] text-slate-400 hidden lg:block truncate">Jurnal Multi-Aset • Analitik &amp; Risk Guardrail • Build 2026.12.12</p>
         </div>
       </div>
 
@@ -1340,10 +1341,13 @@
     <div class="min-h-full flex items-center justify-center">
       <div class="glass-card w-full max-w-lg rounded-2xl border border-slate-700/60 p-5 space-y-4 text-xs">
         <div class="flex items-center justify-between border-b border-slate-700/40 pb-3">
-          <h3 class="text-base font-bold text-white flex items-center gap-2">
-            <i data-lucide="cloud" class="w-4 h-4 text-cyan-400"></i>
-            Supabase Cloud Sync &amp; Akun
-          </h3>
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="cloud" class="w-4 h-4 text-cyan-400"></i>
+              Supabase Cloud Sync &amp; Akun
+            </h3>
+            <p class="text-[11px] text-slate-400 num-mono mt-0.5">Trade Jurnal Web v2.4.0 • EA Target v1.41</p>
+          </div>
           <button type="button" onclick="closeCloudModal()" class="p-1 text-slate-400 hover:text-white">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
@@ -1437,6 +1441,8 @@
     });
 
     // ==================== KONFIGURASI & STATE ====================
+    const APP_VERSION = 'v2.4.0';
+    const APP_BUILD_DATE = '2026-12-12';
     const SUPABASE_URL = 'https://tmttmwvhfzpmxcighjpj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_yscQ6sEimvAGJUPlNrqFcA_L9CFBaq1';
     const STORAGE_KEY_TRADES = 'tradevault_pro_trades_v2';
