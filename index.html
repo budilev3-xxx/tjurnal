@@ -4736,15 +4736,31 @@
         }
 
         const tradeRows = fetchedRows.filter((r) => r.symbol !== 'ACCOUNT_BALANCE' && r.external_ticket !== 'MT5_ACCOUNT_META');
-        if (tradeRows.length > 0 || currentUser) {
-          allTrades = tradeRows;
+        if (tradeRows.length > 0) {
+          // Gabungkan data Cloud dengan data Lokal yang belum ada di Cloud agar data lokal tidak hilang saat login
+          const cloudTickets = new Set(
+            tradeRows.map((r) => String(r.external_ticket || '').trim()).filter(Boolean)
+          );
+          const cloudFingerprints = new Set(
+            tradeRows.map((r) => `${String(r.symbol || '').toUpperCase()}_${r.side}_${r.opened_at}_${r.pnl}`)
+          );
+
+          const localOnlyTrades = allTrades.filter((loc) => {
+            if (!loc || loc.symbol === 'ACCOUNT_BALANCE' || loc.external_ticket === 'MT5_ACCOUNT_META') return false;
+            const tkt = String(loc.external_ticket || '').trim();
+            if (tkt && cloudTickets.has(tkt)) return false;
+            const fp = `${String(loc.symbol || '').toUpperCase()}_${loc.side}_${loc.opened_at}_${loc.pnl}`;
+            return !cloudFingerprints.has(fp);
+          });
+
+          allTrades = [...tradeRows, ...localOnlyTrades];
           saveLocalTrades();
         }
 
         populateDynamicFilterDropdowns();
         applyFilters();
         if (notifyUser) {
-          showToast(`Sinkronisasi selesai: ${tradeRows.length} transaksi ditarik dari Cloud.`);
+          showToast(`Sinkronisasi selesai: ${tradeRows.length} transaksi Cloud dimuat (data lokal tetap terjaga).`);
         }
       } catch (err) {
         if (notifyUser) {
@@ -4869,13 +4885,37 @@
 
     function exportCSV() {
       const trades = getFilteredTrades();
-      const header = ['Symbol', 'Side', 'Lot', 'Entry', 'Exit', 'PnL', 'Session', 'Setup', 'Emotion', 'OpenedAt', 'ClosedAt'];
+      const header = [
+        'external_ticket', 'Symbol', 'Side', 'Lot', 'Entry', 'Exit', 'SL', 'TP',
+        'PnL', 'Session', 'Setup', 'Refinement', 'Confirmation', 'Emotion',
+        'Discipline', 'RuleStatus', 'Notes', 'OpenedAt', 'ClosedAt'
+      ];
       const rows = [
         header,
-        ...trades.map((t) => [
-          t.symbol, t.side, t.lot_size, t.entry_price, t.exit_price,
-          t.pnl, t.session_name, t.setup_tag, t.emotion_tag, t.opened_at, t.closed_at
-        ])
+        ...trades.map((t) => {
+          const meta = parseTradeMeta(t);
+          return [
+            t.external_ticket || `EXP_${t.id || ''}`,
+            t.symbol,
+            t.side,
+            t.lot_size,
+            t.entry_price,
+            t.exit_price,
+            meta.sl || 0,
+            meta.tp || 0,
+            t.pnl,
+            t.session_name || 'London',
+            t.setup_tag || '',
+            meta.refinement || '',
+            meta.confirmationType || '',
+            t.emotion_tag || '',
+            meta.discipline || 4,
+            meta.ruleStatus || 'ON_PLAN',
+            meta.text || '',
+            t.opened_at,
+            t.closed_at
+          ];
+        })
       ];
       downloadCsvFile(`trade_jurnal_${new Date().toISOString().slice(0, 10)}.csv`, rows);
     }
@@ -4896,60 +4936,149 @@
       downloadCsvFile(`supabase_trades_${new Date().toISOString().slice(0, 10)}.csv`, rows);
     }
 
+    function parseCsvRowsProperly(csvText) {
+      const rows = [];
+      let currentRow = [];
+      let currentCell = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const nextCh = csvText[i + 1];
+
+        if (ch === '"') {
+          if (inQuotes && nextCh === '"') {
+            currentCell += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          currentRow.push(currentCell.trim());
+          currentCell = '';
+        } else if ((ch === '\n' || (ch === '\r' && nextCh === '\n')) && !inQuotes) {
+          if (ch === '\r') i++;
+          currentRow.push(currentCell.trim());
+          if (currentRow.some((cell) => cell !== '')) {
+            rows.push(currentRow);
+          }
+          currentRow = [];
+          currentCell = '';
+        } else {
+          currentCell += ch;
+        }
+      }
+
+      if (currentCell !== '' || currentRow.length > 0) {
+        currentRow.push(currentCell.trim());
+        if (currentRow.some((cell) => cell !== '')) {
+          rows.push(currentRow);
+        }
+      }
+      return rows;
+    }
+
     function handleCsvFileUpload(ev) {
       const file = ev.target?.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         const text = String(e.target?.result || '');
-        const lines = text.split(/\r?\n/).filter((l) => l.trim());
-        if (lines.length < 2) {
+        const parsedRows = parseCsvRowsProperly(text);
+        if (parsedRows.length < 2) {
           showToast('File CSV kosong atau format tidak valid.', true);
           return;
         }
-        const headers = lines[0].split(',').map((h) => h.replace(/^"|"$/g, '').trim().toLowerCase());
+
+        const headers = parsedRows[0].map((h) => h.trim().toLowerCase());
         const idxOf = (...names) => headers.findIndex((h) => names.includes(h));
 
+        const iTicket = idxOf('external_ticket', 'ticket', 'id');
         const iSym = idxOf('symbol', 'pair', 'item');
         const iSide = idxOf('side', 'type', 'direction');
         const iLot = idxOf('lot_size', 'lot', 'volume');
         const iEntry = idxOf('entry_price', 'entry', 'open_price');
         const iExit = idxOf('exit_price', 'exit', 'close_price');
+        const iSl = idxOf('sl', 'stop_loss', 'stoploss');
+        const iTp = idxOf('tp', 'take_profit', 'takeprofit');
         const iPnl = idxOf('pnl', 'profit', 'net_pnl');
+        const iSession = idxOf('session_name', 'session');
+        const iSetup = idxOf('setup_tag', 'setup');
+        const iRef = idxOf('refinement');
+        const iConf = idxOf('confirmation', 'confirmation_type');
+        const iEmo = idxOf('emotion_tag', 'emotion');
+        const iDisc = idxOf('discipline');
+        const iRule = idxOf('rulestatus', 'rule_status');
+        const iNotes = idxOf('notes', 'note', 'comment');
         const iOpen = idxOf('opened_at', 'open_time');
         const iClose = idxOf('closed_at', 'close_time');
 
         let added = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].split(',').map((c) => c.replace(/^"|"$/g, '').trim());
+        let updated = 0;
+
+        for (let i = 1; i < parsedRows.length; i++) {
+          const cols = parsedRows[i];
           const sym = (cols[iSym] || '').toUpperCase();
-          if (!sym) continue;
+          if (!sym || sym === 'ACCOUNT_BALANCE') continue;
+
           const sideRaw = (cols[iSide] || 'BUY').toUpperCase();
           const side = sideRaw.includes('SELL') ? 'SELL' : 'BUY';
-          allTrades.unshift({
+          const extTicket = (iTicket >= 0 && cols[iTicket]) ? cols[iTicket] : `CSV_${Date.now()}_${i}`;
+
+          // Pertahankan objek JSON notes asli jika file berasal dari CSV Supabase
+          const rawNotesCell = iNotes >= 0 ? (cols[iNotes] || '') : '';
+          let finalNotesStr = '';
+          if (rawNotesCell.startsWith('{') && rawNotesCell.endsWith('}')) {
+            finalNotesStr = rawNotesCell;
+          } else {
+            const confStr = iConf >= 0 ? (cols[iConf] || '') : '';
+            const metaPayload = {
+              text: rawNotesCell,
+              sl: iSl >= 0 ? (Number(cols[iSl]) || 0) : 0,
+              tp: iTp >= 0 ? (Number(cols[iTp]) || 0) : 0,
+              refinement: iRef >= 0 ? (cols[iRef] || '') : '',
+              confirmationType: confStr || 'Tanpa Konfirmasi',
+              hasConfirmation: Boolean(confStr) && confStr.toLowerCase() !== 'tanpa konfirmasi',
+              discipline: iDisc >= 0 ? (Number(cols[iDisc]) || 4) : 4,
+              ruleStatus: (iRule >= 0 && cols[iRule]) ? cols[iRule] : 'ON_PLAN'
+            };
+            finalNotesStr = JSON.stringify(metaPayload);
+          }
+
+          const newRecord = {
             id: `csv_${Date.now()}_${i}`,
-            external_ticket: `CSV_${Date.now()}_${i}`,
+            external_ticket: extTicket,
             symbol: sym,
             side,
-            lot_size: Number(cols[iLot]) || 0.1,
-            entry_price: Number(cols[iEntry]) || 0,
-            exit_price: Number(cols[iExit]) || 0,
-            pnl: Number(cols[iPnl]) || 0,
-            session_name: 'London',
-            setup_tag: 'CSV Import',
-            emotion_tag: 'Tenang & Disiplin',
-            notes: JSON.stringify({ text: 'Imported from CSV', discipline: 4 }),
-            opened_at: cols[iOpen] ? new Date(cols[iOpen]).toISOString() : new Date().toISOString(),
-            closed_at: cols[iClose] ? new Date(cols[iClose]).toISOString() : new Date().toISOString()
-          });
-          added++;
+            lot_size: iLot >= 0 ? (Number(cols[iLot]) || 0.1) : 0.1,
+            entry_price: iEntry >= 0 ? (Number(cols[iEntry]) || 0) : 0,
+            exit_price: iExit >= 0 ? (Number(cols[iExit]) || 0) : 0,
+            pnl: iPnl >= 0 ? (Number(cols[iPnl]) || 0) : 0,
+            session_name: (iSession >= 0 && cols[iSession]) ? cols[iSession] : 'London',
+            setup_tag: (iSetup >= 0 && cols[iSetup]) ? cols[iSetup] : 'CSV Import',
+            emotion_tag: (iEmo >= 0 && cols[iEmo]) ? cols[iEmo] : 'Tenang & Disiplin',
+            notes: finalNotesStr,
+            opened_at: (iOpen >= 0 && cols[iOpen]) ? new Date(cols[iOpen]).toISOString() : new Date().toISOString(),
+            closed_at: (iClose >= 0 && cols[iClose]) ? new Date(cols[iClose]).toISOString() : new Date().toISOString()
+          };
+
+          // Cek apakah tiket yang sama sudah ada agar tidak duplikat melainkan diperbarui
+          const existingIdx = allTrades.findIndex((t) => String(t.external_ticket || '') === String(extTicket));
+          if (existingIdx >= 0) {
+            allTrades[existingIdx] = { ...allTrades[existingIdx], ...newRecord, id: allTrades[existingIdx].id };
+            updated++;
+          } else {
+            allTrades.unshift(newRecord);
+            added++;
+          }
         }
 
         saveLocalTrades();
         populateDynamicFilterDropdowns();
         applyFilters();
         closeImportModal();
-        showToast(`${added} transaksi berhasil diimpor dari CSV.`);
+        ev.target.value = '';
+        showToast(`Import selesai: ${added} transaksi baru ditambahkan, ${updated} transaksi diperbarui.`);
       };
       reader.readAsText(file);
     }
