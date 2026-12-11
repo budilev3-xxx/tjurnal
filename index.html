@@ -284,7 +284,7 @@
             <span class="font-bold text-sm sm:text-base lg:text-lg tracking-tight text-white whitespace-nowrap">Trading <span class="text-emerald-400">Jurnal</span></span>
           </div>
           <div class="flex items-center gap-1.5 mt-0.5">
-            <span id="app-version-badge" class="inline-flex items-center text-[9px] sm:text-[10px] font-bold num-mono px-1.5 py-0 rounded-md bg-teal-500/15 text-emerald-300 border border-teal-500/30 shrink-0" title="Versi Aplikasi Web">v2.4.1</span>
+            <span id="app-version-badge" class="inline-flex items-center text-[9px] sm:text-[10px] font-bold num-mono px-1.5 py-0 rounded-md bg-teal-500/15 text-emerald-300 border border-teal-500/30 shrink-0" title="Versi Aplikasi Web">v2.4.2</span>
             <span id="cloud-status-badge" class="hidden sm:inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/60 shrink-0">
               <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
               <span id="cloud-status-text">Local Mode</span>
@@ -1347,7 +1347,7 @@
               <i data-lucide="cloud" class="w-4 h-4 text-cyan-400"></i>
               Supabase Cloud Sync &amp; Akun
             </h3>
-            <p class="text-[11px] text-slate-400 num-mono mt-0.5">Trading Jurnal Web v2.4.0 • EA Target v1.41</p>
+            <p class="text-[11px] text-slate-400 num-mono mt-0.5">Trading Jurnal Web v2.4.2 • EA Target v1.41</p>
           </div>
           <button type="button" onclick="closeCloudModal()" class="p-1 text-slate-400 hover:text-white">
             <i data-lucide="x" class="w-5 h-5"></i>
@@ -1442,7 +1442,7 @@
     });
 
     // ==================== KONFIGURASI & STATE ====================
-    const APP_VERSION = 'v2.4.1';
+    const APP_VERSION = 'v2.4.2';
     const APP_BUILD_DATE = '2026-12-12';
     const SUPABASE_URL = 'https://tmttmwvhfzpmxcighjpj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_yscQ6sEimvAGJUPlNrqFcA_L9CFBaq1';
@@ -2228,13 +2228,42 @@
       return 0;
     }
 
+    function normalizeChecklistItemsArray(rawItems) {
+      if (Array.isArray(rawItems)) return rawItems;
+      if (typeof rawItems === 'string' && rawItems.trim().startsWith('[')) {
+        try {
+          const parsed = JSON.parse(rawItems);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {}
+      }
+      return [];
+    }
+
+    function findMatchingChecklistRecordForTrade(trade) {
+      if (!trade) return null;
+      if (trade.checklist_id) {
+        const byId = checklistByIdMap.get(String(trade.checklist_id).trim());
+        if (byId) return byId;
+      }
+      const extTicket = String(trade.external_ticket || '').trim();
+      const trId = String(trade.id || '').trim();
+      for (const row of checklistByIdMap.values()) {
+        const mKey = String(row.matched_trade_key || '').trim();
+        if (mKey && ((extTicket && mKey === extTicket) || (trId && mKey === trId))) {
+          return row;
+        }
+      }
+      return null;
+    }
+
     function getTradeChecklistSummary(trade) {
       const statusRaw = String(trade.checklist_status || '').toLowerCase();
-      const chkObj = trade.checklist_id ? checklistByIdMap.get(String(trade.checklist_id)) : null;
+      const chkObj = findMatchingChecklistRecordForTrade(trade);
+      const itemsList = chkObj ? normalizeChecklistItemsArray(chkObj.checklist_items) : [];
 
-      if (chkObj && Array.isArray(chkObj.checklist_items) && chkObj.checklist_items.length) {
-        const total = chkObj.checklist_items.length;
-        const checked = chkObj.checklist_items.filter((i) => Boolean(i.checked)).length;
+      if (chkObj && itemsList.length > 0) {
+        const total = itemsList.length;
+        const checked = itemsList.filter((i) => Boolean(i.checked)).length;
         const pct = Math.round((checked / total) * 100);
         const derivedStatus = checked === 0 ? 'not_filled' : (checked === total ? 'complete' : 'partial');
         return {
@@ -2242,7 +2271,7 @@
           pct,
           checked,
           total,
-          items: chkObj.checklist_items,
+          items: itemsList,
           planNote: chkObj.plan_note || ''
         };
       }
@@ -3160,6 +3189,66 @@
       }
     }
 
+    async function refreshSingleTradeChecklistFromCloud(trade) {
+      if (!sbClient || !trade) return trade;
+      try {
+        // 1. Segarkan kolom checklist_id & checklist_status terbaru dari tabel trades
+        let tradeRow = null;
+        if (trade.id && !String(trade.id).startsWith('local_') && !String(trade.id).startsWith('demo_') && !String(trade.id).startsWith('csv_')) {
+          const { data } = await sbClient
+            .from(TRADES_TABLE)
+            .select('id, external_ticket, checklist_id, checklist_status')
+            .eq('id', trade.id)
+            .maybeSingle();
+          tradeRow = data;
+        } else if (trade.external_ticket) {
+          const { data } = await sbClient
+            .from(TRADES_TABLE)
+            .select('id, external_ticket, checklist_id, checklist_status')
+            .eq('external_ticket', trade.external_ticket)
+            .maybeSingle();
+          tradeRow = data;
+        }
+
+        if (tradeRow) {
+          trade.checklist_id = tradeRow.checklist_id;
+          trade.checklist_status = tradeRow.checklist_status;
+          saveLocalTrades();
+        }
+
+        // 2. Ambil detail baris checklist dari pre_entry_checklists berdasarkan checklist_id atau matched_trade_key
+        if (trade.checklist_id) {
+          const { data: chkData } = await sbClient
+            .from('pre_entry_checklists')
+            .select('*')
+            .eq('id', trade.checklist_id)
+            .maybeSingle();
+          if (chkData && chkData.id) {
+            checklistByIdMap.set(String(chkData.id), chkData);
+            return trade;
+          }
+        }
+
+        const keys = [trade.external_ticket, trade.id].filter(Boolean).map((k) => String(k));
+        if (keys.length > 0) {
+          const { data: byKeyRows } = await sbClient
+            .from('pre_entry_checklists')
+            .select('*')
+            .in('matched_trade_key', keys)
+            .order('created_at', { ascending: false })
+            .limit(1);
+          if (Array.isArray(byKeyRows) && byKeyRows[0]) {
+            checklistByIdMap.set(String(byKeyRows[0].id), byKeyRows[0]);
+            if (!trade.checklist_id) {
+              trade.checklist_id = byKeyRows[0].id;
+              saveLocalTrades();
+            }
+          }
+        }
+      } catch (e) {}
+      return trade;
+    }
+
     function openTradeModal(tradeId = null) {
       const modal = document.getElementById('trade-modal');
       if (!modal) return;
@@ -3195,6 +3284,13 @@
         document.getElementById('f-confirm-unified').value = isFirstManualEditOfMt5 ? '' : (meta.confirmationType || '');
         document.getElementById('f-notes').value = meta.text || '';
         renderChecklistPanelInTradeModal(existing);
+        refreshSingleTradeChecklistFromCloud(existing).then((updatedTrade) => {
+          if (!document.getElementById('trade-modal')?.classList.contains('hidden') &&
+              String(document.getElementById('f-id')?.value) === String(updatedTrade[TRADE_ID_FIELD])) {
+            renderChecklistPanelInTradeModal(updatedTrade);
+            renderHistoryTable();
+          }
+        });
       } else {
         document.getElementById('trade-form').reset();
         document.getElementById('f-id').value = '';
@@ -5016,7 +5112,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `trade_jurnal_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `trading_jurnal_backup_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast(`Backup JSON berhasil diunduh (${validTrades.length} transaksi & ${checklistsArr.length} checklist).`);
@@ -5516,6 +5612,22 @@
           console.warn('Supabase init fallback ke Local Mode:', e);
         }
       }
+
+      // Auto-sync checklist & trades saat kembali ke tab index.html dari checklist.html tanpa perlu refresh manual
+      let lastAutoFocusSync = 0;
+      const triggerAutoChecklistSync = () => {
+        if (!sbClient || !currentUser) return;
+        const now = Date.now();
+        if (now - lastAutoFocusSync < 4000) return;
+        lastAutoFocusSync = now;
+        pullTradesFromCloud(false);
+      };
+      window.addEventListener('focus', triggerAutoChecklistSync);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          triggerAutoChecklistSync();
+        }
+      });
 
       refreshIcons();
     }
