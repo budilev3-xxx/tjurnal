@@ -96,6 +96,7 @@
     body.theme-warm-light .bg-slate-900,
     body.theme-warm-light .bg-slate-900\/70,
     body.theme-warm-light .bg-slate-900\/75,
+    body.theme-warm-light .bg-slate-900\/85,
     body.theme-warm-light .bg-slate-900\/90 {
       background-color: #e6e0d4 !important;
       border-color: rgba(87, 83, 78, 0.24) !important;
@@ -162,48 +163,47 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="btnThemeToggle" onclick="toggleChecklistTheme()" title="Ganti Mode Terang / Gelap" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 border border-slate-700/60 transition">
+        <button type="button" id="themeToggleBtn" onclick="togglePageTheme()" title="Ganti Mode Warna" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700/60 transition">
           <i id="themeToggleIcon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
           <span id="themeToggleLabel" class="hidden sm:inline">Mode Terang</span>
         </button>
-
-        <span id="cloudBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/60 shrink-0">
-          <span id="cloudDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800/90 border border-slate-700/60 text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400" id="cloudDot"></span>
           <span id="cloudText">Menghubungkan...</span>
         </span>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
-    <!-- Ringkasan Skor Kesiapan Entry -->
-    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Skor Kesiapan Entry</span>
-          <div class="flex items-baseline gap-2.5 mt-0.5">
-            <span id="scorePercent" class="text-2xl sm:text-3xl font-extrabold num-mono text-white">0%</span>
-            <span id="scoreCounter" class="text-xs text-slate-400 num-mono">0 / 14 poin terpenuhi</span>
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 space-y-4">
+    <!-- Sticky Bar Ringkas Skor Kesiapan Entry -->
+    <section class="sticky top-[57px] z-20 glass-card rounded-2xl px-4 py-3 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span id="scorePercent" class="text-xl sm:text-2xl font-extrabold num-mono text-white">0%</span>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 leading-none">Skor Kesiapan Entry</div>
+            <div id="scoreCounter" class="text-[11px] text-slate-400 num-mono mt-0.5">0 / 14 poin terpenuhi</div>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="readinessBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+        <div class="flex items-center gap-2">
+          <span id="readinessBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
             Empty (Belum Diisi)
           </span>
-          <button type="button" onclick="resetCurrentChecklist()" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700/60 transition">
-            Reset Centang
+          <button type="button" onclick="resetCurrentChecklist()" class="px-2.5 py-1 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold border border-slate-700/60 transition">
+            Reset
           </button>
         </div>
       </div>
-      <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden">
+      <div class="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden">
         <div id="scoreProgressBar" class="h-full w-0 bg-gradient-to-r from-amber-400 via-teal-400 to-emerald-400 transition-all duration-200"></div>
       </div>
     </section>
 
     <!-- Grid Utama: Form Checklist di Kiri, Riwayat + Sinkronisasi + Paging di Kanan -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       <!-- Kolom Kiri: Rencana Trade & Butir Checklist -->
-      <section class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7 space-y-4">
+      <section class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm sm:text-base font-bold text-white">Rencana &amp; Butir Validasi</h2>
           <span id="editModeIndicator" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
@@ -211,60 +211,67 @@
           </span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div>
-            <label for="inputSymbol" class="block text-slate-400 font-medium mb-1">Pair / Aset (Opsional)</label>
-            <input id="inputSymbol" type="text" list="symbolHistoryList" autocomplete="off" placeholder="Contoh: XAUUSD, USTEC" class="w-full bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-2 text-white uppercase focus:outline-none focus:border-teal-400" />
-            <datalist id="symbolHistoryList"></datalist>
-            <div id="recentSymbolChips" class="flex flex-wrap gap-1 mt-1.5"></div>
-          </div>
-          <div>
-            <label class="block text-slate-400 font-medium mb-1">Rencana Arah</label>
-            <input id="inputSide" type="hidden" value="" />
-            <div id="sideChoiceGroup" class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-side="" onclick="selectPlannedSide('')" class="side-choice-btn active-auto py-2 px-2 rounded-xl bg-slate-900/75 border border-slate-700/70 text-slate-300 font-bold text-center transition">
-                Auto
-              </button>
-              <button type="button" data-side="BUY" onclick="selectPlannedSide('BUY')" class="side-choice-btn py-2 px-2 rounded-xl bg-slate-900/75 border border-slate-700/70 text-slate-300 font-bold text-center transition">
-                BUY
-              </button>
-              <button type="button" data-side="SELL" onclick="selectPlannedSide('SELL')" class="side-choice-btn py-2 px-2 rounded-xl bg-slate-900/75 border border-slate-700/70 text-slate-300 font-bold text-center transition">
-                SELL
-              </button>
+        <!-- Baris Rencana Entry Ringkas 1 Baris di Desktop -->
+        <div class="p-3 rounded-xl glass-sub space-y-2 text-xs">
+          <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
+            <div class="col-span-1 sm:col-span-3">
+              <label for="inputSymbol" class="block text-[11px] text-slate-400 font-medium mb-1">Pair / Aset</label>
+              <input id="inputSymbol" type="text" list="symbolHistoryList" autocomplete="off" placeholder="XAUUSD" class="w-full bg-slate-900/85 border border-slate-700/70 rounded-lg px-2.5 py-1.5 text-white uppercase font-bold focus:outline-none focus:border-teal-400" />
+              <datalist id="symbolHistoryList"></datalist>
+            </div>
+            <div class="col-span-1 sm:col-span-3">
+              <label class="block text-[11px] text-slate-400 font-medium mb-1">Arah</label>
+              <input id="inputSide" type="hidden" value="" />
+              <div id="sideChoiceGroup" class="grid grid-cols-3 gap-1">
+                <button type="button" data-side="" onclick="selectPlannedSide('')" class="side-choice-btn active-auto py-1.5 px-1 rounded-lg bg-slate-900/85 border border-slate-700/70 text-slate-300 text-[11px] font-bold text-center transition">
+                  Auto
+                </button>
+                <button type="button" data-side="BUY" onclick="selectPlannedSide('BUY')" class="side-choice-btn py-1.5 px-1 rounded-lg bg-slate-900/85 border border-slate-700/70 text-slate-300 text-[11px] font-bold text-center transition">
+                  BUY
+                </button>
+                <button type="button" data-side="SELL" onclick="selectPlannedSide('SELL')" class="side-choice-btn py-1.5 px-1 rounded-lg bg-slate-900/85 border border-slate-700/70 text-slate-300 text-[11px] font-bold text-center transition">
+                  SELL
+                </button>
+              </div>
+            </div>
+            <div class="col-span-1 sm:col-span-2">
+              <label for="inputPlannedEntry" class="block text-[11px] text-slate-400 font-medium mb-1">Harga Entry</label>
+              <input id="inputPlannedEntry" type="number" step="any" inputmode="decimal" placeholder="2645.5" class="w-full bg-slate-900/85 border border-slate-700/70 rounded-lg px-2.5 py-1.5 text-white num-mono focus:outline-none focus:border-teal-400" />
+            </div>
+            <div class="col-span-1 sm:col-span-4">
+              <label for="inputPlanNote" class="block text-[11px] text-slate-400 font-medium mb-1">Catatan Setup</label>
+              <input id="inputPlanNote" type="text" placeholder="Sweep + BOS..." class="w-full bg-slate-900/85 border border-slate-700/70 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-400" />
             </div>
           </div>
-          <div>
-            <label for="inputPlannedEntry" class="block text-slate-400 font-medium mb-1">Harga Entry (Opsional)</label>
-            <input id="inputPlannedEntry" type="number" step="any" inputmode="decimal" placeholder="Contoh: 2645.50" class="w-full bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-2 text-white num-mono focus:outline-none focus:border-teal-400" />
-          </div>
-          <div class="sm:col-span-3">
-            <label for="inputPlanNote" class="block text-slate-400 font-medium mb-1">Catatan Setup / Plan</label>
-            <input id="inputPlanNote" type="text" placeholder="Contoh: Liquidity sweep + BOS" class="w-full bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
-          </div>
+          <div id="recentSymbolChips" class="flex flex-wrap items-center gap-1 empty:hidden"></div>
         </div>
 
         <!-- Daftar Checklist per Kategori -->
-        <div id="checklistGroupsContainer" class="space-y-3"></div>
+        <div id="checklistGroupsContainer" class="space-y-2.5"></div>
 
-        <!-- Tambah Butir Checklist Kustom -->
-        <div class="glass-sub rounded-xl p-3 space-y-2 text-xs">
-          <div class="font-semibold text-slate-200">Tambah Butir Checklist Kustom</div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <select id="newItemCategory" class="bg-slate-900 border border-slate-700/70 rounded-xl px-2.5 py-2 text-slate-200 sm:w-44 focus:outline-none focus:border-teal-400">
+        <!-- Tambah Butir Checklist Kustom (Collapsible agar Ringkas) -->
+        <details class="glass-sub rounded-xl p-2.5 text-xs group">
+          <summary class="cursor-pointer list-none flex items-center justify-between font-semibold text-slate-300 hover:text-white select-none">
+            <span class="flex items-center gap-1.5 text-emerald-300">+ Tambah Butir Checklist Kustom</span>
+            <span class="text-[10px] text-slate-400 group-open:hidden">Buka ▾</span>
+            <span class="text-[10px] text-slate-400 hidden group-open:inline">Tutup ▴</span>
+          </summary>
+          <div class="flex flex-col sm:flex-row gap-2 pt-2.5 mt-2 border-t border-slate-800/80">
+            <select id="newItemCategory" class="bg-slate-900 border border-slate-700/70 rounded-lg px-2.5 py-1.5 text-slate-200 sm:w-44 focus:outline-none focus:border-teal-400">
               <option value="Struktur & Setup">Struktur &amp; Setup</option>
               <option value="Konfirmasi & Timing">Konfirmasi &amp; Timing</option>
               <option value="Risiko & Eksekusi">Risiko &amp; Eksekusi</option>
               <option value="Konteks & Mental">Konteks &amp; Mental</option>
             </select>
-            <input id="newItemLabel" type="text" placeholder="Tulis aturan validasi baru..." class="flex-1 bg-slate-900 border border-slate-700/70 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
-            <button type="button" onclick="addCustomChecklistItem()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold border border-slate-700/70 shrink-0 transition">
+            <input id="newItemLabel" type="text" placeholder="Tulis aturan validasi baru..." class="flex-1 bg-slate-900 border border-slate-700/70 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-400" />
+            <button type="button" onclick="addCustomChecklistItem()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold border border-slate-700/70 shrink-0 transition">
               + Tambah
             </button>
           </div>
-        </div>
+        </details>
 
         <!-- Tombol Simpan Utama -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <button type="button" id="cancelEditBtn" onclick="cancelEditChecklist()" class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700/70 transition">
             Batal Edit
           </button>
@@ -309,17 +316,34 @@
           </button>
         </div>
 
+        <!-- Baris Kontrol Daftar Trade Tersembunyi (Diabaikan dari Sinkronisasi) -->
+        <div id="ignoredTradesBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/75 border border-slate-700/60 text-[11px]">
+          <span class="text-slate-300">
+            <strong id="ignoredTradesCount" class="num-mono text-amber-300">0</strong> trade diabaikan dari kandidat sinkronisasi
+          </span>
+          <button type="button" onclick="restoreAllIgnoredTrades()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold border border-slate-700/70 transition">
+            Tampilkan Ulang Semua
+          </button>
+        </div>
+
         <!-- Statistik Ringkas Checklist -->
         <div id="recentStats" class="grid grid-cols-3 gap-2 text-center num-mono"></div>
 
         <!-- Daftar Item Checklist -->
-        <div id="recentList" class="space-y-2 max-h-[420px] overflow-y-auto pr-0.5 text-xs text-slate-400">
+        <div id="recentList" class="space-y-2.5 max-h-[680px] overflow-y-auto pr-0.5 text-xs text-slate-400">
           Memuat riwayat checklist...
         </div>
 
         <!-- Kontrol Paging Riwayat Checklist -->
-        <div id="recentPaginationBar" class="hidden pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px] num-mono">
-          <span id="recentPageInfo" class="text-slate-400">Hal 1 / 1</span>
+        <div id="recentPaginationBar" class="hidden pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] num-mono">
+          <div class="flex items-center gap-2">
+            <span id="recentPageInfo" class="text-slate-400">Hal 1 / 1</span>
+            <select id="recentPageSizeSelect" onchange="changeRecentPageSize(this.value)" title="Jumlah item per halaman" class="bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-0.5 text-[11px] text-slate-200 focus:outline-none focus:border-teal-400">
+              <option value="15" selected>15 / hal</option>
+              <option value="25">25 / hal</option>
+              <option value="50">50 / hal</option>
+            </select>
+          </div>
           <div class="flex items-center gap-1.5">
             <button type="button" id="recentPrevPageBtn" onclick="changeRecentPage(-1)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 disabled:opacity-40 disabled:cursor-not-allowed transition">
               ← Prev
@@ -334,152 +358,55 @@
   </main>
 
   <script>
-    // Konfigurasi koneksi Supabase
+    // ==================== KONFIGURASI SUPABASE & TEMPLATE CHECKLIST ====================
     const SUPABASE_URL = "https://tmttmwvhfzpmxcighjpj.supabase.co";
     const SUPABASE_KEY = "sb_publishable_yscQ6sEimvAGJUPlNrqFcA_L9CFBaq1";
-    const db = (window.supabase && typeof window.supabase.createClient === "function")
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-      : null;
+    const STORAGE_KEY_THEME = "tradevault_pro_visual_theme_v1";
+    const SYMBOL_STORAGE_KEY = "trade_jurnal_checklist_symbols_v1";
+    const IGNORED_TRADES_STORAGE_KEY = "trade_jurnal_ignored_sync_trades_v1";
 
-    // Template bawaan butir pre-entry checklist per kategori (14 poin)
     const DEFAULT_CHECKLIST_ITEMS = [
-      { id: "c1", category: "Struktur & Setup", label: "Trend & bias HTF selaras dengan arah rencana", checked: false },
-      { id: "c2", category: "Struktur & Setup", label: "Zona entry berada di area key level / POI valid", checked: false },
-      { id: "c3", category: "Struktur & Setup", label: "Struktur market jelas (BOS / CHoCH / swing valid)", checked: false },
-      { id: "c4", category: "Struktur & Setup", label: "Tidak melawan impulse besar atau range sempit", checked: false },
-      { id: "c5", category: "Konfirmasi & Timing", label: "Ada konfirmasi struktur / rejection / candle close", checked: false },
-      { id: "c6", category: "Konfirmasi & Timing", label: "Masuk pada sesi market likuid & waktu aktif", checked: false },
-      { id: "c7", category: "Konfirmasi & Timing", label: "Spread & kondisi eksekusi normal / wajar", checked: false },
-      { id: "c8", category: "Risiko & Eksekusi", label: "Stop Loss terukur jelas di balik titik invalidasi", checked: false },
-      { id: "c9", category: "Risiko & Eksekusi", label: "Target / R:R minimal memenuhi rencana (mis. >= 1:1.5)", checked: false },
-      { id: "c10", category: "Risiko & Eksekusi", label: "Ukuran lot sesuai batas risiko % per transaksi", checked: false },
-      { id: "c11", category: "Risiko & Eksekusi", label: "Tidak menambah posisi / averaging di luar rencana", checked: false },
-      { id: "c12", category: "Konteks & Mental", label: "Sudah cek kalender berita berdampak tinggi (High Impact)", checked: false },
-      { id: "c13", category: "Konteks & Mental", label: "Belum melewati batas loss harian / jumlah trade harian", checked: false },
-      { id: "c14", category: "Konteks & Mental", label: "Kondisi emosi tenang, tidak balas dendam / FOMO", checked: false }
+      // Struktur & Setup
+      { id: "htf_bias", category: "Struktur & Setup", label: "Bias arah Higher Timeframe (H4/Daily) sudah jelas & searah", checked: false },
+      { id: "poi_zone", category: "Struktur & Setup", label: "Harga berada di zona POI valid (OB / FVG / SnD / SnR)", checked: false },
+      { id: "liquidity_sweep", category: "Struktur & Setup", label: "Terjadi liquidity sweep / inducement sebelum masuk zona", checked: false },
+      { id: "setup_a_plus", category: "Struktur & Setup", label: "Setup memenuhi seluruh kriteria A+ sesuai trading plan", checked: false },
+
+      // Konfirmasi & Timing
+      { id: "ltf_confirmation", category: "Konfirmasi & Timing", label: "Ada konfirmasi LTF valid (CHoCH / MSS / Rejection kuat)", checked: false },
+      { id: "killzone_session", category: "Konfirmasi & Timing", label: "Entry dilakukan pada jam sesi aktif (London / NY Killzone)", checked: false },
+      { id: "not_chasing", category: "Konfirmasi & Timing", label: "Tidak mengejar harga (FOMO) setelah candle impulsif jauh", checked: false },
+
+      // Risiko & Eksekusi
+      { id: "sl_structural", category: "Risiko & Eksekusi", label: "Stop Loss diletakkan di balik struktur invalidasi yang logis", checked: false },
+      { id: "rr_minimum", category: "Risiko & Eksekusi", label: "Potensi Risk : Reward minimal 1:2 ke target likuiditas terdekat", checked: false },
+      { id: "lot_calculated", category: "Risiko & Eksekusi", label: "Ukuran lot sudah dihitung sesuai batas risiko harian (<= 1-2%)", checked: false },
+      { id: "spread_ok", category: "Risiko & Eksekusi", label: "Spread & biaya transaksi berada dalam batas normal", checked: false },
+
+      // Konteks & Mental
+      { id: "no_red_news", category: "Konteks & Mental", label: "Sudah cek kalender ekonomi (tidak ada High Impact News mendadak)", checked: false },
+      { id: "calm_mindset", category: "Konteks & Mental", label: "Kondisi mental tenang, fokus, dan tidak sedang revenge trading", checked: false },
+      { id: "accept_risk", category: "Konteks & Mental", label: "Siap menerima risiko SL sepenuhnya tanpa menggeser SL menjauh", checked: false }
     ];
 
+    let db = null;
+    let currentUser = null;
     let currentItems = cloneDefaultItems();
     let recentRowsCache = [];
     let availableTradesCache = [];
     let activeHistoryFilter = "pending";
     let recentCurrentPage = 1;
-    const RECENT_PAGE_SIZE = 6;
+    let recentPageSize = 15;
     let editingChecklistId = null;
+    let editingMatchedLinkId = null;
     let isWarmLightTheme = false;
-    const SYMBOL_STORAGE_KEY = "trade_jurnal_checklist_symbols_v1";
-
-    function getSavedSymbols() {
-      const set = new Set();
-      try {
-        const localRaw = JSON.parse(localStorage.getItem(SYMBOL_STORAGE_KEY) || "[]");
-        if (Array.isArray(localRaw)) {
-          localRaw.forEach(s => {
-            const clean = String(s || "").trim().toUpperCase();
-            if (clean) set.add(clean);
-          });
-        }
-      } catch (_) {}
-
-      recentRowsCache.forEach(r => {
-        const clean = String((r && r.symbol) || "").trim().toUpperCase();
-        if (clean) set.add(clean);
-      });
-
-      availableTradesCache.forEach(t => {
-        const clean = String((t && t.symbol) || "").trim().toUpperCase();
-        if (clean && clean !== "ACCOUNT_BALANCE") set.add(clean);
-      });
-
-      return Array.from(set);
-    }
-
-    function rememberSymbol(sym) {
-      const clean = String(sym || "").trim().toUpperCase();
-      if (!clean) return;
-      try {
-        const existing = JSON.parse(localStorage.getItem(SYMBOL_STORAGE_KEY) || "[]");
-        const list = Array.isArray(existing) ? existing.map(x => String(x || "").trim().toUpperCase()).filter(Boolean) : [];
-        const next = [clean, ...list.filter(x => x !== clean)].slice(0, 25);
-        localStorage.setItem(SYMBOL_STORAGE_KEY, JSON.stringify(next));
-      } catch (_) {}
-      renderSymbolSuggestions();
-    }
-
-    function applySuggestedSymbol(sym) {
-      const symEl = document.getElementById("inputSymbol");
-      if (symEl) {
-        symEl.value = String(sym || "").toUpperCase();
-        symEl.focus();
-      }
-    }
-
-    function renderSymbolSuggestions() {
-      const datalistEl = document.getElementById("symbolHistoryList");
-      const chipsEl = document.getElementById("recentSymbolChips");
-      const symbols = getSavedSymbols();
-
-      if (datalistEl) {
-        datalistEl.innerHTML = symbols
-          .map(sym => `<option value="${escapeHtml(sym)}"></option>`)
-          .join("");
-      }
-
-      if (chipsEl) {
-        const topChips = symbols.slice(0, 6);
-        chipsEl.innerHTML = topChips
-          .map(sym => `<button type="button" onclick="applySuggestedSymbol('${escapeHtml(sym)}')" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold num-mono text-slate-300 border border-slate-700/70 transition">${escapeHtml(sym)}</button>`)
-          .join("");
-      }
-    }
-
-    function selectPlannedSide(sideVal) {
-      const normalized = (sideVal === "BUY" || sideVal === "SELL") ? sideVal : "";
-      const hiddenEl = document.getElementById("inputSide");
-      if (hiddenEl) hiddenEl.value = normalized;
-
-      document.querySelectorAll("#sideChoiceGroup .side-choice-btn").forEach(btn => {
-        const btnSide = btn.getAttribute("data-side") || "";
-        btn.classList.remove("active-auto", "active-buy", "active-sell");
-        if (btnSide === normalized) {
-          if (normalized === "BUY") btn.classList.add("active-buy");
-          else if (normalized === "SELL") btn.classList.add("active-sell");
-          else btn.classList.add("active-auto");
-        }
-      });
-    }
-
-    function applyChecklistTheme(lightMode) {
-      isWarmLightTheme = Boolean(lightMode);
-      document.body.classList.toggle("theme-warm-light", isWarmLightTheme);
-      document.documentElement.classList.toggle("dark", !isWarmLightTheme);
-      const iconEl = document.getElementById("themeToggleIcon");
-      const labelEl = document.getElementById("themeToggleLabel");
-      if (iconEl) {
-        iconEl.setAttribute("data-lucide", isWarmLightTheme ? "moon" : "sun");
-      }
-      if (labelEl) {
-        labelEl.textContent = isWarmLightTheme ? "Mode Gelap" : "Mode Terang";
-      }
-      if (window.lucide && typeof window.lucide.createIcons === "function") {
-        window.lucide.createIcons();
-      }
-    }
-
-    function toggleChecklistTheme() {
-      applyChecklistTheme(!isWarmLightTheme);
-    }
-
-    // Rentang waktu pencocokan otomatis diperpanjang karena trade baru dikirim setelah close
-    const AUTO_SYNC_MAX_MINUTES_AFTER = 1440; // 24 jam setelah checklist dibuat
-    const AUTO_SYNC_MAX_MINUTES_BEFORE = 60;  // 60 menit jika checklist disimpan sesaat setelah entry
 
     function cloneDefaultItems() {
       return DEFAULT_CHECKLIST_ITEMS.map(item => ({ ...item, checked: false }));
     }
 
     function escapeHtml(str) {
-      return String(str == null ? "" : str)
+      return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -487,179 +414,155 @@
         .replace(/'/g, "&#39;");
     }
 
-    function normalizeSymbol(sym) {
-      let s = String(sym || "").toUpperCase().trim();
-      s = s.replace(/(\.M|\.PRO|\.ECN|\.RAW|\.STD|\.MICRO|_SB|_ECN|#|\+)$/i, "").replace(/[^A-Z0-9]/g, "");
-      if (/^[A-Z]{6}C$/.test(s)) s = s.slice(0, 6);
-      else if (/^(USTEC|NAS100|NDX100|US100|NASDAQ|US500|SPX500|SP500|US30|DJ30|WS30|GER40|DE40|DAX40|UK100|JP225|USOIL|UKOIL|BTCUSD|ETHUSD)C$/.test(s)) s = s.slice(0, -1);
-      return s;
+    function normalizeBrokerSymbol(sym) {
+      return String(sym || "")
+        .toUpperCase()
+        .trim()
+        .replace(/[^A-Z0-9]/g, "")
+        .replace(/(MICRO|PRO|ECN|RAW|STD|CENT|M|C|I)$/i, (m, suffix, offset, full) => {
+          return full.length - suffix.length >= 6 ? "" : m;
+        });
     }
 
-    function extractPlannedEntryFromChecklist(chk) {
-      if (!chk) return null;
-      const direct = Number(chk.planned_entry_price ?? chk.entry_price);
-      if (Number.isFinite(direct) && direct > 0) return direct;
+    // ==================== TEMA WARNA (DARK / WARM LIGHT) ====================
+    function applyPageTheme(themeName) {
+      isWarmLightTheme = themeName === "warm-light";
+      document.body.classList.toggle("theme-warm-light", isWarmLightTheme);
+      document.documentElement.classList.toggle("dark", !isWarmLightTheme);
+      try {
+        localStorage.setItem(STORAGE_KEY_THEME, isWarmLightTheme ? "warm-light" : "soft-dark");
+      } catch (_) {}
 
-      const note = String(chk.plan_note || "");
-      const m = note.match(/(?:\bentry\b|\bdi\b|\b@\b|\bharga\b)\s*[:=@]?\s*([0-9]+(?:\.[0-9]+)?)/i);
-      if (m) {
-        const parsed = parseFloat(m[1]);
-        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+      const icon = document.getElementById("themeToggleIcon");
+      const label = document.getElementById("themeToggleLabel");
+      if (icon) icon.setAttribute("data-lucide", isWarmLightTheme ? "moon" : "sun");
+      if (label) label.textContent = isWarmLightTheme ? "Mode Gelap" : "Mode Terang";
+
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
       }
-      return null;
     }
 
-    function extractNumbersFromNote(noteText) {
-      const matches = String(noteText || "").match(/[0-9]+(?:\.[0-9]+)?/g);
-      if (!matches) return [];
-      return matches.map(v => parseFloat(v)).filter(v => Number.isFinite(v) && v > 0);
+    function togglePageTheme() {
+      applyPageTheme(isWarmLightTheme ? "soft-dark" : "warm-light");
     }
 
-    // Analisis kecocokan multi-parameter antara Checklist dan Trade MT5 (skor 0 - 100)
-    function evaluateChecklistTradeMatch(chk, tr) {
-      if (!chk || !tr) return { valid: false, score: 0, reasons: [] };
+    // ==================== MANAJEMEN TRADE YANG DIABAIKAN ====================
+    function getIgnoredTradeIdsSet() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(IGNORED_TRADES_STORAGE_KEY) || "[]");
+        return new Set(Array.isArray(raw) ? raw.map(x => String(x)) : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
 
-      const chkSym = normalizeSymbol(chk.symbol);
-      const trSym = normalizeSymbol(tr.symbol);
-      if (chkSym && trSym && chkSym !== trSym) {
-        return { valid: false, score: 0, reasons: ["Pair berbeda"] };
+    function saveIgnoredTradeIdsSet(setObj) {
+      try {
+        localStorage.setItem(IGNORED_TRADES_STORAGE_KEY, JSON.stringify(Array.from(setObj)));
+      } catch (_) {}
+      updateIgnoredTradesBanner();
+    }
+
+    function updateIgnoredTradesBanner() {
+      const banner = document.getElementById("ignoredTradesBanner");
+      const countEl = document.getElementById("ignoredTradesCount");
+      const ignoredSet = getIgnoredTradeIdsSet();
+      if (countEl) countEl.textContent = String(ignoredSet.size);
+      if (banner) {
+        banner.classList.toggle("hidden", ignoredSet.size === 0 || activeHistoryFilter !== "pending");
+      }
+    }
+
+    function ignoreSelectedTradeForChecklist(checklistId) {
+      const selectEl = document.getElementById("tradeSelect_" + checklistId);
+      const tradeId = selectEl ? String(selectEl.value || "").trim() : "";
+      if (!tradeId) {
+        setFeedback("Pilih dulu transaksi pada dropdown yang ingin disembunyikan dari daftar sinkronisasi.", "warning");
+        return;
+      }
+      const ignoredSet = getIgnoredTradeIdsSet();
+      ignoredSet.add(tradeId);
+      saveIgnoredTradeIdsSet(ignoredSet);
+      renderFilteredRecentList();
+      setFeedback("Transaksi tersebut ditandai tanpa checklist dan tidak akan dimunculkan lagi di pilihan sinkronisasi.", "info");
+    }
+
+    function restoreAllIgnoredTrades() {
+      saveIgnoredTradeIdsSet(new Set());
+      renderFilteredRecentList();
+      setFeedback("Seluruh transaksi yang sebelumnya diabaikan telah dimunculkan kembali di daftar pilihan.", "success");
+    }
+
+    // ==================== RIWAYAT SIMBOL CEPAT & PILIHAN ARAH ====================
+    function getSavedSymbols() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SYMBOL_STORAGE_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function rememberSymbol(sym) {
+      const clean = String(sym || "").toUpperCase().trim();
+      if (!clean) return;
+      const list = [clean, ...getSavedSymbols().filter(s => s !== clean)].slice(0, 12);
+      try {
+        localStorage.setItem(SYMBOL_STORAGE_KEY, JSON.stringify(list));
+      } catch (_) {}
+      renderSymbolSuggestions();
+    }
+
+    function renderSymbolSuggestions() {
+      const fromCache = recentRowsCache.map(r => r.symbol).filter(Boolean);
+      const fromTrades = availableTradesCache.map(t => t.symbol).filter(Boolean);
+      const merged = Array.from(new Set([...getSavedSymbols(), ...fromCache, ...fromTrades, "XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "BTCUSD"])).slice(0, 16);
+
+      const dl = document.getElementById("symbolHistoryList");
+      if (dl) {
+        dl.innerHTML = merged.map(s => `<option value="${escapeHtml(s)}"></option>`).join("");
       }
 
-      const chkSide = String(chk.side || "").toUpperCase();
-      const trSide = String(tr.side || "").toUpperCase();
-      if ((chkSide === "BUY" || chkSide === "SELL") && (trSide === "BUY" || trSide === "SELL") && chkSide !== trSide) {
-        return { valid: false, score: 0, reasons: ["Arah berbeda"] };
+      const chips = document.getElementById("recentSymbolChips");
+      if (chips) {
+        chips.innerHTML = merged.slice(0, 7).map(s => `
+          <button type="button" onclick="pickQuickSymbol('${escapeHtml(s)}')" class="px-2 py-0.5 rounded-md bg-slate-800/80 hover:bg-slate-700 text-[10px] font-bold num-mono text-slate-300 border border-slate-700/60 transition">
+            ${escapeHtml(s)}
+          </button>
+        `).join("");
       }
+    }
 
-      const chkTime = new Date(chk.created_at || 0).getTime();
-      const openTime = new Date(tr.opened_at || tr.closed_at || 0).getTime();
-      if (!Number.isFinite(chkTime) || !Number.isFinite(openTime) || openTime <= 0) {
-        return { valid: false, score: 0, reasons: ["Waktu tidak valid"] };
-      }
+    function pickQuickSymbol(sym) {
+      const el = document.getElementById("inputSymbol");
+      if (el) el.value = sym;
+    }
 
-      const diffMinutes = (openTime - chkTime) / 60000;
-      if (diffMinutes < -AUTO_SYNC_MAX_MINUTES_BEFORE || diffMinutes > AUTO_SYNC_MAX_MINUTES_AFTER) {
-        return { valid: false, score: 0, reasons: ["Di luar rentang waktu"] };
-      }
-
-      let score = 0;
-      const reasons = [];
-
-      // 1. Kecocokan Pair (maks 25 poin)
-      if (chkSym && trSym && chkSym === trSym) {
-        score += 25;
-        reasons.push("Pair cocok");
-      } else if (!chkSym) {
-        score += 10;
-      }
-
-      // 2. Kecocokan Arah BUY/SELL (maks 15 poin)
-      if ((chkSide === "BUY" || chkSide === "SELL") && chkSide === trSide) {
-        score += 15;
-        reasons.push("Arah " + trSide);
-      } else if (!chkSide) {
-        score += 6;
-      }
-
-      // 3. Kecocokan Nilai / Harga Entry (maks 35 poin — bobot tertinggi)
-      const plannedEntry = extractPlannedEntryFromChecklist(chk);
-      const actualEntry = Number(tr.entry_price);
-      if (plannedEntry && Number.isFinite(actualEntry) && actualEntry > 0) {
-        const relDiffPct = (Math.abs(actualEntry - plannedEntry) / actualEntry) * 100;
-        if (relDiffPct <= 0.05) {
-          score += 35;
-          reasons.push("Entry presisi (" + relDiffPct.toFixed(3) + "%)");
-        } else if (relDiffPct <= 0.15) {
-          score += 28;
-          reasons.push("Entry sangat dekat (" + relDiffPct.toFixed(2) + "%)");
-        } else if (relDiffPct <= 0.35) {
-          score += 20;
-          reasons.push("Entry dekat (" + relDiffPct.toFixed(2) + "%)");
-        } else if (relDiffPct <= 0.80) {
-          score += 10;
-          reasons.push("Entry selisih " + relDiffPct.toFixed(2) + "%");
-        } else {
-          score -= 12;
-          reasons.push("Entry jauh (" + relDiffPct.toFixed(2) + "%)");
+    function selectPlannedSide(sideVal) {
+      const hidden = document.getElementById("inputSide");
+      if (hidden) hidden.value = sideVal;
+      document.querySelectorAll(".side-choice-btn").forEach(btn => {
+        const val = btn.getAttribute("data-side") || "";
+        btn.classList.remove("active-auto", "active-buy", "active-sell");
+        if (val === sideVal) {
+          if (val === "BUY") btn.classList.add("active-buy");
+          else if (val === "SELL") btn.classList.add("active-sell");
+          else btn.classList.add("active-auto");
         }
-      }
-
-      // 4. Kedekatan Waktu Checklist -> Open Trade (maks 15 poin)
-      const absMin = Math.abs(diffMinutes);
-      if (absMin <= 15) {
-        score += 15;
-        reasons.push("Jeda " + Math.round(absMin) + " mnt");
-      } else if (absMin <= 60) {
-        score += 12;
-        reasons.push("Jeda " + Math.round(absMin) + " mnt");
-      } else if (absMin <= 240) {
-        score += 8;
-      } else {
-        score += 4;
-      }
-
-      // 5. Parameter Tambahan dari Catatan Setup / Plan & Kecocokan Setup/Sesi (maks 10 poin)
-      const planNoteLower = String(chk.plan_note || "").toLowerCase();
-      const trSetupLower = String(tr.setup_tag || "").toLowerCase();
-      const trSessionLower = String(tr.session_name || "").toLowerCase();
-      const trNotesLower = String(tr.notes || "").toLowerCase();
-
-      if (planNoteLower) {
-        const keywords = planNoteLower.split(/[^a-z0-9]+/).filter(w => w.length >= 3);
-        const matchedKw = keywords.filter(kw =>
-          trSetupLower.includes(kw) || trSessionLower.includes(kw) || trNotesLower.includes(kw)
-        );
-        if (matchedKw.length > 0) {
-          score += Math.min(6, matchedKw.length * 3);
-          reasons.push("Kata kunci cocok");
-        }
-
-        const noteNums = extractNumbersFromNote(chk.plan_note);
-        if (noteNums.length > 0 && Number.isFinite(actualEntry) && actualEntry > 0) {
-          const hitNum = noteNums.some(num => (Math.abs(actualEntry - num) / actualEntry) * 100 <= 0.25);
-          if (hitNum && !plannedEntry) {
-            score += 18;
-            reasons.push("Angka catatan dekat Entry");
-          }
-        }
-      }
-
-      const finalScore = Math.max(0, Math.min(100, Math.round(score)));
-      return {
-        valid: finalScore >= 20,
-        score: finalScore,
-        reasons
-      };
+      });
     }
 
+    // ==================== PERHITUNGAN SKOR & RENDER FORM CHECKLIST ====================
     function computeChecklistSummary(items) {
       const list = Array.isArray(items) ? items : [];
       const total = list.length;
-      const checked = list.filter(it => Boolean(it && it.checked)).length;
+      const checked = list.filter(i => Boolean(i.checked)).length;
       const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
       let status = "empty";
-      if (total > 0 && checked === total) status = "complete";
+      if (checked > 0 && checked === total) status = "complete";
       else if (checked > 0) status = "partial";
       return { total, checked, pct, status };
-    }
-
-    function setFeedback(msg, tone) {
-      if (!tone) tone = "info";
-      const el = document.getElementById("feedbackMsg");
-      if (!el) return;
-      if (!msg) {
-        el.textContent = "";
-        el.className = "hidden text-xs rounded-xl px-3.5 py-2.5 border";
-        return;
-      }
-      const toneMap = {
-        info: "bg-sky-500/15 border-sky-500/35 text-sky-200",
-        success: "bg-emerald-500/15 border-emerald-500/35 text-emerald-200",
-        warning: "bg-amber-500/15 border-amber-500/35 text-amber-200",
-        error: "bg-rose-500/15 border-rose-500/35 text-rose-200"
-      };
-      el.textContent = msg;
-      el.className = "text-xs rounded-xl px-3.5 py-2.5 border " + (toneMap[tone] || toneMap.info);
     }
 
     function renderReadinessScore() {
@@ -670,19 +573,19 @@
       const badgeEl = document.getElementById("readinessBadge");
 
       if (pctEl) pctEl.textContent = sum.pct + "%";
-      if (cntEl) cntEl.textContent = sum.checked + " / " + sum.total + " poin terpenuhi";
+      if (cntEl) cntEl.textContent = `${sum.checked} / ${sum.total} poin terpenuhi`;
       if (barEl) barEl.style.width = sum.pct + "%";
 
       if (badgeEl) {
-        if (sum.total > 0 && sum.checked === sum.total) {
-          badgeEl.textContent = "Complete (Siap Entry)";
-          badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-        } else if (sum.checked > 0) {
-          badgeEl.textContent = "Partial (Sebagian Terisi)";
-          badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30";
+        if (sum.status === "complete") {
+          badgeEl.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+          badgeEl.textContent = "Complete (100% Siap Entry)";
+        } else if (sum.status === "partial") {
+          badgeEl.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+          badgeEl.textContent = `Partial (${sum.pct}% Terpenuhi)`;
         } else {
+          badgeEl.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700";
           badgeEl.textContent = "Empty (Belum Diisi)";
-          badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700";
         }
       }
     }
@@ -691,262 +594,369 @@
       const container = document.getElementById("checklistGroupsContainer");
       if (!container) return;
 
-      const categoryOrder = ["Struktur & Setup", "Konfirmasi & Timing", "Risiko & Eksekusi", "Konteks & Mental"];
       const grouped = new Map();
-      categoryOrder.forEach(cat => grouped.set(cat, []));
-
       currentItems.forEach((item, idx) => {
-        const cat = item.category || "Struktur & Setup";
+        const cat = item.category || "Umum";
         if (!grouped.has(cat)) grouped.set(cat, []);
-        grouped.get(cat).push({ item: item, idx: idx });
+        grouped.get(cat).push({ item, idx });
       });
 
-      const htmlParts = [];
-      for (const [category, entries] of grouped.entries()) {
-        if (!entries.length) continue;
-        const catChecked = entries.filter(e => Boolean(e.item.checked)).length;
-        const allCheckedInCat = catChecked === entries.length;
-        const rowsHtml = entries.map(entry => {
-          const item = entry.item;
-          const idx = entry.idx;
-          return `
-            <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg hover:bg-slate-800/45 transition">
-              <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0 text-xs text-slate-200">
-                <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleChecklistItem(${idx}, this.checked)" class="w-4 h-4 rounded accent-teal-500 cursor-pointer shrink-0" />
-                <span class="${item.checked ? "line-through text-slate-400" : ""}">${escapeHtml(item.label)}</span>
-              </label>
-              <button type="button" onclick="removeChecklistItem(${idx})" title="Hapus butir" class="p-1 rounded text-slate-500 hover:text-rose-300 transition shrink-0">
-                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          `;
-        }).join("");
+      container.innerHTML = Array.from(grouped.entries()).map(([cat, entries]) => {
+        const catDone = entries.filter(e => e.item.checked).length;
+        const catTotal = entries.length;
+        const allDone = catDone === catTotal && catTotal > 0;
 
-        htmlParts.push(`
-          <div class="glass-sub rounded-xl p-3 space-y-1">
-            <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-300 pb-1.5 border-b border-slate-800/80">
-              <span>${escapeHtml(category)}</span>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="toggleCategoryChecklist('${escapeHtml(category)}', ${!allCheckedInCat})" class="px-2 py-0.5 rounded-md text-[10px] font-semibold border transition ${
-                  allCheckedInCat
-                    ? "bg-slate-800/90 border-slate-700 text-slate-300 hover:bg-slate-700"
-                    : "bg-teal-500/15 border-teal-500/35 text-emerald-300 hover:bg-teal-500/25"
+        return `
+          <div class="glass-sub rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold ${allDone ? "text-emerald-300" : "text-white"}">${escapeHtml(cat)}</span>
+              <span class="text-[11px] num-mono font-bold px-2 py-0.5 rounded-full ${
+                allDone
+                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                  : "bg-slate-800 text-slate-300 border border-slate-700/70"
+              }">${catDone}/${catTotal}</span>
+            </div>
+            <div class="space-y-1.5">
+              ${entries.map(({ item, idx }) => `
+                <label class="flex items-start gap-2.5 p-2 rounded-lg border cursor-pointer transition select-none ${
+                  item.checked
+                    ? "bg-teal-500/10 border-teal-500/35 text-white"
+                    : "bg-slate-900/50 border-slate-800/80 text-slate-300 hover:border-slate-700"
                 }">
-                  ${allCheckedInCat ? "Batal Semua" : "Centang Semua"}
-                </button>
-                <span class="num-mono text-emerald-300">${catChecked}/${entries.length}</span>
-              </div>
+                  <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleChecklistItem(${idx})" class="mt-0.5 w-4 h-4 rounded accent-teal-500 cursor-pointer shrink-0" />
+                  <span class="text-xs leading-snug flex-1">${escapeHtml(item.label)}</span>
+                  ${item.custom ? `<button type="button" onclick="event.preventDefault(); removeCustomChecklistItem(${idx})" title="Hapus item kustom" class="text-slate-500 hover:text-rose-400 text-xs px-1">✕</button>` : ""}
+                </label>
+              `).join("")}
             </div>
-            <div class="space-y-0.5">${rowsHtml}</div>
           </div>
-        `);
-      }
+        `;
+      }).join("");
 
-      container.innerHTML = htmlParts.join("");
       renderReadinessScore();
-      if (window.lucide && typeof window.lucide.createIcons === "function") {
-        window.lucide.createIcons();
-      }
     }
 
-    function toggleCategoryChecklist(category, targetState) {
-      currentItems.forEach(item => {
-        const itemCat = item.category || "Struktur & Setup";
-        if (itemCat === category) {
-          item.checked = Boolean(targetState);
-        }
-      });
-      renderChecklistGroups();
-    }
-
-    function toggleChecklistItem(index, isChecked) {
-      if (!currentItems[index]) return;
-      currentItems[index].checked = Boolean(isChecked);
-      renderChecklistGroups();
-    }
-
-    function removeChecklistItem(index) {
-      if (index < 0 || index >= currentItems.length) return;
-      currentItems.splice(index, 1);
+    function toggleChecklistItem(idx) {
+      if (!currentItems[idx]) return;
+      currentItems[idx].checked = !currentItems[idx].checked;
       renderChecklistGroups();
     }
 
     function addCustomChecklistItem() {
       const catEl = document.getElementById("newItemCategory");
       const labelEl = document.getElementById("newItemLabel");
-      const label = String((labelEl && labelEl.value) || "").trim();
+      const label = labelEl ? labelEl.value.trim() : "";
       if (!label) {
-        setFeedback("Masukkan teks aturan checklist terlebih dahulu.", "warning");
+        setFeedback("Tulis label aturan validasi baru terlebih dahulu.", "warning");
         return;
       }
       currentItems.push({
-        id: "custom_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        category: (catEl && catEl.value) || "Struktur & Setup",
-        label: label,
-        checked: true
+        id: "custom_" + Date.now(),
+        category: catEl ? catEl.value : "Struktur & Setup",
+        label,
+        checked: true,
+        custom: true
       });
       if (labelEl) labelEl.value = "";
-      setFeedback("", "info");
+      renderChecklistGroups();
+    }
+
+    function removeCustomChecklistItem(idx) {
+      currentItems.splice(idx, 1);
       renderChecklistGroups();
     }
 
     function resetCurrentChecklist() {
-      currentItems = currentItems.map(item => ({ ...item, checked: false }));
-      setFeedback("", "info");
-      renderChecklistGroups();
-    }
-
-    function cancelEditChecklist() {
-      editingChecklistId = null;
       currentItems = cloneDefaultItems();
       const symEl = document.getElementById("inputSymbol");
       const entryEl = document.getElementById("inputPlannedEntry");
       const noteEl = document.getElementById("inputPlanNote");
       if (symEl) symEl.value = "";
       if (entryEl) entryEl.value = "";
-      selectPlannedSide("");
       if (noteEl) noteEl.value = "";
-
-      const badge = document.getElementById("editModeIndicator");
-      const cancelBtn = document.getElementById("cancelEditBtn");
-      const saveLabel = document.getElementById("saveChecklistLabel");
-      if (badge) badge.classList.add("hidden");
-      if (cancelBtn) cancelBtn.classList.add("hidden");
-      if (saveLabel) saveLabel.textContent = "Simpan Checklist Sebelum Entry";
+      selectPlannedSide("");
       renderChecklistGroups();
     }
 
-    function startEditChecklist(id) {
-      const row = recentRowsCache.find(r => String(r.id) === String(id));
-      if (!row) return;
-
-      editingChecklistId = row.id;
-      const symEl = document.getElementById("inputSymbol");
-      const entryEl = document.getElementById("inputPlannedEntry");
-      const noteEl = document.getElementById("inputPlanNote");
-      if (symEl) symEl.value = row.symbol || "";
-      const existingEntry = extractPlannedEntryFromChecklist(row);
-      if (entryEl) entryEl.value = existingEntry !== null ? String(existingEntry) : "";
-      selectPlannedSide(row.side || "");
-      if (noteEl) noteEl.value = row.plan_note || "";
-
-      const parsedItems = Array.isArray(row.checklist_items) && row.checklist_items.length
-        ? row.checklist_items.map((it, idx) => ({
-            id: it.id || ("edit_" + idx),
-            category: it.category || "Struktur & Setup",
-            label: it.label || "Butir Checklist",
-            checked: Boolean(it.checked)
-          }))
-        : cloneDefaultItems();
-
-      currentItems = parsedItems;
-      const badge = document.getElementById("editModeIndicator");
-      const cancelBtn = document.getElementById("cancelEditBtn");
-      const saveLabel = document.getElementById("saveChecklistLabel");
-      if (badge) badge.classList.remove("hidden");
-      if (cancelBtn) cancelBtn.classList.remove("hidden");
-      if (saveLabel) saveLabel.textContent = "Perbarui Checklist";
-
-      renderChecklistGroups();
-      setFeedback("Sedang mengedit checklist " + (row.symbol || "tanpa pair") + ".", "info");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    async function persistChecklistToSupabase(basePayload, isEdit, targetId) {
-      if (isEdit) {
-        let res = await db.from("pre_entry_checklists").update(basePayload).eq("id", targetId);
-        if (res.error && String(res.error.message || "").includes("planned_entry_price")) {
-          const fallbackPayload = { ...basePayload };
-          delete fallbackPayload.planned_entry_price;
-          res = await db.from("pre_entry_checklists").update(fallbackPayload).eq("id", targetId);
-        }
-        return res;
-      } else {
-        let res = await db.from("pre_entry_checklists").insert([basePayload]);
-        if (res.error && String(res.error.message || "").includes("planned_entry_price")) {
-          const fallbackPayload = { ...basePayload };
-          delete fallbackPayload.planned_entry_price;
-          res = await db.from("pre_entry_checklists").insert([fallbackPayload]);
-        }
-        return res;
+    function setFeedback(msg, type = "info") {
+      const el = document.getElementById("feedbackMsg");
+      if (!el) return;
+      if (!msg) {
+        el.classList.add("hidden");
+        return;
       }
+      const styles = {
+        success: "bg-emerald-950/70 border-emerald-500/40 text-emerald-200",
+        warning: "bg-amber-950/70 border-amber-500/40 text-amber-200",
+        error: "bg-rose-950/70 border-rose-500/40 text-rose-200",
+        info: "bg-sky-950/70 border-sky-500/40 text-sky-200"
+      };
+      el.className = "text-xs rounded-xl px-3.5 py-2.5 border " + (styles[type] || styles.info);
+      el.textContent = msg;
+      el.classList.remove("hidden");
     }
 
+    // ==================== SIMPAN / EDIT / HAPUS CHECKLIST DI SUPABASE ====================
     async function saveChecklist() {
       if (!db) {
-        setFeedback("Koneksi Supabase belum tersedia.", "error");
+        setFeedback("Koneksi Supabase belum siap.", "error");
         return;
       }
 
-      const saveBtn = document.getElementById("saveChecklistBtn");
-      if (saveBtn) saveBtn.disabled = true;
+      const btn = document.getElementById("saveChecklistBtn");
+      if (btn) btn.disabled = true;
 
       try {
-        const symRaw = String(((document.getElementById("inputSymbol") || {}).value) || "").trim().toUpperCase();
-        const sideRaw = String(((document.getElementById("inputSide") || {}).value) || "").trim().toUpperCase();
-        const entryRawStr = String(((document.getElementById("inputPlannedEntry") || {}).value) || "").trim();
-        const entryNum = entryRawStr !== "" ? parseFloat(entryRawStr) : NaN;
-        const plannedEntry = Number.isFinite(entryNum) && entryNum > 0 ? entryNum : null;
+        const symbol = String(document.getElementById("inputSymbol")?.value || "").toUpperCase().trim();
+        const side = String(document.getElementById("inputSide")?.value || "").toUpperCase().trim();
+        const plannedEntryRaw = document.getElementById("inputPlannedEntry")?.value;
+        const plannedEntry = plannedEntryRaw !== "" && plannedEntryRaw !== null ? Number(plannedEntryRaw) : null;
+        const planNote = String(document.getElementById("inputPlanNote")?.value || "").trim();
 
-        let planNote = String(((document.getElementById("inputPlanNote") || {}).value) || "").trim();
-        if (plannedEntry !== null && !/\bentry\s*[:=@]?\s*[0-9]/i.test(planNote)) {
-          planNote = planNote ? `Entry ${plannedEntry} • ${planNote}` : `Entry ${plannedEntry}`;
-        }
+        const sum = computeChecklistSummary(currentItems);
+        const mappedStatus = sum.status === "empty" ? "not_filled" : sum.status;
 
-        const summary = computeChecklistSummary(currentItems);
-
-        if (symRaw) rememberSymbol(symRaw);
+        if (symbol) rememberSymbol(symbol);
 
         const payload = {
-          symbol: symRaw || null,
-          side: (sideRaw === "BUY" || sideRaw === "SELL") ? sideRaw : null,
-          planned_entry_price: plannedEntry,
+          symbol: symbol || null,
+          side: side || null,
+          planned_entry_price: Number.isFinite(plannedEntry) && plannedEntry > 0 ? plannedEntry : null,
           plan_note: planNote || null,
           checklist_items: currentItems,
-          total_items: summary.total,
-          checked_items: summary.checked,
-          completion_status: summary.status
+          total_items: sum.total,
+          checked_items: sum.checked,
+          score_pct: sum.pct,
+          status: mappedStatus
         };
 
+        if (currentUser && currentUser.id) {
+          payload.user_id = currentUser.id;
+        }
+
         if (editingChecklistId) {
-          const { error } = await persistChecklistToSupabase(payload, true, editingChecklistId);
+          const { error } = await db
+            .from("pre_entry_checklists")
+            .update(payload)
+            .eq("id", editingChecklistId);
           if (error) throw error;
-          setFeedback("Checklist berhasil diperbarui (" + summary.pct + "% terpenuhi).", "success");
+
+          // Perbarui juga status checklist pada trade yang terhubung bila sudah matched
+          await db
+            .from("trades")
+            .update({ checklist_status: mappedStatus })
+            .eq("checklist_id", editingChecklistId);
+
           cancelEditChecklist();
+          setFeedback("Perubahan checklist berhasil disimpan.", "success");
         } else {
           payload.match_status = "pending";
-          const { error } = await persistChecklistToSupabase(payload, false, null);
+          const { error } = await db
+            .from("pre_entry_checklists")
+            .insert(payload);
           if (error) throw error;
-          setFeedback("Checklist tersimpan dengan status pending (" + summary.pct + "% terpenuhi).", "success");
+
           resetCurrentChecklist();
-          const entryEl = document.getElementById("inputPlannedEntry");
-          if (entryEl) entryEl.value = "";
+          setFeedback("Checklist pre-entry tersimpan (pending) dan siap disinkronkan dengan transaksi MT5.", "success");
         }
 
         await loadRecentChecklists();
       } catch (err) {
         setFeedback("Gagal menyimpan checklist: " + (err && err.message ? err.message : err), "error");
       } finally {
-        if (saveBtn) saveBtn.disabled = false;
+        if (btn) btn.disabled = false;
       }
     }
 
-    async function deleteChecklist(id) {
-      if (!db || !id) return;
+    function startEditChecklist(checklistId) {
+      const row = recentRowsCache.find(r => String(r.id) === String(checklistId));
+      if (!row) return;
+
+      editingChecklistId = row.id;
+      currentItems = Array.isArray(row.checklist_items) && row.checklist_items.length
+        ? row.checklist_items.map(it => ({ ...it }))
+        : cloneDefaultItems();
+
+      const symEl = document.getElementById("inputSymbol");
+      const entryEl = document.getElementById("inputPlannedEntry");
+      const noteEl = document.getElementById("inputPlanNote");
+      if (symEl) symEl.value = row.symbol || "";
+      if (entryEl) entryEl.value = row.planned_entry_price ?? "";
+      if (noteEl) noteEl.value = row.plan_note || "";
+      selectPlannedSide(row.side || "");
+
+      document.getElementById("editModeIndicator")?.classList.remove("hidden");
+      document.getElementById("cancelEditBtn")?.classList.remove("hidden");
+      const lbl = document.getElementById("saveChecklistLabel");
+      if (lbl) lbl.textContent = "Simpan Perubahan Checklist";
+
+      renderChecklistGroups();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelEditChecklist() {
+      editingChecklistId = null;
+      document.getElementById("editModeIndicator")?.classList.add("hidden");
+      document.getElementById("cancelEditBtn")?.classList.add("hidden");
+      const lbl = document.getElementById("saveChecklistLabel");
+      if (lbl) lbl.textContent = "Simpan Checklist Sebelum Entry";
+      resetCurrentChecklist();
+    }
+
+    async function deleteChecklist(checklistId) {
+      if (!db || !checklistId) return;
       try {
+        // Lepas tautan dari trades terlebih dahulu agar tidak meninggalkan referensi yatim
+        await db
+          .from("trades")
+          .update({ checklist_id: null, checklist_status: "not_filled" })
+          .eq("checklist_id", checklistId);
+
         const { error } = await db
           .from("pre_entry_checklists")
           .delete()
-          .eq("id", id);
+          .eq("id", checklistId);
         if (error) throw error;
-        if (String(editingChecklistId) === String(id)) {
+
+        if (String(editingChecklistId) === String(checklistId)) {
           cancelEditChecklist();
         }
         await loadRecentChecklists();
-        setFeedback("Checklist berhasil dihapus.", "success");
+        setFeedback("Checklist berhasil dihapus.", "info");
       } catch (err) {
         setFeedback("Gagal menghapus checklist: " + (err && err.message ? err.message : err), "error");
       }
+    }
+
+    // ==================== UBAH / LEPAS SINKRONISASI MATCHED ====================
+    function toggleEditMatchedLink(checklistId) {
+      if (String(editingMatchedLinkId) === String(checklistId)) {
+        editingMatchedLinkId = null;
+      } else {
+        editingMatchedLinkId = checklistId;
+      }
+      renderFilteredRecentList();
+    }
+
+    async function unmatchChecklist(checklistId) {
+      if (!db || !checklistId) return;
+      const chk = recentRowsCache.find(r => String(r.id) === String(checklistId));
+      if (!chk) return;
+
+      try {
+        const { error: trdErr } = await db
+          .from("trades")
+          .update({
+            checklist_id: null,
+            checklist_status: "not_filled"
+          })
+          .eq("checklist_id", chk.id);
+        if (trdErr) throw trdErr;
+
+        const { error: chkErr } = await db
+          .from("pre_entry_checklists")
+          .update({
+            match_status: "pending",
+            matched_trade_key: null,
+            matched_at: null
+          })
+          .eq("id", chk.id);
+        if (chkErr) throw chkErr;
+
+        if (String(editingMatchedLinkId) === String(checklistId)) {
+          editingMatchedLinkId = null;
+        }
+        await loadRecentChecklists();
+        setFeedback("Sinkronisasi checklist dilepas dan dikembalikan ke tab Pending.", "success");
+      } catch (err) {
+        setFeedback("Gagal melepas sinkronisasi: " + (err && err.message ? err.message : err), "error");
+      }
+    }
+
+    // ==================== EVALUASI KECOCOKAN CHECKLIST <-> TRADE ====================
+    function extractPlannedEntryFromChecklist(chk) {
+      if (!chk) return null;
+      const direct = Number(chk.planned_entry_price ?? chk.entry_price);
+      if (Number.isFinite(direct) && direct > 0) return direct;
+      const note = String(chk.plan_note || "");
+      const m = note.match(/(?:\bentry\b|\bdi\b|\b@\b|\bharga\b)\s*[:=@]?\s*([0-9]+(?:\.[0-9]+)?)/i);
+      if (m) {
+        const parsed = parseFloat(m[1]);
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+      }
+      return null;
+    }
+
+    function evaluateChecklistTradeMatch(chk, tr) {
+      const reasons = [];
+      let score = 0;
+
+      const chkSym = chk?.symbol ? normalizeBrokerSymbol(chk.symbol) : "";
+      const trSym = tr?.symbol ? normalizeBrokerSymbol(tr.symbol) : "";
+      if (chkSym && trSym && chkSym !== trSym) {
+        return { score: -1, reasons: ["Pair berbeda"] };
+      }
+
+      const chkSide = String(chk?.side || "").toUpperCase();
+      const trSide = String(tr?.side || "").toUpperCase();
+      if ((chkSide === "BUY" || chkSide === "SELL") && (trSide === "BUY" || trSide === "SELL") && chkSide !== trSide) {
+        return { score: -1, reasons: ["Arah berbeda"] };
+      }
+
+      if (chkSym && trSym && chkSym === trSym) {
+        score += 25;
+        reasons.push("Pair sama");
+      } else if (!chkSym) {
+        score += 10;
+      }
+
+      if ((chkSide === "BUY" || chkSide === "SELL") && chkSide === trSide) {
+        score += 15;
+        reasons.push("Arah " + trSide);
+      } else if (!chkSide) {
+        score += 6;
+      }
+
+      const plannedEntry = extractPlannedEntryFromChecklist(chk);
+      const actualEntry = Number(tr?.entry_price);
+      if (plannedEntry && Number.isFinite(actualEntry) && actualEntry > 0) {
+        const relDiffPct = (Math.abs(actualEntry - plannedEntry) / actualEntry) * 100;
+        if (relDiffPct <= 0.05) {
+          score += 35;
+          reasons.push("Harga entry presisi");
+        } else if (relDiffPct <= 0.20) {
+          score += 26;
+          reasons.push("Harga entry dekat");
+        } else if (relDiffPct <= 0.60) {
+          score += 15;
+          reasons.push("Harga searah zona");
+        } else {
+          score -= 10;
+        }
+      }
+
+      const chkMs = new Date(chk?.created_at || 0).getTime();
+      const openMs = new Date(tr?.opened_at || tr?.closed_at || 0).getTime();
+      if (Number.isFinite(chkMs) && Number.isFinite(openMs) && openMs > 0) {
+        const diffMin = (openMs - chkMs) / 60000;
+        if (diffMin >= -60 && diffMin <= 1440) {
+          const absMin = Math.abs(diffMin);
+          if (absMin <= 20) {
+            score += 20;
+            reasons.push("Waktu ≤ 20m");
+          } else if (absMin <= 90) {
+            score += 14;
+            reasons.push("Waktu ≤ 1.5j");
+          } else {
+            score += 7;
+            reasons.push("Hari yang sama");
+          }
+        } else {
+          score -= 15;
+        }
+      }
+
+      return { score: Math.max(0, Math.min(100, score)), reasons };
     }
 
     async function fetchCandidateTrades() {
@@ -955,7 +965,7 @@
         .from("trades")
         .select("id, external_ticket, symbol, side, lot_size, entry_price, exit_price, pnl, session_name, setup_tag, notes, opened_at, closed_at, checklist_id")
         .order("closed_at", { ascending: false })
-        .limit(200);
+        .limit(500);
       if (error) throw error;
 
       availableTradesCache = (Array.isArray(data) ? data : [])
@@ -964,21 +974,17 @@
     }
 
     function formatTradeOptionLabel(tr, matchEval) {
-      const sym = tr.symbol || "PAIR";
-      const side = tr.side || "";
-      const entryNum = Number(tr.entry_price);
-      const entryStr = Number.isFinite(entryNum) && entryNum > 0 ? (" @" + entryNum) : "";
-      const pnlNum = Number(tr.pnl);
-      const pnlStr = Number.isFinite(pnlNum) ? ((pnlNum >= 0 ? "+" : "") + "$" + pnlNum.toFixed(2)) : "";
-      const refTime = tr.closed_at || tr.opened_at;
-      const timeStr = refTime
-        ? new Date(refTime).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
-        : "";
-      const scoreTag = (matchEval && matchEval.valid && matchEval.score > 0) ? ("[" + matchEval.score + "% cocok] ") : "";
-      return scoreTag + sym + " " + side + entryStr + " • " + pnlStr + " • " + timeStr;
+      const dt = tr.opened_at || tr.closed_at;
+      const dtText = dt
+        ? new Date(dt).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+        : "-";
+      const pnlNum = Number(tr.pnl) || 0;
+      const pnlText = `${pnlNum >= 0 ? "+" : ""}$${pnlNum.toFixed(2)}`;
+      const scoreTag = matchEval && matchEval.score >= 30 ? ` [${matchEval.score}%]` : "";
+      return `${tr.symbol} ${tr.side || ""} @${tr.entry_price ?? "-"} • ${pnlText} • ${dtText}${scoreTag}`;
     }
 
-    // Pasangkan satu checklist tertentu ke trade pilihan pengguna (saat ada >1 trade atau >1 checklist)
+    // Pasangkan satu checklist tertentu ke trade pilihan pengguna (baik saat pending maupun saat mengubah match yang salah)
     async function linkChecklistToSelectedTrade(checklistId) {
       if (!db || !checklistId) return;
       const selectEl = document.getElementById("tradeSelect_" + checklistId);
@@ -1002,6 +1008,28 @@
         const summary = computeChecklistSummary(chk.checklist_items);
         const mappedStatus = summary.status === "empty" ? "not_filled" : summary.status;
 
+        // Bersihkan tautan lama apabila checklist ini sebelumnya salah terpasang ke trade lain
+        await db
+          .from("trades")
+          .update({
+            checklist_id: null,
+            checklist_status: "not_filled"
+          })
+          .eq("checklist_id", chk.id)
+          .neq("id", tr.id);
+
+        // Jika trade tujuan sebelumnya terpasang ke checklist lain, kembalikan checklist lama itu ke pending
+        if (tr.checklist_id && String(tr.checklist_id) !== String(chk.id)) {
+          await db
+            .from("pre_entry_checklists")
+            .update({
+              match_status: "pending",
+              matched_trade_key: null,
+              matched_at: null
+            })
+            .eq("id", tr.checklist_id);
+        }
+
         const { error: chkErr } = await db
           .from("pre_entry_checklists")
           .update({
@@ -1021,6 +1049,17 @@
           .eq("id", tr.id);
         if (trdErr) throw trdErr;
 
+        // Pastikan trade yang baru dipasangkan tidak berada di daftar abaikan
+        const ignoredSet = getIgnoredTradeIdsSet();
+        if (ignoredSet.has(String(tr.id))) {
+          ignoredSet.delete(String(tr.id));
+          saveIgnoredTradeIdsSet(ignoredSet);
+        }
+
+        if (String(editingMatchedLinkId) === String(checklistId)) {
+          editingMatchedLinkId = null;
+        }
+
         await loadRecentChecklists();
         setFeedback("Checklist " + (chk.symbol || "ANY") + " berhasil dipasangkan ke trade " + tr.symbol + " (" + tradeKey + ").", "success");
       } catch (err) {
@@ -1033,44 +1072,35 @@
     // Sinkronisasi manual checklist pending ke riwayat transaksi trades di Supabase menggunakan analisis multi-parameter
     async function syncChecklistsManually() {
       if (!db) {
-        setFeedback("Koneksi Supabase belum tersedia untuk sinkronisasi manual.", "error");
+        setFeedback("Koneksi Supabase belum siap.", "error");
         return;
       }
 
-      const syncBtn = document.getElementById("syncManualBtn");
-      if (syncBtn) syncBtn.disabled = true;
-      setFeedback("Menganalisis & menyinkronkan checklist berdasarkan pair, arah, nilai entry & waktu...", "info");
+      const btn = document.getElementById("syncManualBtn");
+      if (btn) btn.disabled = true;
 
       try {
-        const { data: pendingList, error: pErr } = await db
-          .from("pre_entry_checklists")
-          .select("*")
-          .eq("match_status", "pending")
-          .order("created_at", { ascending: true });
-        if (pErr) throw pErr;
-
-        const pendingRows = Array.isArray(pendingList) ? pendingList : [];
-        if (!pendingRows.length) {
-          setFeedback("Tidak ada checklist berstatus pending untuk disinkronkan.", "info");
-          await loadRecentChecklists();
+        const pendingList = recentRowsCache.filter(r => r.match_status === "pending");
+        if (!pendingList.length) {
+          setFeedback("Tidak ada checklist pending untuk disinkronkan.", "info");
           return;
         }
 
         const allTrades = await fetchCandidateTrades();
-        const tradesRows = allTrades.filter(t => !t.checklist_id);
+        const ignoredSet = getIgnoredTradeIdsSet();
+        const tradesRows = allTrades.filter(t => !t.checklist_id && !ignoredSet.has(String(t.id)));
 
-        // Hitung seluruh pasangan kandidat valid dan urutkan dari skor kemiripan tertinggi (global best-match)
+        if (!tradesRows.length) {
+          setFeedback("Tidak ditemukan transaksi baru tanpa checklist untuk dicocokkan.", "info");
+          return;
+        }
+
         const candidatePairs = [];
-        for (const chk of pendingRows) {
+        for (const chk of pendingList) {
           for (const tr of tradesRows) {
             const evalRes = evaluateChecklistTradeMatch(chk, tr);
-            if (evalRes.valid) {
-              candidatePairs.push({
-                chk,
-                tr,
-                score: evalRes.score,
-                reasons: evalRes.reasons
-              });
+            if (evalRes.score >= 30) {
+              candidatePairs.push({ chk, tr, score: evalRes.score });
             }
           }
         }
@@ -1082,18 +1112,18 @@
         let matchedCount = 0;
 
         for (const pair of candidatePairs) {
-          const chkId = String(pair.chk.id);
-          const trId = String(pair.tr.id);
-          if (usedChecklistIds.has(chkId) || usedTradeIds.has(trId)) continue;
+          const chkKey = String(pair.chk.id);
+          const trKey = String(pair.tr.id);
+          if (usedChecklistIds.has(chkKey) || usedTradeIds.has(trKey)) continue;
 
-          usedChecklistIds.add(chkId);
-          usedTradeIds.add(trId);
+          usedChecklistIds.add(chkKey);
+          usedTradeIds.add(trKey);
 
           const tradeKey = String(pair.tr.external_ticket || pair.tr.id);
           const summary = computeChecklistSummary(pair.chk.checklist_items);
           const mappedStatus = summary.status === "empty" ? "not_filled" : summary.status;
 
-          const { error: updChkErr } = await db
+          const { error: chkErr } = await db
             .from("pre_entry_checklists")
             .update({
               match_status: "matched",
@@ -1101,70 +1131,66 @@
               matched_at: new Date().toISOString()
             })
             .eq("id", pair.chk.id);
-          if (updChkErr) throw updChkErr;
+          if (chkErr) throw chkErr;
 
-          const { error: updTrdErr } = await db
+          const { error: trdErr } = await db
             .from("trades")
             .update({
               checklist_id: pair.chk.id,
               checklist_status: mappedStatus
             })
             .eq("id", pair.tr.id);
-          if (updTrdErr) throw updTrdErr;
+          if (trdErr) throw trdErr;
 
           matchedCount++;
         }
 
         await loadRecentChecklists();
-
         if (matchedCount > 0) {
-          setFeedback("Sinkronisasi selesai: " + matchedCount + " checklist berhasil dicocokkan berdasarkan analisis parameter & harga entry.", "success");
+          setFeedback(`Sinkronisasi selesai: ${matchedCount} checklist berhasil dipasangkan otomatis dengan transaksi.`, "success");
         } else {
-          setFeedback("Belum ada trade yang cocok otomatis. Pastikan pair, arah, atau nilai entry sesuai, atau pilih trade secara manual.", "warning");
+          setFeedback("Belum ada pasangan yang cukup cocok otomatis. Anda dapat memilih transaksi secara manual pada dropdown.", "warning");
         }
       } catch (err) {
-        setFeedback("Gagal sinkronisasi manual: " + (err && err.message ? err.message : err), "error");
+        setFeedback("Gagal menjalankan sinkronisasi manual: " + (err && err.message ? err.message : err), "error");
       } finally {
-        if (syncBtn) syncBtn.disabled = false;
+        if (btn) btn.disabled = false;
       }
     }
 
-    function updateHistoryCountsAndStats() {
-      const pendingRows = recentRowsCache.filter(r => r.match_status === "pending");
-      const matchedRows = recentRowsCache.filter(r => r.match_status === "matched");
+    // ==================== STATISTIK, FILTER & RENDER RIWAYAT (PAGING) ====================
+    function renderRecentStats() {
+      const statsEl = document.getElementById("recentStats");
+      if (!statsEl) return;
+
+      const total = recentRowsCache.length;
+      const pendingCount = recentRowsCache.filter(r => r.match_status === "pending").length;
+      const matchedCount = recentRowsCache.filter(r => r.match_status === "matched").length;
+      const avgScore = total > 0
+        ? Math.round(recentRowsCache.reduce((acc, r) => acc + (Number(r.score_pct) || computeChecklistSummary(r.checklist_items).pct), 0) / total)
+        : 0;
 
       const pBadge = document.getElementById("countPendingBadge");
       const mBadge = document.getElementById("countMatchedBadge");
-      if (pBadge) pBadge.textContent = String(pendingRows.length);
-      if (mBadge) mBadge.textContent = String(matchedRows.length);
+      if (pBadge) pBadge.textContent = String(pendingCount);
+      if (mBadge) mBadge.textContent = String(matchedCount);
 
-      const statsBox = document.getElementById("recentStats");
-      if (!statsBox) return;
-
-      const avgScore = recentRowsCache.length
-        ? Math.round(
-            recentRowsCache.reduce((acc, r) => acc + computeChecklistSummary(r.checklist_items).pct, 0) /
-            recentRowsCache.length
-          )
-        : 0;
-
-      statsBox.innerHTML = `
-        <div class="glass-sub rounded-xl p-2">
+      statsEl.innerHTML = `
+        <div class="glass-sub rounded-xl py-2 px-2">
           <div class="text-[10px] text-slate-400">Pending</div>
-          <div class="text-sm font-bold text-amber-300">${pendingRows.length}</div>
+          <div class="text-sm font-extrabold text-amber-300">${pendingCount}</div>
         </div>
-        <div class="glass-sub rounded-xl p-2">
+        <div class="glass-sub rounded-xl py-2 px-2">
           <div class="text-[10px] text-slate-400">Matched</div>
-          <div class="text-sm font-bold text-emerald-300">${matchedRows.length}</div>
+          <div class="text-sm font-extrabold text-emerald-300">${matchedCount}</div>
         </div>
-        <div class="glass-sub rounded-xl p-2">
-          <div class="text-[10px] text-slate-400">Avg Skor</div>
-          <div class="text-sm font-bold text-cyan-300">${avgScore}%</div>
+        <div class="glass-sub rounded-xl py-2 px-2">
+          <div class="text-[10px] text-slate-400">Rata-rata Skor</div>
+          <div class="text-sm font-extrabold text-cyan-300">${avgScore}%</div>
         </div>
       `;
     }
 
-    // Merender riwayat checklist per halaman (paging) sesuai filter tab aktif
     function renderFilteredRecentList() {
       const box = document.getElementById("recentList");
       const sub = document.getElementById("historySubtitle");
@@ -1174,10 +1200,12 @@
       const nextBtn = document.getElementById("recentNextPageBtn");
       if (!box) return;
 
+      updateIgnoredTradesBanner();
+
       const isMatchedView = activeHistoryFilter === "matched";
       if (sub) {
         sub.innerHTML = isMatchedView
-          ? `Menampilkan checklist yang sudah <code class="text-emerald-300">matched</code> dengan trade`
+          ? `Menampilkan checklist yang sudah <code class="text-emerald-300">matched</code> (klik Ubah Match untuk edit/lepas)`
           : `Menampilkan checklist berstatus <code class="text-amber-300">pending</code>`;
       }
 
@@ -1192,21 +1220,23 @@
         return;
       }
 
-      const totalPages = Math.max(1, Math.ceil(filtered.length / RECENT_PAGE_SIZE));
+      const totalPages = Math.max(1, Math.ceil(filtered.length / recentPageSize));
       if (recentCurrentPage > totalPages) recentCurrentPage = totalPages;
       if (recentCurrentPage < 1) recentCurrentPage = 1;
 
-      const startIdx = (recentCurrentPage - 1) * RECENT_PAGE_SIZE;
-      const pagedRows = filtered.slice(startIdx, startIdx + RECENT_PAGE_SIZE);
+      const startIdx = (recentCurrentPage - 1) * recentPageSize;
+      const pagedRows = filtered.slice(startIdx, startIdx + recentPageSize);
 
       if (pagerBar) {
-        pagerBar.classList.toggle("hidden", totalPages <= 1);
+        pagerBar.classList.toggle("hidden", filtered.length <= 5);
       }
       if (pageInfo) {
         pageInfo.textContent = `Hal ${recentCurrentPage} / ${totalPages} (${filtered.length} data)`;
       }
       if (prevBtn) prevBtn.disabled = recentCurrentPage <= 1;
       if (nextBtn) nextBtn.disabled = recentCurrentPage >= totalPages;
+
+      const ignoredSet = getIgnoredTradeIdsSet();
 
       box.innerHTML = pagedRows.map(row => {
         const sum = computeChecklistSummary(row.checklist_items);
@@ -1227,42 +1257,98 @@
           ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold num-mono bg-sky-500/15 text-sky-300 border border-sky-500/30">@${escapeHtml(String(plannedEntryVal))}</span>`
           : "";
 
-        // Pemilih trade manual khusus checklist pending diurutkan berdasarkan skor kemiripan multi-parameter
         let manualLinkHtml = "";
         if (!isMatchedView) {
-          const candidatePool = availableTradesCache.filter(tr => !tr.checklist_id);
-          const prioritizedPool = candidatePool.length ? candidatePool : availableTradesCache;
+          const candidatePool = availableTradesCache.filter(tr => !tr.checklist_id && !ignoredSet.has(String(tr.id)));
 
-          const scoredTrades = prioritizedPool
+          const scoredTrades = candidatePool
             .map(tr => ({ tr, evalRes: evaluateChecklistTradeMatch(row, tr) }))
             .sort((a, b) => b.evalRes.score - a.evalRes.score);
 
           const bestSuggested = scoredTrades.length && scoredTrades[0].evalRes.score >= 45 ? scoredTrades[0] : null;
 
           const optionsHtml = scoredTrades.length
-            ? `<option value="">-- Pilih trade (${scoredTrades.length} kandidat) --</option>` +
+            ? `<option value="">-- Pilih trade (${scoredTrades.length} tersedia) --</option>` +
               scoredTrades.map(item => {
                 const isSelected = bestSuggested && String(item.tr.id) === String(bestSuggested.tr.id) ? " selected" : "";
                 return `<option value="${escapeHtml(item.tr.id)}"${isSelected}>${escapeHtml(formatTradeOptionLabel(item.tr, item.evalRes))}</option>`;
               }).join("")
-            : `<option value="">Belum ada data trade di cloud</option>`;
+            : `<option value="">Tidak ada trade baru tanpa checklist</option>`;
 
           const hintHtml = bestSuggested
             ? `<div class="text-[10px] text-emerald-300/90 mt-1">Saran terbaik (${bestSuggested.evalRes.score}%): ${escapeHtml(bestSuggested.evalRes.reasons.join(" • "))}</div>`
             : "";
 
           manualLinkHtml = `
-            <div class="mt-2 pt-2 border-t border-slate-800/80">
-              <div class="flex items-center gap-1.5">
-                <select id="tradeSelect_${escapeHtml(row.id)}" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-teal-400">
+            <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <select id="tradeSelect_${escapeHtml(row.id)}" class="flex-1 min-w-[160px] bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-teal-400">
                   ${optionsHtml}
                 </select>
-                <button type="button" onclick="linkChecklistToSelectedTrade('${escapeHtml(row.id)}')" class="px-2.5 py-1 rounded-lg bg-teal-600/80 hover:bg-teal-500 text-white text-[11px] font-semibold shrink-0 transition">
+                <button type="button" onclick="linkChecklistToSelectedTrade('${escapeHtml(row.id)}')" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[11px] font-semibold shrink-0 transition">
                   Pasangkan
+                </button>
+                <button type="button" onclick="ignoreSelectedTradeForChecklist('${escapeHtml(row.id)}')" title="Tandai transaksi terpilih pada dropdown sebagai tanpa checklist agar tidak muncul lagi di pilihan sinkronisasi" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700/70 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
+                  <i data-lucide="eye-off" class="w-3 h-3"></i>
+                  <span>Abaikan Trade</span>
                 </button>
               </div>
               ${hintHtml}
             </div>
+          `;
+        } else {
+          const linkedTrade = availableTradesCache.find(
+            tr => String(tr.checklist_id) === String(row.id) || String(tr.external_ticket || tr.id) === String(row.matched_trade_key || "")
+          );
+          const linkedInfoText = linkedTrade
+            ? `${linkedTrade.symbol} ${linkedTrade.side || ""} @${linkedTrade.entry_price || "-"} (${Number(linkedTrade.pnl) >= 0 ? "+" : ""}$${Number(linkedTrade.pnl || 0).toFixed(2)})`
+            : (row.matched_trade_key ? `Trade #${row.matched_trade_key}` : "Terhubung ke transaksi");
+
+          const isEditingThisLink = String(editingMatchedLinkId) === String(row.id);
+
+          let relinkDrawerHtml = "";
+          if (isEditingThisLink) {
+            const relinkPool = availableTradesCache.filter(
+              tr => (!tr.checklist_id || String(tr.checklist_id) === String(row.id)) && !ignoredSet.has(String(tr.id))
+            );
+            const scoredRelink = relinkPool
+              .map(tr => ({ tr, evalRes: evaluateChecklistTradeMatch(row, tr) }))
+              .sort((a, b) => b.evalRes.score - a.evalRes.score);
+
+            const relinkOptions = scoredRelink.length
+              ? `<option value="">-- Pilih transaksi pengganti --</option>` +
+                scoredRelink.map(item => {
+                  const isCurrent = linkedTrade && String(item.tr.id) === String(linkedTrade.id) ? " selected" : "";
+                  return `<option value="${escapeHtml(item.tr.id)}"${isCurrent}>${escapeHtml(formatTradeOptionLabel(item.tr, item.evalRes))}</option>`;
+                }).join("")
+              : `<option value="">Tidak ada transaksi tersedia</option>`;
+
+            relinkDrawerHtml = `
+              <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5">
+                <div class="text-[10px] text-amber-300 font-semibold">Ganti pasangan transaksi atau lepas sinkronisasi:</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select id="tradeSelect_${escapeHtml(row.id)}" class="flex-1 min-w-[160px] bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-teal-400">
+                    ${relinkOptions}
+                  </select>
+                  <button type="button" onclick="linkChecklistToSelectedTrade('${escapeHtml(row.id)}')" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[11px] font-semibold shrink-0 transition">
+                    Simpan Ganti
+                  </button>
+                  <button type="button" onclick="unmatchChecklist('${escapeHtml(row.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/35 text-[11px] font-semibold shrink-0 transition">
+                    Lepas Match
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+
+          manualLinkHtml = `
+            <div class="mt-1.5 pt-1.5 border-t border-slate-800/70 flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-emerald-300/90 truncate num-mono">Terhubung: ${escapeHtml(linkedInfoText)}</span>
+              <button type="button" onclick="toggleEditMatchedLink('${escapeHtml(row.id)}')" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700/70 text-[10px] font-semibold shrink-0 transition">
+                ${isEditingThisLink ? "Tutup" : "Ubah Match"}
+              </button>
+            </div>
+            ${relinkDrawerHtml}
           `;
         }
 
@@ -1281,7 +1367,7 @@
                 <div class="text-[10px] text-slate-500 num-mono">${escapeHtml(createdText)}${row.matched_trade_key ? ` • Trade #${escapeHtml(row.matched_trade_key)}` : ""}</div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="startEditChecklist('${escapeHtml(row.id)}')" title="Edit checklist" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                <button type="button" onclick="startEditChecklist('${escapeHtml(row.id)}')" title="Edit isi checklist" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
                 <button type="button" onclick="deleteChecklist('${escapeHtml(row.id)}')" title="Hapus checklist" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/70 text-rose-300 transition">
@@ -1305,15 +1391,17 @@
       renderFilteredRecentList();
     }
 
+    function changeRecentPageSize(newSize) {
+      const parsed = parseInt(newSize, 10);
+      recentPageSize = Number.isFinite(parsed) && parsed > 0 ? parsed : 15;
+      recentCurrentPage = 1;
+      renderFilteredRecentList();
+    }
+
     async function loadRecentChecklists() {
       const box = document.getElementById("recentList");
-      const dot = document.getElementById("cloudDot");
-      const txt = document.getElementById("cloudText");
-
       if (!db) {
-        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-rose-400";
-        if (txt) txt.textContent = "Offline / Tanpa DB";
-        if (box) box.innerHTML = `<div class="glass-sub rounded-xl p-4 text-center text-rose-300">Koneksi Supabase tidak tersedia.</div>`;
+        if (box) box.textContent = "Supabase belum terhubung.";
         return;
       }
 
@@ -1323,47 +1411,68 @@
             .from("pre_entry_checklists")
             .select("*")
             .order("created_at", { ascending: false })
-            .limit(120),
+            .limit(300),
           fetchCandidateTrades().catch(() => [])
         ]);
         if (error) throw error;
 
-        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
-        if (txt) txt.textContent = "Cloud Terhubung";
-
         recentRowsCache = Array.isArray(data) ? data : [];
         renderSymbolSuggestions();
-        updateHistoryCountsAndStats();
+        renderRecentStats();
         renderFilteredRecentList();
       } catch (err) {
-        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-rose-400";
-        if (txt) txt.textContent = "Error Cloud";
         if (box) {
-          box.innerHTML = `<div class="glass-sub rounded-xl p-4 text-center text-rose-300">Gagal memuat checklist: ${escapeHtml(err && err.message ? err.message : err)}</div>`;
+          box.textContent = "Gagal memuat riwayat checklist: " + (err && err.message ? err.message : err);
         }
       }
     }
 
-    document.querySelectorAll("#historyFilterPills .pill-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        activeHistoryFilter = btn.getAttribute("data-filter") || "pending";
-        recentCurrentPage = 1;
-        document.querySelectorAll("#historyFilterPills .pill-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderFilteredRecentList();
-      });
-    });
-
-    window.addEventListener("DOMContentLoaded", () => {
-      applyChecklistTheme(false);
-      selectPlannedSide("");
-      renderSymbolSuggestions();
+    // ==================== INISIALISASI HALAMAN ====================
+    async function initChecklistPage() {
+      const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || "soft-dark";
+      applyPageTheme(savedTheme);
       renderChecklistGroups();
-      loadRecentChecklists();
+      renderSymbolSuggestions();
+
+      document.querySelectorAll("#historyFilterPills .pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#historyFilterPills .pill-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeHistoryFilter = btn.getAttribute("data-filter") || "pending";
+          recentCurrentPage = 1;
+          editingMatchedLinkId = null;
+          renderFilteredRecentList();
+        });
+      });
+
+      const dotEl = document.getElementById("cloudDot");
+      const txtEl = document.getElementById("cloudText");
+
+      try {
+        if (!window.supabase || typeof window.supabase.createClient !== "function") {
+          throw new Error("Library Supabase gagal dimuat");
+        }
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const { data: sessionData } = await db.auth.getSession();
+        currentUser = sessionData?.session?.user || null;
+
+        if (dotEl) dotEl.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        if (txtEl) txtEl.textContent = currentUser ? `Cloud Aktif (${currentUser.email})` : "Cloud Siap (Anon/Session)";
+
+        await loadRecentChecklists();
+      } catch (err) {
+        if (dotEl) dotEl.className = "w-1.5 h-1.5 rounded-full bg-rose-400";
+        if (txtEl) txtEl.textContent = "Offline / Gagal Koneksi";
+        setFeedback("Gagal menghubungkan Supabase: " + (err && err.message ? err.message : err), "error");
+      }
+
       if (window.lucide && typeof window.lucide.createIcons === "function") {
         window.lucide.createIcons();
       }
-    });
+    }
+
+    document.addEventListener("DOMContentLoaded", initChecklistPage);
   </script>
 </body>
 </html>
