@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Trade Jurnal — Jurnal Trading, Analitik &amp; Cloud Sync</title>
+  <title>Trading Jurnal — Jurnal Trading, Analitik &amp; Cloud Sync</title>
 
   <meta name="theme-color" content="#12161f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Trade Jurnal" />
+  <meta name="apple-mobile-web-app-title" content="Trading Jurnal" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -281,7 +281,7 @@
         </div>
         <div class="min-w-0 leading-tight">
           <div class="flex items-center gap-1.5">
-            <span class="font-bold text-sm sm:text-base lg:text-lg tracking-tight text-white whitespace-nowrap">Trade <span class="text-emerald-400">Jurnal</span></span>
+            <span class="font-bold text-sm sm:text-base lg:text-lg tracking-tight text-white whitespace-nowrap">Trading <span class="text-emerald-400">Jurnal</span></span>
           </div>
           <div class="flex items-center gap-1.5 mt-0.5">
             <span id="app-version-badge" class="inline-flex items-center text-[9px] sm:text-[10px] font-bold num-mono px-1.5 py-0 rounded-md bg-teal-500/15 text-emerald-300 border border-teal-500/30 shrink-0" title="Versi Aplikasi Web">v2.4.1</span>
@@ -1347,7 +1347,7 @@
               <i data-lucide="cloud" class="w-4 h-4 text-cyan-400"></i>
               Supabase Cloud Sync &amp; Akun
             </h3>
-            <p class="text-[11px] text-slate-400 num-mono mt-0.5">Trade Jurnal Web v2.4.0 • EA Target v1.41</p>
+            <p class="text-[11px] text-slate-400 num-mono mt-0.5">Trading Jurnal Web v2.4.0 • EA Target v1.41</p>
           </div>
           <button type="button" onclick="closeCloudModal()" class="p-1 text-slate-400 hover:text-white">
             <i data-lucide="x" class="w-5 h-5"></i>
@@ -4993,7 +4993,7 @@
       const validTrades = allTrades.filter((t) => t && t.symbol !== 'ACCOUNT_BALANCE');
       const checklistsArr = Array.from(checklistByIdMap.values());
       const backupPayload = {
-        app: 'Trade Jurnal',
+        app: 'Trading Jurnal',
         version: APP_VERSION,
         exported_at: new Date().toISOString(),
         user_id: currentUser?.id || null,
