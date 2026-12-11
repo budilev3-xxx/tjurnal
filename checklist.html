@@ -618,15 +618,15 @@
             </div>
             <div class="space-y-1.5">
               ${entries.map(({ item, idx }) => `
-                <label class="flex items-start gap-2.5 p-2 rounded-lg border cursor-pointer transition select-none ${
+                <div onclick="toggleChecklistItem(${idx})" class="flex items-start gap-2.5 p-2 rounded-lg border cursor-pointer transition select-none ${
                   item.checked
                     ? "bg-teal-500/10 border-teal-500/35 text-white"
                     : "bg-slate-900/50 border-slate-800/80 text-slate-300 hover:border-slate-700"
                 }">
-                  <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleChecklistItem(${idx})" class="mt-0.5 w-4 h-4 rounded accent-teal-500 cursor-pointer shrink-0" />
+                  <input type="checkbox" ${item.checked ? "checked" : ""} onclick="event.stopPropagation(); toggleChecklistItem(${idx});" class="mt-0.5 w-4 h-4 rounded accent-teal-500 cursor-pointer shrink-0" />
                   <span class="text-xs leading-snug flex-1">${escapeHtml(item.label)}</span>
-                  ${item.custom ? `<button type="button" onclick="event.preventDefault(); removeCustomChecklistItem(${idx})" title="Hapus item kustom" class="text-slate-500 hover:text-rose-400 text-xs px-1">✕</button>` : ""}
-                </label>
+                  ${item.custom ? `<button type="button" onclick="event.stopPropagation(); removeCustomChecklistItem(${idx});" title="Hapus item kustom" class="text-slate-500 hover:text-rose-400 text-xs px-1">✕</button>` : ""}
+                </div>
               `).join("")}
             </div>
           </div>
@@ -671,10 +671,13 @@
       const symEl = document.getElementById("inputSymbol");
       const entryEl = document.getElementById("inputPlannedEntry");
       const noteEl = document.getElementById("inputPlanNote");
+      const newItemEl = document.getElementById("newItemLabel");
       if (symEl) symEl.value = "";
       if (entryEl) entryEl.value = "";
       if (noteEl) noteEl.value = "";
+      if (newItemEl) newItemEl.value = "";
       selectPlannedSide("");
+      setFeedback("");
       renderChecklistGroups();
     }
 
@@ -714,7 +717,8 @@
         const planNote = String(document.getElementById("inputPlanNote")?.value || "").trim();
 
         const sum = computeChecklistSummary(currentItems);
-        const mappedStatus = sum.status === "empty" ? "not_filled" : sum.status;
+        const checklistTableStatus = sum.status; // 'empty' | 'partial' | 'complete'
+        const tradeChecklistStatus = sum.status === "empty" ? "not_filled" : sum.status;
 
         if (symbol) rememberSymbol(symbol);
 
@@ -727,7 +731,7 @@
           total_items: sum.total,
           checked_items: sum.checked,
           score_pct: sum.pct,
-          status: mappedStatus
+          status: checklistTableStatus
         };
 
         if (currentUser && currentUser.id) {
@@ -744,7 +748,7 @@
           // Perbarui juga status checklist pada trade yang terhubung bila sudah matched
           await db
             .from("trades")
-            .update({ checklist_status: mappedStatus })
+            .update({ checklist_status: tradeChecklistStatus })
             .eq("checklist_id", editingChecklistId);
 
           cancelEditChecklist();
@@ -961,11 +965,17 @@
 
     async function fetchCandidateTrades() {
       if (!db) return [];
-      const { data, error } = await db
+      let query = db
         .from("trades")
         .select("id, external_ticket, symbol, side, lot_size, entry_price, exit_price, pnl, session_name, setup_tag, notes, opened_at, closed_at, checklist_id")
         .order("closed_at", { ascending: false })
         .limit(500);
+
+      if (currentUser && currentUser.id) {
+        query = query.eq("user_id", currentUser.id);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
 
       availableTradesCache = (Array.isArray(data) ? data : [])
@@ -1406,12 +1416,18 @@
       }
 
       try {
+        let chkQuery = db
+          .from("pre_entry_checklists")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(300);
+
+        if (currentUser && currentUser.id) {
+          chkQuery = chkQuery.eq("user_id", currentUser.id);
+        }
+
         const [{ data, error }] = await Promise.all([
-          db
-            .from("pre_entry_checklists")
-            .select("*")
-            .order("created_at", { ascending: false })
-            .limit(300),
+          chkQuery,
           fetchCandidateTrades().catch(() => [])
         ]);
         if (error) throw error;
