@@ -1093,10 +1093,10 @@ function renderTradeChartIntoContainer(containerId, trade, tf = 'H1') {
   candleSeries.setData(candles);
 
 [
-    { price: entry, color: '#38bdf8', style: LightweightCharts.LineStyle.Dashed },
-    { price: exit, color: '#fb7185', style: LightweightCharts.LineStyle.Dashed },
-    { price: sl, color: '#f59e0b', style: LightweightCharts.LineStyle.Dashed },
-    { price: tp, color: '#10b981', style: LightweightCharts.LineStyle.Dashed }
+    { price: entry, color: '#38bdf8', style: LightweightCharts.LineStyle.Dashed, title: 'ENTRY' },
+    { price: exit, color: '#fb7185', style: LightweightCharts.LineStyle.Dashed, title: 'EXIT' },
+    { price: sl, color: '#f59e0b', style: LightweightCharts.LineStyle.Dashed, title: 'SL' },
+    { price: tp, color: '#10b981', style: LightweightCharts.LineStyle.Dashed, title: 'TP' }
   ].forEach((lvl) => {
     if (lvl.price > 0) {
       candleSeries.createPriceLine({
@@ -1105,7 +1105,7 @@ function renderTradeChartIntoContainer(containerId, trade, tf = 'H1') {
         lineWidth: 1,
         lineStyle: lvl.style,
         axisLabelVisible: true,
-        title: ''
+        title: lvl.title
       });
     }
   });
@@ -1135,42 +1135,74 @@ function renderTradeChartIntoContainer(containerId, trade, tf = 'H1') {
   overlayLayer.className = 'pointer-events-none absolute inset-0 z-10 overflow-hidden';
   container.appendChild(overlayLayer);
 
-  const createPinDot = (ringColor, labelText) => {
+if (overlayLayer) {
+    overlayLayer.style.position = 'absolute';
+    overlayLayer.style.inset = '0';
+    overlayLayer.style.pointerEvents = 'none';
+    overlayLayer.style.zIndex = '20';
+    overlayLayer.style.overflow = 'hidden';
+  }
+
+  const createPinDot = (ringColor) => {
     const wrap = document.createElement('div');
-    wrap.className = 'absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center';
-    wrap.style.display = 'none';
-    wrap.innerHTML = `
-      <span class="px-1.5 py-0.5 mb-1 rounded text-[9px] font-extrabold tracking-wider text-white shadow" style="background:${ringColor}">${labelText}</span>
-      <span class="w-3.5 h-3.5 rounded-full bg-white shadow-md" style="border: 3px solid ${ringColor};"></span>
+    wrap.style.cssText = `
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 3px solid ${ringColor};
+      box-shadow: 0 0 0 1.5px #ffffff, 0 2px 5px rgba(0, 0, 0, 0.55);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: none;
+      z-index: 21;
     `;
     overlayLayer.appendChild(wrap);
     return wrap;
   };
 
-  const entryPin = createPinDot('#2563eb', 'IN');
-  const exitPin = createPinDot('#e11d48', 'OUT');
+  const entryPin = createPinDot('#3b82f6');
+  const exitPin = createPinDot('#ef4444');
   let visibleCutoffTime = Infinity;
+
+const snapToNearestCandleTime = (targetTs) => {
+    if (!targetTs || !candles.length) return 0;
+    let nearest = candles[0].time;
+    let minDiff = Math.abs(nearest - targetTs);
+    for (let i = 1; i < candles.length; i++) {
+      const diff = Math.abs(candles[i].time - targetTs);
+      if (diff < minDiff) {
+        minDiff = diff;
+        nearest = candles[i].time;
+      }
+    }
+    return nearest;
+  };
+
+  const snappedEntryTime = snapToNearestCandleTime(entryTime);
+  const snappedExitTime = snapToNearestCandleTime(exitTime);
 
   const updateOnePin = (pinEl, price, timeVal) => {
     if (price > 0 && timeVal > 0 && timeVal <= visibleCutoffTime) {
       const x = chart.timeScale().timeToCoordinate(timeVal);
       const y = candleSeries.priceToCoordinate(price);
       if (x !== null && y !== null && Number.isFinite(x) && Number.isFinite(y)) {
-        pinEl.style.display = 'flex';
+        pinEl.style.display = 'block';
         pinEl.style.left = `${x}px`;
-        pinEl.style.top = `${y - 8}px`;
+        pinEl.style.top = `${y}px`;
         return;
       }
     }
     pinEl.style.display = 'none';
   };
 
-const syncPinPositions = () => {
-    updateOnePin(entryPin, entry, entryTime);
-    updateOnePin(exitPin, exit, exitTime);
+  const syncPinPositions = () => {
+    updateOnePin(entryPin, entry, snappedEntryTime);
+    updateOnePin(exitPin, exit, snappedExitTime);
   };
 
-chart.timeScale().subscribeVisibleLogicalRangeChange(syncPinPositions);
+  chart.timeScale().subscribeVisibleLogicalRangeChange(syncPinPositions);
 
   let isDraggingChart = false;
   const schedulePinSync = () => requestAnimationFrame(syncPinPositions);
@@ -3583,7 +3615,9 @@ const STRATEGY_FRAMEWORK_CATALOG = [
   { method: 'Candlestick Pattern', refinements: ['Area SNR / SND / OB'], confirmations: ['Candle berikutnya menembus High/Low pola candle konfirmasi'] },
   { method: 'Trendline', refinements: ['Titik sentuhan ke-3 atau area Retest'], confirmations: ['Bounce candle (Pin Bar/Engulfing)', 'Close menembus garis'] },
   { method: 'Fibonacci', refinements: ['Golden Pocket (0.618–0.65)', 'OTE'], confirmations: ['Reaksi penolakan di level Fibo + MSS / Engulfing LTF'] },
-  { method: 'Elliott Wave', refinements: ['Akhir Wave 2 atau Wave 4'], confirmations: ['Awal impulsif Wave 3 atau Wave 5 (menembus sub-struktur koreksi)'] }
+  { method: 'Elliott Wave', refinements: ['Akhir Wave 2 atau Wave 4'], confirmations: ['Awal impulsif Wave 3 atau Wave 5 (menembus sub-struktur koreksi)'] },
+  { method: 'Re-entry', refinements: ['OB / FVG', 'Flip Zone (RBS/SBR)', 'Area Retest / Inducement'], confirmations: ['CHoCH / MSS di Lower Timeframe (LTF)', 'CISD', 'Wick Rejection kuat', 'Tanpa Konfirmasi']
+  }
 ];
 
 const FALLBACK_SVG_PATHS = {
