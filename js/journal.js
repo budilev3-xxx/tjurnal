@@ -226,8 +226,11 @@ function getLocalTimezoneInfo() {
   };
 }
 
+let cachedLocalTzInfo = getLocalTimezoneInfo();
+
 function syncChartTimezoneDropdowns() {
-  const tzInfo = getLocalTimezoneInfo();
+  cachedLocalTzInfo = getLocalTimezoneInfo();
+  const tzInfo = cachedLocalTzInfo;
   document.querySelectorAll('.chart-tz-select').forEach((sel) => {
     const localOpt = sel.querySelector('option[value="LOCAL"]');
     if (localOpt) localOpt.textContent = `Lokasi • ${tzInfo.shortLabel}`;
@@ -263,7 +266,7 @@ function rerenderOpenChartModals() {
 }
 
 function formatChartUnixTimestamp(unixSec, withDate = true) {
-  const tzOffsetSec = chartTimezoneMode === 'UTC' ? 0 : getLocalTimezoneInfo().offsetSec;
+  const tzOffsetSec = chartTimezoneMode === 'UTC' ? 0 : cachedLocalTzInfo.offsetSec;
   const d = new Date((unixSec + tzOffsetSec + chartHourShift * 3600) * 1000);
   if (isNaN(d.getTime())) return '-';
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -491,8 +494,8 @@ function getTradeDurationMinutes(trade) {
 
 function getTradeRuleCompliance(trade) {
   const meta = parseTradeMeta(trade);
-  const emo = String(trade.emotion_tag || '');
-  const isOffPlan = meta.ruleStatus === 'OFF_PLAN' || emo === 'FOMO' || emo === 'Revenge' || Number(meta.discipline || 4) <= 2;
+  const emo = String(trade.emotion_tag || '').trim().toLowerCase();
+  const isOffPlan = meta.ruleStatus === 'OFF_PLAN' || emo === 'fomo' || emo.includes('revenge') || Number(meta.discipline || 4) <= 2;
   return { isOffPlan, label: isOffPlan ? 'Off-Plan' : 'On-Plan' };
 }
 
@@ -593,49 +596,63 @@ function renderSetupRefinementConfirmPickers() {
     const cls = isActive
       ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/25 text-emerald-300 border border-teal-400/60 shadow-sm transition'
       : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition';
-    return `<button type="button" onclick="toggleCommaTagInput('f-setup', '${escapeHtml(item.method)}')" class="${cls}">${isActive ? '✓ ' : ''}${escapeHtml(item.method)}</button>`;
+    return `<button type="button" data-tag-target="f-setup" data-tag-value="${escapeHtml(item.method)}" class="${cls}">${isActive ? '✓ ' : ''}${escapeHtml(item.method)}</button>`;
   }).join('');
 
   const matchedGroups = getMatchedCatalogGroupsForSetups(selectedSetups);
   if (!matchedGroups.length) {
     refChipsEl.innerHTML = '<span class="text-[11px] text-slate-400 italic">Pilih minimal satu Metode / Setup di atas untuk menampilkan pilihan Refinement.</span>';
     confChipsEl.innerHTML = '<span class="text-[11px] text-slate-400 italic">Pilih minimal satu Metode / Setup di atas untuk menampilkan pilihan Konfirmasi Entry.</span>';
-    return;
+  } else {
+    const buildSubChips = (fieldKey, targetInputId, activeLowerList, activeColorCls, exclude = []) => {
+      const seen = new Set();
+      const html = [];
+      matchedGroups.forEach((grp) => {
+        grp[fieldKey].forEach((label) => {
+          const key = label.toLowerCase();
+          if (seen.has(key)) return;
+          seen.add(key);
+          const isActive = activeLowerList.includes(key);
+          const cls = isActive
+            ? activeColorCls
+            : 'px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800/75 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition';
+          const prefix = matchedGroups.length > 1 ? `<span class="opacity-65 mr-1">[${escapeHtml(grp.method)}]</span>` : '';
+          const exAttr = exclude.length ? ` data-tag-exclude="${escapeHtml(JSON.stringify(exclude))}"` : '';
+          html.push(`<button type="button" data-tag-target="${targetInputId}" data-tag-value="${escapeHtml(label)}"${exAttr} class="${cls}">${isActive ? '✓ ' : ''}${prefix}${escapeHtml(label)}</button>`);
+        });
+      });
+      return html.join('');
+    };
+
+    refChipsEl.innerHTML = buildSubChips(
+      'refinements',
+      'f-refinement',
+      selectedRefsLower,
+      'px-2 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/60 transition'
+    );
+    confChipsEl.innerHTML = buildSubChips(
+      'confirmations',
+      'f-confirm-unified',
+      selectedConfsLower,
+      'px-2 py-1 rounded-lg text-[11px] font-bold bg-teal-500/25 text-emerald-200 border border-teal-400/60 transition',
+      ['Tanpa Konfirmasi']
+    );
   }
 
-  const buildSubChips = (fieldKey, targetInputId, activeLowerList, activeColorCls, exclude = []) => {
-    const seen = new Set();
-    const html = [];
-    matchedGroups.forEach((grp) => {
-      grp[fieldKey].forEach((label) => {
-        const key = label.toLowerCase();
-        if (seen.has(key)) return;
-        seen.add(key);
-        const isActive = activeLowerList.includes(key);
-        const cls = isActive
-          ? activeColorCls
-          : 'px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800/75 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition';
-        const prefix = matchedGroups.length > 1 ? `<span class="opacity-65 mr-1">[${escapeHtml(grp.method)}]</span>` : '';
-        const exArg = exclude.length ? `, ${JSON.stringify(exclude).replace(/"/g, "'")}` : '';
-        html.push(`<button type="button" onclick="toggleCommaTagInput('${targetInputId}', '${escapeHtml(label)}'${exArg})" class="${cls}">${isActive ? '✓ ' : ''}${prefix}${escapeHtml(label)}</button>`);
+  [setupChipsEl, refChipsEl, confChipsEl].forEach((box) => {
+    box.querySelectorAll('button[data-tag-value]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-tag-target');
+        const tagVal = btn.getAttribute('data-tag-value');
+        let excludeList = [];
+        const rawEx = btn.getAttribute('data-tag-exclude');
+        if (rawEx) {
+          try { excludeList = JSON.parse(rawEx); } catch (e) {}
+        }
+        toggleCommaTagInput(targetId, tagVal, excludeList);
       });
     });
-    return html.join('');
-  };
-
-  refChipsEl.innerHTML = buildSubChips(
-    'refinements',
-    'f-refinement',
-    selectedRefsLower,
-    'px-2 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/60 transition'
-  );
-  confChipsEl.innerHTML = buildSubChips(
-    'confirmations',
-    'f-confirm-unified',
-    selectedConfsLower,
-    'px-2 py-1 rounded-lg text-[11px] font-bold bg-teal-500/25 text-emerald-200 border border-teal-400/60 transition',
-    ['Tanpa Konfirmasi']
-  );
+  });
 }
 
 // ==================== PARSING CANDLE ASLI MT5 & INDIKATOR ====================
@@ -1048,6 +1065,12 @@ function renderTradeChartIntoContainer(containerId, trade, tf = 'H1') {
   const pal = getChartPalette();
 
   if (useTv) {
+    if (isReplayMode) {
+      replayState.applySliceFn = null;
+      replayState.fullCandles = [];
+      replayState.currentIndex = 0;
+      updateReplayHud();
+    }
     const tvSym = buildTradingViewSymbol(trade.symbol);
     const tvInterval = { M5: '5', M15: '15', H1: '60', H4: '240' }[tf] || '60';
     const tvTheme = visualTheme === 'warm-light' ? 'light' : 'dark';
@@ -1249,6 +1272,9 @@ const snapToNearestCandleTime = (targetTs) => {
   container.addEventListener('dblclick', schedulePinSync, { passive: true });
 
   container.__pinCleanupListeners = () => {
+    container.removeEventListener('pointerdown', onPointerDown);
+    container.removeEventListener('wheel', schedulePinSync);
+    container.removeEventListener('dblclick', schedulePinSync);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
   };
@@ -1381,6 +1407,7 @@ function onFormPriceOrSlChanged() {
 
 // ==================== MODAL TRANSAKSI, CHECKLIST & REPLAY ====================
 function scheduleTradeDraftSave() {
+  if ($('f-id')?.value) return;
   try {
     localStorage.setItem(KEYS.TRADE_DRAFT, JSON.stringify({
       id: $('f-id')?.value || '',
@@ -1590,6 +1617,23 @@ function openTradeModal(tradeId = null) {
     $('f-setup').value = 'SMC';
     $('f-refinement').value = 'OB';
     $('f-confirm-unified').value = 'CHoCH / MSS di Lower Timeframe (LTF)';
+    try {
+      const savedDraft = JSON.parse(localStorage.getItem(KEYS.TRADE_DRAFT) || 'null');
+      if (savedDraft && !savedDraft.id) {
+        if (savedDraft.symbol !== undefined) $('f-symbol').value = savedDraft.symbol;
+        if (savedDraft.side !== undefined) $('f-side').value = savedDraft.side;
+        if (savedDraft.lot !== undefined) $('f-lot').value = savedDraft.lot;
+        if (savedDraft.pnl !== undefined) $('f-pnl').value = savedDraft.pnl;
+        if (savedDraft.entry !== undefined) $('f-entry').value = savedDraft.entry;
+        if (savedDraft.exit !== undefined) $('f-exit').value = savedDraft.exit;
+        if (savedDraft.sl !== undefined) $('f-sl').value = savedDraft.sl;
+        if (savedDraft.tp !== undefined) $('f-tp').value = savedDraft.tp;
+        if (savedDraft.setup !== undefined) $('f-setup').value = savedDraft.setup;
+        if (savedDraft.refinement !== undefined) $('f-refinement').value = savedDraft.refinement;
+        if (savedDraft.confirm !== undefined) $('f-confirm-unified').value = savedDraft.confirm;
+        if (savedDraft.notes !== undefined) $('f-notes').value = savedDraft.notes;
+      }
+    } catch (e) {}
     renderChecklistPanelInTradeModal(null);
   }
 
@@ -1601,6 +1645,15 @@ function openTradeModal(tradeId = null) {
 }
 
 function closeTradeModal() {
+  const editId = $('f-id')?.value;
+  if (editId) {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEYS.TRADE_DRAFT) || 'null');
+      if (d && String(d.id || '') === String(editId)) {
+        localStorage.removeItem(KEYS.TRADE_DRAFT);
+      }
+    } catch (e) {}
+  }
   $('trade-modal')?.classList.add('hidden');
   cleanupChartContainer($('tv-form-container'));
   if (!$('view-journal')?.classList.contains('hidden')) renderHistoryTable();
@@ -1623,11 +1676,26 @@ async function saveTradeForm(ev) {
   const exitDist = (entryVal > 0 && exitVal > 0) ? Math.abs(exitVal - entryVal) : 0;
   const recalculatedPlannedRR = (slDist > 0 && tpDist > 0) ? Number((tpDist / slDist).toFixed(2)) : 0;
 
-  let recalculatedRiskUsd = 0;
-  if (slDist > 0 && exitDist > 0 && Math.abs(pnlVal) > 0) {
+  const MIN_EXIT_DIST_RATIO = 0.05;
+  let recalculatedRiskUsd = Number(prevMeta.riskUsd) || 0;
+  if (slDist > 0 && exitDist >= slDist * MIN_EXIT_DIST_RATIO && Math.abs(pnlVal) > 0) {
     recalculatedRiskUsd = Number((Math.abs(pnlVal) * (slDist / exitDist)).toFixed(2));
-  } else if (slDist > 0 && pnlVal < 0) {
-    recalculatedRiskUsd = Number(Math.abs(pnlVal).toFixed(2));
+  } else if (recalculatedRiskUsd <= 0 && slDist > 0) {
+    const lotVal = Number($('f-lot').value) || 0;
+    const sym = ($('f-symbol').value || '').toUpperCase();
+    const contractSize =
+      sym.includes('XAU') ? 100 :
+      sym.includes('XAG') ? 5000 :
+      (sym.includes('BTC') || sym.includes('ETH')) ? 1 :
+      100000;
+    if (lotVal > 0) {
+      if (sym.includes('JPY')) {
+        const jpyRate = (sym.startsWith('USD') && entryVal > 0) ? entryVal : 150;
+        recalculatedRiskUsd = Number(((slDist * lotVal * 100000) / jpyRate).toFixed(2));
+      } else {
+        recalculatedRiskUsd = Number((slDist * lotVal * contractSize).toFixed(2));
+      }
+    }
   }
 
   let updatedNoteText = $('f-notes').value.trim();
@@ -1693,6 +1761,7 @@ async function saveTradeForm(ev) {
   }
 
   setLastInteractedTrade(record[TRADE_ID_FIELD], false);
+  try { localStorage.removeItem(KEYS.TRADE_DRAFT); } catch (e) {}
   saveLocalTrades();
   closeTradeModal();
   populateDynamicFilterDropdowns();
@@ -1765,16 +1834,34 @@ async function deleteTradeById(tradeId) {
   populateDynamicFilterDropdowns();
   applyFilters();
 
+  let cloudOk = !(sbClient && currentUser);
   if (sbClient && currentUser) {
+    cloudOk = false;
     try {
-      if (target.id && !String(target.id).startsWith('local_')) {
-        await sbClient.from(TRADES_TABLE).delete().eq('id', target.id);
-      } else if (target.external_ticket) {
-        await sbClient.from(TRADES_TABLE).delete().eq('external_ticket', target.external_ticket);
+      const isLocalPrefix = /^(local_|demo_|csv_|imp_)/.test(String(target.id || ''));
+      if (target.id && !isLocalPrefix) {
+        const { data, error } = await sbClient
+          .from(TRADES_TABLE).delete()
+          .eq('id', target.id).eq('user_id', currentUser.id)
+          .select('id');
+        if (!error && data?.length > 0) cloudOk = true;
       }
-    } catch (e) {}
+      if (!cloudOk && target.external_ticket) {
+        const { data, error } = await sbClient
+          .from(TRADES_TABLE).delete()
+          .eq('external_ticket', target.external_ticket).eq('user_id', currentUser.id)
+          .select('id');
+        if (!error && data?.length > 0) cloudOk = true;
+        else if (error) console.warn('Gagal menghapus di Cloud:', error.message || error);
+      }
+    } catch (e) {
+      console.warn('Error saat menghapus transaksi di Cloud:', e?.message || e);
+    }
   }
-  showToast('Transaksi telah dihapus.');
+  showToast(
+    cloudOk ? 'Transaksi telah dihapus.' : 'Terhapus di Lokal, tetapi gagal hapus di Cloud (akan muncul lagi saat sync).',
+    !cloudOk
+  );
 }
 
 function openReplayModal(tradeId) {
@@ -1922,10 +2009,13 @@ function updateStartingBalance(val) {
 }
 
 function recalculateStartingBalanceAuto() {
-  const validTrades = allTrades.filter((t) => t && t.symbol !== 'ACCOUNT_BALANCE');
+  const validTrades = allTrades.filter((t) => t && t.symbol !== 'ACCOUNT_BALANCE' && t.external_ticket !== 'MT5_ACCOUNT_META');
   const totalNetPnl = validTrades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
-  const baseRef = mt5ActualBalance > 0 ? mt5ActualBalance : (startingBalance + totalNetPnl);
-  const computedStart = Math.max(1, Number((baseRef - totalNetPnl).toFixed(2)));
+  if (!(mt5ActualBalance > 0)) {
+    showToast('Saldo aktual MT5 belum tersedia. Sinkronkan MT5 atau isi modal awal secara manual.', true);
+    return;
+  }
+  const computedStart = Math.max(1, Number((mt5ActualBalance - totalNetPnl).toFixed(2)));
 
   startingBalance = computedStart;
   if ($('starting-balance-input')) $('starting-balance-input').value = String(computedStart);
@@ -1955,7 +2045,15 @@ function applyFilters() {
 
 // ==================== RISK GUARDRAIL ====================
 function toggleGuardrailSettings() {
-  $('guardrail-settings-drawer')?.classList.toggle('hidden');
+  const drawer = $('guardrail-settings-drawer');
+  if (!drawer) return;
+  const willOpen = drawer.classList.contains('hidden');
+  drawer.classList.toggle('hidden');
+  if (willOpen) {
+    if ($('gr-max-trades')) $('gr-max-trades').value = String(guardrailRules.maxTradesPerDay);
+    if ($('gr-max-daily-dd')) $('gr-max-daily-dd').value = String(guardrailRules.maxDailyDdPct);
+    if ($('gr-max-total-dd')) $('gr-max-total-dd').value = String(guardrailRules.maxTotalDdPct);
+  }
 }
 
 function updateGuardrailRules() {
@@ -1966,16 +2064,37 @@ function updateGuardrailRules() {
   applyFilters();
 }
 
-function evaluateRiskGuardrail(trades, maxTotalDdPct) {
-  const todayKey = getTradingDayKey(new Date(), dayStartHour);
-  const todayTrades = trades.filter((t) => getTradingDayKey(new Date(t.closed_at || t.opened_at || 0), dayStartHour) === todayKey);
-  const todayPnl = todayTrades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
-  const dailyDdPct = todayPnl < 0 ? (Math.abs(todayPnl) / Math.max(1, startingBalance)) * 100 : 0;
+function evaluateRiskGuardrail() {
+  const accountTrades = allTrades.filter((t) => t && t.symbol !== 'ACCOUNT_BALANCE' && t.external_ticket !== 'MT5_ACCOUNT_META');
+  const sortedAsc = [...accountTrades].sort((a, b) => new Date(a.closed_at || a.opened_at || 0) - new Date(b.closed_at || b.opened_at || 0));
 
-  const sortedDesc = [...trades].sort((a, b) => new Date(b.closed_at || 0) - new Date(a.closed_at || 0));
+  let bal = startingBalance;
+  let peak = startingBalance;
+  let maxTotalDdPct = 0;
+  for (const t of sortedAsc) {
+    bal += Number(t.pnl) || 0;
+    if (bal > peak) peak = bal;
+    const dd = peak > 0 ? ((peak - bal) / peak) * 100 : 0;
+    if (dd > maxTotalDdPct) maxTotalDdPct = dd;
+  }
+
+  const todayKey = getTradingDayKey(new Date(), dayStartHour);
+  let priorPnl = 0;
+  const todayTrades = [];
+  for (const t of accountTrades) {
+    const tKey = getTradingDayKey(new Date(t.closed_at || t.opened_at || 0), dayStartHour);
+    if (tKey && tKey < todayKey) priorPnl += Number(t.pnl) || 0;
+    else if (tKey === todayKey) todayTrades.push(t);
+  }
+  const dayStartBal = Math.max(1, startingBalance + priorPnl);
+  const todayPnl = todayTrades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
+  const dailyDdPct = todayPnl < 0 ? (Math.abs(todayPnl) / dayStartBal) * 100 : 0;
+
+  const sortedDesc = [...sortedAsc].reverse();
   let lossStreak = 0;
   for (const t of sortedDesc) {
-    if ((Number(t.pnl) || 0) < 0) lossStreak++;
+    const cls = classifyTradeOutcome(t, 0.1);
+    if (cls.outcome === 'LOSS') lossStreak++;
     else break;
   }
 
@@ -2127,7 +2246,7 @@ let beCount = 0;
       : 'text-xs font-bold num-mono px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30';
   }
 
-  evaluateRiskGuardrail(sortedAsc, maxDdPct);
+  evaluateRiskGuardrail();
   renderDashboardCharts(sortedAsc, eqLabels, eqValues, winCount, lossCount, total - winCount - lossCount, winRate, pf, avgR, avgDisc, maxDdPct);
   renderPnlCalendar(sortedAsc);
   renderEdgeInsightsCards(sortedAsc, avgDisc);
@@ -2523,16 +2642,16 @@ function renderChecklistAnalyticsTables(trades) {
   let scoreSum = 0;
 
   const statusMap = new Map([
-    ['Complete (100%)', { count: 0, wins: 0, rSum: 0, pnl: 0 }],
-    ['Partial (Sebagian)', { count: 0, wins: 0, rSum: 0, pnl: 0 }],
-    ['Not Filled (Kosong)', { count: 0, wins: 0, rSum: 0, pnl: 0 }]
+    ['Complete (100%)', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }],
+    ['Partial (Sebagian)', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }],
+    ['Not Filled (Kosong)', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }]
   ]);
 
   const scoreTierMap = new Map([
-    ['90% - 100%', { count: 0, wins: 0, rSum: 0, pnl: 0 }],
-    ['60% - 89%', { count: 0, wins: 0, rSum: 0, pnl: 0 }],
-    ['1% - 59%', { count: 0, wins: 0, rSum: 0, pnl: 0 }],
-    ['0% (Tanpa Checklist)', { count: 0, wins: 0, rSum: 0, pnl: 0 }]
+    ['90% - 100%', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }],
+    ['60% - 89%', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }],
+    ['1% - 59%', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }],
+    ['0% (Tanpa Checklist)', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }]
   ]);
 
   const categoryMap = new Map();
@@ -2542,6 +2661,7 @@ function renderChecklistAnalyticsTables(trades) {
     const pnl = Number(t.pnl) || 0;
     const r = computeTradeRMultiple(t);
     const chk = getTradeChecklistSummary(t);
+    const cls = classifyTradeOutcome(t, 0.1);
 
     if (chk.status !== 'not_filled') {
       filledCount++;
@@ -2550,11 +2670,19 @@ function renderChecklistAnalyticsTables(trades) {
 
     const sKey = chk.status === 'complete' ? 'Complete (100%)' : (chk.status === 'partial' ? 'Partial (Sebagian)' : 'Not Filled (Kosong)');
     const sObj = statusMap.get(sKey);
-    sObj.count++; if (pnl > 0) sObj.wins++; sObj.rSum += r; sObj.pnl += pnl;
+    sObj.count++;
+    if (cls.outcome === 'WIN') sObj.wins++;
+    else if (cls.outcome === 'LOSS') sObj.losses++;
+    sObj.rSum += r;
+    sObj.pnl += pnl;
 
     const tierKey = chk.status === 'not_filled' ? '0% (Tanpa Checklist)' : (chk.pct >= 90 ? '90% - 100%' : (chk.pct >= 60 ? '60% - 89%' : '1% - 59%'));
     const tObj = scoreTierMap.get(tierKey);
-    tObj.count++; if (pnl > 0) tObj.wins++; tObj.rSum += r; tObj.pnl += pnl;
+    tObj.count++;
+    if (cls.outcome === 'WIN') tObj.wins++;
+    else if (cls.outcome === 'LOSS') tObj.losses++;
+    tObj.rSum += r;
+    tObj.pnl += pnl;
 
     if (chk.items.length > 0) {
       const perCat = new Map();
@@ -2768,8 +2896,12 @@ function renderEdgeLab() {
     const dObj = new Date(t.opened_at || t.closed_at || 0);
     if (!isNaN(dObj.getTime())) addStat(maps.day, dayLabels[dObj.getDay()], pnl, r, cls.outcome);
 
+    const rawEmo = String(t.emotion_tag || '').trim();
+    const normEmo = !rawEmo
+      ? 'Netral'
+      : (rawEmo.toLowerCase() === 'fomo' ? 'FOMO' : (rawEmo.toLowerCase() === 'revenge' ? 'Revenge' : rawEmo));
     addStat(maps.adherence, comp.label, pnl, r, cls.outcome);
-    addStat(maps.emotion, t.emotion_tag || 'Netral', pnl, r, cls.outcome);
+    addStat(maps.emotion, normEmo, pnl, r, cls.outcome);
     addStat(maps.news, meta.newsImpact || 'Normal', pnl, r, cls.outcome);
   });
 
@@ -2854,21 +2986,21 @@ function renderEdgeLabChartsAndRules(trades, rArr, adherencePct, avgDisc) {
 
   let bal = startingBalance;
   let peak = startingBalance;
-  let maxDdPct = 0;
+  let maxDdUsd = 0;
   const ddLabels = [];
   const ddVals = [];
 
   sortedAsc.forEach((t, i) => {
     bal += Number(t.pnl) || 0;
     if (bal > peak) peak = bal;
-    const dd = peak > 0 ? -((peak - bal) / peak) * 100 : 0;
-    if (Math.abs(dd) > maxDdPct) maxDdPct = Math.abs(dd);
+    const ddUsd = peak > bal ? (peak - bal) : 0;
+    if (ddUsd > maxDdUsd) maxDdUsd = ddUsd;
+    const dd = peak > 0 ? -(ddUsd / peak) * 100 : 0;
     ddLabels.push(`#${i + 1}`);
     ddVals.push(Number(dd.toFixed(2)));
   });
 
   const netPnl = sortedAsc.reduce((a, t) => a + (Number(t.pnl) || 0), 0);
-  const maxDdUsd = (maxDdPct / 100) * startingBalance;
   setText('el-recovery-val', (maxDdUsd > 0 ? netPnl / maxDdUsd : 0).toFixed(2));
 
   const wins = sortedAsc.filter((t) => classifyTradeOutcome(t, 0.1).outcome === 'WIN');
@@ -3558,7 +3690,36 @@ function parseFlexibleCsvDate(rawVal) {
 
 function parseCsvNumericValue(rawVal, fallback = 0) {
   if (rawVal === null || rawVal === undefined) return fallback;
-  const num = parseFloat(String(rawVal).replace(/[$€£¥,\s]/g, (m) => (m === ',' ? '.' : '')).replace(/[^0-9.\-]/g, ''));
+  let s = String(rawVal).trim().replace(/[$€£¥\s]/g, '');
+  if (!s) return fallback;
+  if (/^\(.*\)$/.test(s)) s = '-' + s.slice(1, -1);
+  s = s.replace(/[^0-9.,\-]/g, '');
+  if (!s) return fallback;
+
+  const hasComma = s.includes(',');
+  const hasDot = s.includes('.');
+
+  if (hasComma && hasDot) {
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+      s = s.replace(/,/g, '');
+    }
+  } else if (hasComma) {
+    const commaParts = s.split(',');
+    if (commaParts.length > 2 || (/^-?[1-9]\d{0,2}(,\d{3})+$/.test(s))) {
+      s = s.replace(/,/g, '');
+    } else {
+      s = s.replace(',', '.');
+    }
+  } else if (hasDot) {
+    const dotParts = s.split('.');
+    if (dotParts.length > 2) {
+      s = s.replace(/\./g, '');
+    }
+  }
+
+  const num = parseFloat(s);
   return Number.isFinite(num) ? num : fallback;
 }
 
