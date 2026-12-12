@@ -1,0 +1,393 @@
+:root {
+  --bg-canvas: #161a22;
+  --bg-elevated: #1e232e;
+  --bg-subtle: #252b38;
+  --border-soft: rgba(148, 163, 184, 0.14);
+  --text-main: #d8dee9;
+  --text-muted: #8f9bb0;
+  --accent-profit: #45a887;
+  --accent-loss: #cf6e7c;
+  --accent-info: #629ec9;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-main);
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.glass-card {
+  background: linear-gradient(165deg, #1f2530, #1b202a);
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 4px 18px rgba(10, 13, 20, 0.24);
+}
+
+.text-emerald-400, .text-emerald-300 { color: #54b896 !important; }
+.text-rose-400, .text-rose-300 { color: #dc7b89 !important; }
+.text-cyan-400, .text-cyan-300, .text-sky-400, .text-sky-300 { color: #70add6 !important; }
+.text-amber-400, .text-amber-300 { color: #d6ab63 !important; }
+.text-slate-400 { color: #939fb3 !important; }
+
+/* ==================== WARM ALABASTER / STONE LIGHT MODE (ANTI-SILAU) ==================== */
+body.theme-warm-light {
+  --bg-canvas: #e7e3da;
+  --bg-elevated: #f3f0e8;
+  --bg-subtle: #ded9ce;
+  --border-soft: rgba(87, 83, 78, 0.22);
+  --text-main: #252930;
+  --text-muted: #525863;
+  background-color: #e7e3da !important;
+  color: #252930 !important;
+}
+body.theme-warm-light header,
+body.theme-warm-light section,
+body.theme-warm-light nav {
+  background-color: rgba(235, 231, 222, 0.97) !important;
+  border-color: rgba(87, 83, 78, 0.22) !important;
+}
+body.theme-warm-light .glass-card {
+  background: #f5f2ea !important;
+  border: 1px solid rgba(87, 83, 78, 0.22) !important;
+  box-shadow: 0 2px 10px rgba(45, 49, 56, 0.06) !important;
+}
+body.theme-warm-light .text-white,
+body.theme-warm-light .text-slate-100,
+body.theme-warm-light .text-slate-200,
+body.theme-warm-light .text-slate-300 {
+  color: #252930 !important;
+}
+body.theme-warm-light .text-slate-400,
+body.theme-warm-light .text-slate-500 {
+  color: #525863 !important;
+}
+body.theme-warm-light .bg-slate-950,
+body.theme-warm-light .bg-slate-950\/60,
+body.theme-warm-light .bg-slate-900,
+body.theme-warm-light .bg-slate-900\/95,
+body.theme-warm-light .bg-slate-900\/90,
+body.theme-warm-light .bg-slate-900\/80,
+body.theme-warm-light .bg-slate-900\/75,
+body.theme-warm-light .bg-slate-900\/70,
+body.theme-warm-light .bg-slate-900\/65,
+body.theme-warm-light .bg-slate-900\/60,
+body.theme-warm-light .bg-slate-900\/50,
+body.theme-warm-light .bg-slate-900\/45,
+body.theme-warm-light .bg-slate-900\/35,
+body.theme-warm-light .bg-slate-800,
+body.theme-warm-light .bg-slate-800\/90,
+body.theme-warm-light .bg-slate-800\/85,
+body.theme-warm-light .bg-slate-800\/80,
+body.theme-warm-light .bg-slate-800\/70,
+body.theme-warm-light .bg-slate-800\/50,
+body.theme-warm-light .bg-\[\#151a24\],
+body.theme-warm-light .bg-\[\#151a24\]\/95,
+body.theme-warm-light .bg-\[\#171d29\]\/80,
+body.theme-warm-light .bg-\[\#1b2230\],
+body.theme-warm-light .bg-\[\#1d2433\] {
+  background-color: #e6e0d4 !important;
+  border-color: rgba(87, 83, 78, 0.24) !important;
+  color: #252930 !important;
+}
+body.theme-warm-light .bg-slate-900\/55 {
+  background-color: #ebe6db !important;
+  border-color: rgba(87, 83, 78, 0.26) !important;
+  color: #252930 !important;
+}
+body.theme-warm-light .bg-rose-950\/50,
+body.theme-warm-light .bg-rose-950\/60 {
+  background-color: #f4dde0 !important;
+  border-color: rgba(166, 61, 77, 0.42) !important;
+  color: #7f1d2d !important;
+}
+body.theme-warm-light .border-slate-800,
+body.theme-warm-light .border-slate-700,
+body.theme-warm-light .border-slate-700\/60,
+body.theme-warm-light .border-slate-700\/50,
+body.theme-warm-light .border-slate-700\/45,
+body.theme-warm-light .border-slate-700\/40,
+body.theme-warm-light .border-slate-700\/35,
+body.theme-warm-light .border-slate-600\/60 {
+  border-color: rgba(87, 83, 78, 0.24) !important;
+}
+body.theme-warm-light .divide-slate-800\/50 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(87, 83, 78, 0.16) !important;
+}
+body.theme-warm-light input,
+body.theme-warm-light select,
+body.theme-warm-light textarea {
+  background-color: #fbf9f4 !important;
+  border-color: rgba(87, 83, 78, 0.28) !important;
+  color: #252930 !important;
+}
+select option {
+  background-color: #1e232e;
+  color: #f1f5f9;
+}
+body.theme-warm-light select option {
+  background-color: #fbf9f4;
+  color: #252930;
+}
+body.theme-warm-light #filter-day-start-hour {
+  background-color: transparent !important;
+  color: #252930 !important;
+}
+body.theme-warm-light .bg-teal-500\/15,
+body.theme-warm-light .bg-teal-500\/12,
+body.theme-warm-light .bg-teal-500\/10,
+body.theme-warm-light .bg-teal-500\/20,
+body.theme-warm-light .bg-teal-500\/25,
+body.theme-warm-light .bg-emerald-500\/15,
+body.theme-warm-light .bg-emerald-500\/20 {
+  background-color: rgba(31, 99, 75, 0.16) !important;
+  border-color: rgba(31, 99, 75, 0.40) !important;
+}
+body.theme-warm-light .bg-rose-500\/15,
+body.theme-warm-light .bg-rose-500\/12,
+body.theme-warm-light .bg-rose-500\/10 {
+  background-color: rgba(158, 53, 69, 0.16) !important;
+  border-color: rgba(158, 53, 69, 0.40) !important;
+}
+body.theme-warm-light .bg-amber-500\/15,
+body.theme-warm-light .bg-amber-500\/10 {
+  background-color: rgba(140, 90, 16, 0.16) !important;
+  border-color: rgba(140, 90, 16, 0.38) !important;
+}
+body.theme-warm-light .bg-sky-500\/15,
+body.theme-warm-light .bg-cyan-500\/10,
+body.theme-warm-light .bg-cyan-500\/15,
+body.theme-warm-light .bg-cyan-500\/20 {
+  background-color: rgba(36, 95, 138, 0.16) !important;
+  border-color: rgba(36, 95, 138, 0.38) !important;
+}
+body.theme-warm-light .text-emerald-400,
+body.theme-warm-light .text-emerald-300,
+body.theme-warm-light .text-emerald-200 {
+  color: #16523d !important;
+}
+body.theme-warm-light .text-rose-400,
+body.theme-warm-light .text-rose-300,
+body.theme-warm-light .text-rose-200 {
+  color: #8f2435 !important;
+}
+body.theme-warm-light .text-cyan-400,
+body.theme-warm-light .text-cyan-300,
+body.theme-warm-light .text-sky-400,
+body.theme-warm-light .text-sky-300 {
+  color: #1b4f78 !important;
+}
+body.theme-warm-light .text-amber-400,
+body.theme-warm-light .text-amber-300 {
+  color: #7d4e0b !important;
+}
+body.theme-warm-light tr:hover {
+  background-color: rgba(214, 208, 196, 0.55) !important;
+}
+body.theme-warm-light tr.latest-closed-row {
+  background-color: rgba(31, 99, 75, 0.13) !important;
+}
+body.theme-warm-light tr.latest-closed-row:hover {
+  background-color: rgba(31, 99, 75, 0.20) !important;
+}
+body.theme-warm-light #replay-modal,
+body.theme-warm-light #trade-modal,
+body.theme-warm-light #cloud-modal,
+body.theme-warm-light #import-modal {
+  background-color: rgba(45, 49, 56, 0.45) !important;
+}
+body.theme-warm-light #tv-replay-container,
+body.theme-warm-light #tv-form-container {
+  background-color: #fbf9f4 !important;
+  border-color: rgba(87, 83, 78, 0.28) !important;
+}
+body.theme-warm-light #bar-replay-toolbar {
+  background-color: #ebe6db !important;
+  border-color: rgba(87, 83, 78, 0.24) !important;
+}
+body.theme-warm-light #replay-bar-slider {
+  background-color: #cfc8b8 !important;
+}
+body.theme-warm-light #btn-replay-play {
+  color: #ffffff !important;
+}
+
+.num-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+.history-scroll-container {
+  -webkit-overflow-scrolling: touch;
+  contain: layout paint;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+.heatmap-cell {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.heatmap-cell:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+/* === HIGHLIGHT TRANSAKSI TERAKHIR AKTIF (MODE GELAP) === */
+tr.last-active-trade-row {
+  background-color: rgba(56, 189, 248, 0.22) !important;
+  box-shadow: inset 4px 0 0 #38bdf8, inset 0 1px 0 rgba(56, 189, 248, 0.5), inset 0 -1px 0 rgba(56, 189, 248, 0.5) !important;
+}
+
+tr.last-active-trade-row:hover {
+  background-color: rgba(56, 189, 248, 0.30) !important;
+}
+
+/* === HIGHLIGHT TRANSAKSI TERAKHIR AKTIF (MODE TERANG / WARM-LIGHT) === */
+body.theme-warm-light tr.last-active-trade-row {
+  background-color: #dbeafe !important;
+  box-shadow: inset 4px 0 0 #2563eb, inset 0 1px 0 #93c5fd, inset 0 -1px 0 #93c5fd !important;
+}
+
+body.theme-warm-light tr.last-active-trade-row:hover {
+  background-color: #bfdbfe !important;
+}
+/* === TOMBOL REFINEMENT & KONFIRMASI MODAL EDIT TRADE (MODE TERANG) === */
+body.theme-warm-light #trade-modal #refinement-tag-picker button,
+body.theme-warm-light #trade-modal #confirmation-tag-picker button,
+body.theme-warm-light #trade-modal #setup-tag-picker button,
+body.theme-warm-light #trade-modal [id*="picker"] button,
+body.theme-warm-light #trade-modal [id*="refinement"] button,
+body.theme-warm-light #trade-modal [id*="confirm"] button {
+  background-color: #fbf9f4 !important;
+  color: #252930 !important;
+  border: 1px solid rgba(87, 83, 78, 0.32) !important;
+}
+
+body.theme-warm-light #trade-modal #refinement-tag-picker button:hover,
+body.theme-warm-light #trade-modal #confirmation-tag-picker button:hover,
+body.theme-warm-light #trade-modal #setup-tag-picker button:hover,
+body.theme-warm-light #trade-modal [id*="picker"] button:hover,
+body.theme-warm-light #trade-modal [id*="refinement"] button:hover,
+body.theme-warm-light #trade-modal [id*="confirm"] button:hover {
+  background-color: #ece6d8 !important;
+  color: #0f172a !important;
+}
+
+/* Status tombol chip saat DIPILIH di mode terang */
+body.theme-warm-light #trade-modal [id*="picker"] button[class*="cyan"],
+body.theme-warm-light #trade-modal [id*="picker"] button[class*="teal"],
+body.theme-warm-light #trade-modal [id*="picker"] button[class*="emerald"],
+body.theme-warm-light #trade-modal [id*="picker"] button[class*="sky"],
+body.theme-warm-light #trade-modal [id*="picker"] button[class*="indigo"],
+body.theme-warm-light #trade-modal [id*="picker"] button[aria-pressed="true"],
+body.theme-warm-light #trade-modal [id*="refinement"] button[class*="cyan"],
+body.theme-warm-light #trade-modal [id*="refinement"] button[class*="teal"],
+body.theme-warm-light #trade-modal [id*="refinement"] button[class*="emerald"],
+body.theme-warm-light #trade-modal [id*="confirm"] button[class*="cyan"],
+body.theme-warm-light #trade-modal [id*="confirm"] button[class*="teal"],
+body.theme-warm-light #trade-modal [id*="confirm"] button[class*="emerald"] {
+  background-color: #dbeafe !important;
+  color: #1d4ed8 !important;
+  border-color: #2563eb !important;
+  font-weight: 700 !important;
+}
+/* === ITEM CHECKLIST MODE TERANG (KREM HANGAT + GARIS AMBER) === */
+body.theme-warm-light label:has(input[type="checkbox"]:not(:checked)),
+body.theme-warm-light .checklist-item:has(input[type="checkbox"]:not(:checked)),
+body.theme-warm-light div:has(> input[type="checkbox"]:not(:checked)),
+body.theme-warm-light .bg-rose-950\/50,
+body.theme-warm-light .bg-rose-950\/60 {
+  background-color: #fbf9f4 !important;
+  border: 1px solid rgba(87, 83, 78, 0.26) !important;
+  box-shadow: inset 4px 0 0 #d97706 !important;
+  color: #1f2937 !important;
+}
+
+body.theme-warm-light label:has(input[type="checkbox"]:not(:checked)):hover,
+body.theme-warm-light .checklist-item:has(input[type="checkbox"]:not(:checked)):hover {
+  background-color: #f3efe6 !important;
+}
+
+/* Saat SUDAH dicentang */
+body.theme-warm-light label:has(input[type="checkbox"]:checked),
+body.theme-warm-light .checklist-item:has(input[type="checkbox"]:checked),
+body.theme-warm-light div:has(> input[type="checkbox"]:checked) {
+  background-color: #e6f4ea !important;
+  border: 1px solid #34a853 !important;
+  box-shadow: inset 4px 0 0 #188038 !important;
+  color: #134e2a !important;
+}
+
+/* Teks judul & keterangan di dalam item checklist */
+body.theme-warm-light label,
+body.theme-warm-light label p,
+body.theme-warm-light label span,
+body.theme-warm-light .checklist-item,
+body.theme-warm-light .checklist-item p,
+body.theme-warm-light .checklist-item span {
+  color: #1f2937 !important;
+}
+/* === PERBAIKAN KONTRAS LENCANA SESI & PIL R-MULTIPLE DI RIWAYAT (MODE TERANG) === */
+
+/* 1. Lencana Sesi (London, New York, Asia, dll) */
+body.theme-warm-light #trades-table-body span[class*="text-cyan-300"],
+body.theme-warm-light .text-cyan-300\/95 {
+  background-color: #dbeafe !important;
+  color: #1e40af !important;
+  border-color: #93c5fd !important;
+  font-weight: 700 !important;
+}
+
+/* 2. Pil R-Multiple Positif (+R) */
+body.theme-warm-light #trades-table-body span[class*="text-emerald-300"],
+body.theme-warm-light .text-emerald-300\/90 {
+  background-color: #dcfce7 !important;
+  color: #14532d !important;
+  border: 1px solid #86efac !important;
+  font-weight: 700 !important;
+}
+
+/* 3. Pil R-Multiple Negatif (-R) */
+body.theme-warm-light #trades-table-body span[class*="text-rose-300"],
+body.theme-warm-light .text-rose-300\/90 {
+  background-color: #fee2e2 !important;
+  color: #881337 !important;
+  border: 1px solid #fca5a5 !important;
+  font-weight: 700 !important;
+}
+
+/* 4. Angka Utama P/L ($+) dan ($-) di Kolom Hasil */
+body.theme-warm-light #trades-table-body span[class*="text-emerald-400"] {
+  color: #15803d !important;
+}
+body.theme-warm-light #trades-table-body span[class*="text-rose-400"] {
+  color: #be123c !important;
+}
+/* === RAPPIKAN DAFTAR ITEM CHECKLIST DI MODAL EDIT TRADE === */
+body.theme-warm-light #f-checklist-items-list > div > div {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 0 !important;
+}
+
+/* Warna teks item yang dicentang (✓) di mode terang */
+body.theme-warm-light #f-checklist-items-list div[class*="text-emerald-300"] {
+  color: #15803d !important;
+  font-weight: 500 !important;
+}
+
+/* Warna teks item yang TIDAK dicentang (✕) di mode terang */
+body.theme-warm-light #f-checklist-items-list div[class*="text-rose-300"] {
+  color: #b91c1c !important;
+  font-weight: 600 !important;
+}
