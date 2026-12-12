@@ -3870,64 +3870,64 @@ function loadDemoSampleTrades() {
 // ==================== KATALOG STRATEGI & FALLBACK SVG ====================
 const STRATEGY_FRAMEWORK_CATALOG = [
   {
-    method: 'SMC-ICT Tren Lemah (Utama)',
-    refinements: ['OB + FVG selaras HTF', 'OB', 'FVG'],
-    confirmations: ['MSS atas/bawah + Impuls ber-FVG', 'CHoCH / MSS di Lower Timeframe (LTF)', 'CISD']
+    method: 'SMC Weak Trend',
+    refinements: ['OB + FVG (HTF)', 'OB', 'FVG'],
+    confirmations: ['MSS + Impuls FVG', 'CHoCH / MSS (LTF)', 'CISD']
   },
   {
-    method: 'SMC Continuation M5',
+    method: 'SMC M5 Cont',
     refinements: ['FVG', 'Breaker', 'OB'],
-    confirmations: ['Struktur sederhana M5 + MSS LTF', 'CHoCH / MSS di Lower Timeframe (LTF)', 'CISD']
+    confirmations: ['Struktur M5 + MSS', 'CHoCH / MSS (LTF)', 'CISD']
   },
   {
-    method: 'Re-entry Trend',
-    refinements: ['OB / FVG', 'Flip Zone (RBS/SBR)', 'Area Retest / Inducement'],
-    confirmations: ['CISD', 'CHoCH / MSS di Lower Timeframe (LTF)', 'Wick Rejection kuat', 'Tanpa Konfirmasi']
+    method: 'Trend Re-entry',
+    refinements: ['OB / FVG', 'Flip (RBS/SBR)', 'Retest / Inducement'],
+    confirmations: ['CISD', 'CHoCH / MSS (LTF)', 'Wick Rejection', 'No Confirmation']
   },
   {
-    method: 'Fibonacci / Wave Pullback',
-    refinements: ['Golden Pocket (0.618–0.65)', 'OTE', 'Akhir Wave 2 atau Wave 4'],
-    confirmations: ['Reaksi level Fibo + MSS / Engulfing LTF', 'Awal impulsif Wave 3 atau Wave 5']
+    method: 'Fibo / Wave',
+    refinements: ['Golden Pocket (0.618–0.65)', 'OTE', 'End Wave 2 / 4'],
+    confirmations: ['Fibo + MSS / Engulfing', 'Impuls Wave 3 / 5']
   },
   {
-    method: 'Trendline Continuation',
-    refinements: ['Sentuhan ke-3 / Retest garis tren'],
-    confirmations: ['Bounce candle (Pin Bar/Engulfing)', 'Close menembus garis']
+    method: 'Trendline',
+    refinements: ['3rd Touch / Retest'],
+    confirmations: ['Bounce (Pin Bar/Engulfing)', 'Close Breakout']
   },
   {
-    method: 'Liquidity Sweep Reversal',
+    method: 'Liq Sweep',
     refinements: ['EQH / EQL', 'BSL / SSL'],
-    confirmations: ['Wick Rejection kuat', 'Candle Close kembali ke dalam range', 'MSS LTF']
+    confirmations: ['Wick Rejection', 'Close Inside Range', 'MSS (LTF)']
   },
   {
-    method: 'Fakeout / Trap Reclaim',
-    refinements: ['Batas luar range / SNR'],
-    confirmations: ['Trap candle diikuti candle impulsif berlawanan arah (Reclaim)']
+    method: 'Fakeout Reclaim',
+    refinements: ['Outer Range / SNR'],
+    confirmations: ['Trap + Impulsive Reclaim']
   },
   {
-    method: 'Supply & Demand Fresh Zone',
+    method: 'SnD Fresh',
     refinements: ['Fresh Zone', 'Decisional / Origin'],
-    confirmations: ['Engulfing di dalam zona', 'Break struktur minor LTF']
+    confirmations: ['Engulfing in Zone', 'Minor Break (LTF)']
   },
   {
-    method: 'SNR Flip Zone (RBS / SBR)',
-    refinements: ['Flip Zone (RBS/SBR)', 'Major Level'],
-    confirmations: ['Wick Rejection', 'Bullish/Bearish Engulfing', 'Pin Bar']
+    method: 'SNR Flip',
+    refinements: ['Flip (RBS/SBR)', 'Major Level'],
+    confirmations: ['Wick Rejection', 'Engulfing', 'Pin Bar']
   },
   {
-    method: 'Breakout & Retest Struktur',
-    refinements: ['Area bekas batas struktur (Retest)'],
-    confirmations: ['Rejection candle saat retest', 'Kelanjutan arah breakout']
+    method: 'Break & Retest',
+    refinements: ['Structure Retest'],
+    confirmations: ['Retest Rejection', 'Breakout Continuation']
   },
   {
-    method: 'Chart Pattern Breakout',
-    refinements: ['Neckline', 'Garis batas pola'],
-    confirmations: ['Candle Close menembus Neckline + Retest']
+    method: 'Chart Pattern',
+    refinements: ['Neckline', 'Pattern Border'],
+    confirmations: ['Close Break + Retest']
   },
   {
-    method: 'Price Action / Candle Rejection',
-    refinements: ['Area SNR / SND / OB'],
-    confirmations: ['Candle berikutnya menembus High/Low pola candle konfirmasi']
+    method: 'PA Rejection',
+    refinements: ['SNR / SND / OB'],
+    confirmations: ['Break High/Low Confirm Candle']
   }
 ];
 
