@@ -456,6 +456,33 @@ function computeTradePlannedRR(trade) {
     : 0;
 }
 
+function getTradeOneRDollars(trade) {
+  const meta = parseTradeMeta(trade);
+  if (Number(meta.riskUsd) > 0) return Number(meta.riskUsd);
+
+  const pnl = Number(trade.pnl) || 0;
+  const rVal = computeTradeRMultiple(trade);
+  if (Number.isFinite(rVal) && Math.abs(rVal) >= 0.05 && Math.abs(pnl) > 0) {
+    const est = Math.abs(pnl / rVal);
+    if (est > 0) return est;
+  }
+
+  return Math.max(10, startingBalance * 0.01);
+}
+
+function classifyTradeOutcome(trade, bepRatio = 0.1) {
+  const pnl = Number(trade.pnl) || 0;
+  const oneR = getTradeOneRDollars(trade);
+  const band = oneR * bepRatio;
+
+  if (Math.abs(pnl) <= band) {
+    return { outcome: 'BEP', pointDelta: 0, oneR, band };
+  }
+  if (pnl > band) {
+    return { outcome: 'WIN', pointDelta: 1, oneR, band };
+  }
+  return { outcome: 'LOSS', pointDelta: -1, oneR, band };
+}
 function getTradeDurationMinutes(trade) {
   const openTs = new Date(trade[OPEN_TIME_FIELD] || trade.opened_at || 0).getTime();
   const closeTs = new Date(trade.closed_at || 0).getTime();
@@ -2026,23 +2053,32 @@ function renderDashboard(trades) {
   let curL = 0;
   let discSum = 0;
 
+let beCount = 0;
+
   sortedAsc.forEach((t, idx) => {
     const p = Number(t.pnl) || 0;
+    const cls = classifyTradeOutcome(t, 0.1);
     netPnl += p;
     rSum += computeTradeRMultiple(t);
 
-    if (p > 0) {
+    if (cls.outcome === 'WIN') {
       winCount++;
-      grossProfit += p;
+      if (p > 0) grossProfit += p;
       curW++;
       curL = 0;
       if (curW > maxWinStreak) maxWinStreak = curW;
-    } else if (p < 0) {
+    } else if (cls.outcome === 'LOSS') {
       lossCount++;
-      grossLoss += Math.abs(p);
+      if (p < 0) grossLoss += Math.abs(p);
       curL++;
       curW = 0;
       if (curL > maxLossStreak) maxLossStreak = curL;
+    } else {
+      beCount++;
+      if (p > 0) grossProfit += p;
+      else if (p < 0) grossLoss += Math.abs(p);
+      curW = 0;
+      curL = 0;
     }
 
     bal += p;
@@ -2055,7 +2091,8 @@ function renderDashboard(trades) {
     discSum += Number(parseTradeMeta(t).discipline) || 4;
   });
 
-  const winRate = total > 0 ? (winCount / total) * 100 : 0;
+  const wlDenom = winCount + lossCount;
+  const winRate = wlDenom > 0 ? (winCount / wlDenom) * 100 : 0;
   const pf = grossLoss > 0 ? grossProfit / grossLoss : (grossProfit > 0 ? 9.99 : 0);
   const expectancy = total > 0 ? netPnl / total : 0;
   const avgWin = winCount > 0 ? grossProfit / winCount : 0;
@@ -2454,7 +2491,8 @@ function renderBreakdownRows(tbodyId, rowsMap, mode = 'avgR') {
   }
 
   tbody.innerHTML = entries.map(([label, st]) => {
-    const wr = st.count > 0 ? (st.wins / st.count) * 100 : 0;
+    const wl = (st.wins || 0) + (st.losses || 0);
+    const wr = wl > 0 ? (st.wins / wl) * 100 : (st.count > 0 ? (st.wins / st.count) * 100 : 0);
     const avgR = st.count > 0 ? st.rSum / st.count : 0;
     const thirdCol = mode === 'exp'
       ? formatMoney(st.count > 0 ? st.pnl / st.count : 0)
@@ -2602,13 +2640,59 @@ function renderChecklistAnalyticsTables(trades) {
   }
 }
 
+function renderMultiMethodPointsSection(trades) {
+  const tbody = $('breakdown-multi-method-points-body');
+  const map = new Map();
+
+  (Array.isArray(trades) ? trades : []).forEach((t) => {
+    const methods = [...new Set(splitTagList(t.setup_tag))];
+    if (!methods.length) return;
+
+    const cls = classifyTradeOutcome(t, 0.1);
+    methods.forEach((m) => {
+      const cur = map.get(m) || { method: m, trades: 0, wins: 0, losses: 0, bep: 0, points: 0 };
+      cur.trades++;
+      if (cls.outcome === 'WIN') cur.wins++;
+      else if (cls.outcome === 'LOSS') cur.losses++;
+      else cur.bep++;
+      cur.points += cls.pointDelta;
+      map.set(m, cur);
+    });
+  });
+
+  if (!tbody) return Array.from(map.values());
+  const rows = Array.from(map.values()).sort((a, b) => b.points - a.points || b.wins - a.wins);
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="py-3 text-center text-slate-400">Belum ada data metode pada sampel</td></tr>';
+    return rows;
+  }
+
+  tbody.innerHTML = rows.map((r) => {
+    const ptCls = r.points > 0 ? 'text-emerald-400 font-extrabold' : (r.points < 0 ? 'text-rose-400 font-extrabold' : 'text-slate-300 font-bold');
+    const denom = r.wins + r.losses;
+    const wr = denom > 0 ? ((r.wins / denom) * 100).toFixed(1) : '0.0';
+    return `
+      <tr>
+        <td class="py-2 font-semibold text-white">${escapeHtml(r.method)}</td>
+        <td class="py-2 text-right num-mono text-slate-300">${r.trades}</td>
+        <td class="py-2 text-right num-mono text-xs"><span class="text-emerald-300">${r.wins}W</span> / <span class="text-slate-300">${r.bep}BE</span> / <span class="text-rose-300">${r.losses}L</span></td>
+        <td class="py-2 text-right num-mono text-cyan-300">${wr}%</td>
+        <td class="py-2 text-right num-mono ${ptCls}">${r.points > 0 ? '+' : ''}${r.points}</td>
+      </tr>
+    `;
+  }).join('');
+
+  return rows;
+}
+
 function renderEdgeLab() {
   const trades = getEdgeLabFilteredTrades();
   lastEdgeLabTradesSnapshot = trades;
   const total = trades.length;
   setText('el-sample-info', `Sampel Analisis: ${total} transaksi`);
 
-  let netPnl = 0, winCount = 0, grossProfit = 0, grossLoss = 0;
+  let netPnl = 0, winCount = 0, lossCount = 0, beCount = 0, grossProfit = 0, grossLoss = 0;
   let discSum = 0, durSum = 0, durCount = 0, onPlanCount = 0;
   let planRSum = 0, planRCount = 0, realRSum = 0;
   let maeSum = 0, mfeSum = 0, maeMfeCount = 0;
@@ -2620,11 +2704,16 @@ function renderEdgeLab() {
     emotion: new Map(), news: new Map()
   };
 
-  const addStat = (mapObj, key, pnl, r) => {
-    const cur = mapObj.get(key) || { count: 0, wins: 0, rSum: 0, pnl: 0, grossProfit: 0, grossLoss: 0 };
+  const addStat = (mapObj, key, pnl, r, outcome) => {
+    const cur = mapObj.get(key) || { count: 0, wins: 0, losses: 0, bep: 0, rSum: 0, pnl: 0, grossProfit: 0, grossLoss: 0 };
     cur.count++;
-    if (pnl > 0) { cur.wins++; cur.grossProfit += pnl; }
-    else if (pnl < 0) { cur.grossLoss += Math.abs(pnl); }
+    if (outcome === 'WIN') cur.wins++;
+    else if (outcome === 'LOSS') cur.losses++;
+    else cur.bep++;
+
+    if (pnl > 0) cur.grossProfit += pnl;
+    else if (pnl < 0) cur.grossLoss += Math.abs(pnl);
+
     cur.rSum += r;
     cur.pnl += pnl;
     mapObj.set(key, cur);
@@ -2638,10 +2727,20 @@ function renderEdgeLab() {
     const meta = parseTradeMeta(t);
     const comp = getTradeRuleCompliance(t);
     const planR = computeTradePlannedRR(t);
+    const cls = classifyTradeOutcome(t, 0.1);
 
     netPnl += pnl;
-    if (pnl > 0) { winCount++; grossProfit += pnl; }
-    else if (pnl < 0) { grossLoss += Math.abs(pnl); }
+    if (cls.outcome === 'WIN') {
+      winCount++;
+      if (pnl > 0) grossProfit += pnl;
+    } else if (cls.outcome === 'LOSS') {
+      lossCount++;
+      if (pnl < 0) grossLoss += Math.abs(pnl);
+    } else {
+      beCount++;
+      if (pnl > 0) grossProfit += pnl;
+      else if (pnl < 0) grossLoss += Math.abs(pnl);
+    }
 
     rArr.push(r);
     realRSum += r;
@@ -2661,26 +2760,27 @@ function renderEdgeLab() {
     const refName = meta.refinement || '-';
     const confName = meta.confirmationType || 'Tanpa Konfirmasi';
 
-    addStat(maps.setup, setupName, pnl, r);
-    addStat(maps.confirm, `${refName} | ${confName}`, pnl, r);
-    addStat(maps.combo, `${setupName}|||${refName}|||${confName}`, pnl, r);
-    addStat(maps.session, t.session_name || 'Unknown', pnl, r);
+    addStat(maps.setup, setupName, pnl, r, cls.outcome);
+    addStat(maps.confirm, `${refName} | ${confName}`, pnl, r, cls.outcome);
+    addStat(maps.combo, `${setupName}|||${refName}|||${confName}`, pnl, r, cls.outcome);
+    addStat(maps.session, t.session_name || 'Unknown', pnl, r, cls.outcome);
 
     const dObj = new Date(t.opened_at || t.closed_at || 0);
-    if (!isNaN(dObj.getTime())) addStat(maps.day, dayLabels[dObj.getDay()], pnl, r);
+    if (!isNaN(dObj.getTime())) addStat(maps.day, dayLabels[dObj.getDay()], pnl, r, cls.outcome);
 
-    addStat(maps.adherence, comp.label, pnl, r);
-    addStat(maps.emotion, t.emotion_tag || 'Netral', pnl, r);
-    addStat(maps.news, meta.newsImpact || 'Normal', pnl, r);
+    addStat(maps.adherence, comp.label, pnl, r, cls.outcome);
+    addStat(maps.emotion, t.emotion_tag || 'Netral', pnl, r, cls.outcome);
+    addStat(maps.news, meta.newsImpact || 'Normal', pnl, r, cls.outcome);
   });
 
   const avgDisc = total > 0 ? discSum / total : 0;
   const adherencePct = total > 0 ? (onPlanCount / total) * 100 : 100;
   const avgRealR = total > 0 ? realRSum / total : 0;
   const avgPlanR = planRCount > 0 ? planRSum / planRCount : 0;
+  const wlTotal = winCount + lossCount;
 
   setText('el-kpi-pnl', `${netPnl >= 0 ? '+' : ''}${formatMoney(netPnl)}`);
-  setText('el-kpi-wr', `${(total > 0 ? (winCount / total) * 100 : 0).toFixed(1)}%`);
+  setText('el-kpi-wr', `${(wlTotal > 0 ? (winCount / wlTotal) * 100 : 0).toFixed(1)}%`);
   setText('el-kpi-pf', (grossLoss > 0 ? grossProfit / grossLoss : (grossProfit > 0 ? 9.99 : 0)).toFixed(2));
   setText('el-kpi-discipline', `${avgDisc.toFixed(1)}/5`);
   setText('el-kpi-duration', formatDurationHuman(durCount > 0 ? Math.round(durSum / durCount) : 0));
@@ -2716,7 +2816,8 @@ function renderEdgeLab() {
       ? '<tr><td colspan="7" class="py-3 text-center text-slate-400">Belum ada data</td></tr>'
       : sortedCombos.map(([key, st]) => {
           const [m, ref, c] = key.split('|||');
-          const wr = st.count > 0 ? (st.wins / st.count) * 100 : 0;
+          const denom = st.wins + st.losses;
+          const wr = denom > 0 ? (st.wins / denom) * 100 : 0;
           const avgR = st.count > 0 ? st.rSum / st.count : 0;
           return `
             <tr>
@@ -2733,6 +2834,9 @@ function renderEdgeLab() {
   }
 
   renderBreakdownRows('breakdown-setup-body', maps.setup, 'avgR');
+  if (typeof renderMultiMethodPointsSection === 'function') {
+    renderMultiMethodPointsSection(trades);
+  }
   renderBreakdownRows('breakdown-confirm-body', maps.confirm, 'avgR');
   renderBreakdownRows('breakdown-session-body', maps.session, 'exp');
   renderBreakdownRows('breakdown-day-body', maps.day, 'pf');
@@ -2767,9 +2871,10 @@ function renderEdgeLabChartsAndRules(trades, rArr, adherencePct, avgDisc) {
   const maxDdUsd = (maxDdPct / 100) * startingBalance;
   setText('el-recovery-val', (maxDdUsd > 0 ? netPnl / maxDdUsd : 0).toFixed(2));
 
-  const wins = sortedAsc.filter((t) => (Number(t.pnl) || 0) > 0);
-  const losses = sortedAsc.filter((t) => (Number(t.pnl) || 0) < 0);
-  const wr = sortedAsc.length > 0 ? wins.length / sortedAsc.length : 0;
+  const wins = sortedAsc.filter((t) => classifyTradeOutcome(t, 0.1).outcome === 'WIN');
+  const losses = sortedAsc.filter((t) => classifyTradeOutcome(t, 0.1).outcome === 'LOSS');
+  const wlCount = wins.length + losses.length;
+  const wr = wlCount > 0 ? wins.length / wlCount : 0;
   const avgW = wins.length > 0 ? wins.reduce((a, t) => a + Number(t.pnl), 0) / wins.length : 0;
   const avgL = losses.length > 0 ? Math.abs(losses.reduce((a, t) => a + Number(t.pnl), 0)) / losses.length : 0;
   const winLossRatio = avgL > 0 ? avgW / avgL : 0;
@@ -2840,7 +2945,6 @@ function renderEdgeLabChartsAndRules(trades, rArr, adherencePct, avgDisc) {
     `).join('');
   }
 }
-
 // ==================== AUTO-MATCHING PRE-ENTRY CHECKLIST ====================
 function getIgnoredTradeIdsSet() {
   try {
@@ -3604,19 +3708,65 @@ function loadDemoSampleTrades() {
 
 // ==================== KATALOG STRATEGI & FALLBACK SVG ====================
 const STRATEGY_FRAMEWORK_CATALOG = [
-  { method: 'SMC', refinements: ['OB', 'Breaker', 'FVG', 'Inducement'], confirmations: ['CHoCH / MSS di Lower Timeframe (LTF)', 'Engulfing'] },
-  { method: 'ICT', refinements: ['FVG', 'IFVG', 'OB', 'Breaker', 'OTE'], confirmations: ['Market Structure Shift (MSS) + Displacement', 'CISD'] },
-  { method: 'Liquidity Sweep', refinements: ['EQH / EQL', 'BSL / SSL'], confirmations: ['Wick Rejection kuat', 'Candle Close kembali ke dalam range', 'MSS LTF'] },
-  { method: 'Supply & Demand', refinements: ['Fresh Zone', 'Decisional / Origin'], confirmations: ['Engulfing di dalam zona', 'Break struktur minor LTF'] },
-  { method: 'Support & Resistance', refinements: ['Flip Zone (RBS/SBR)', 'Major Level'], confirmations: ['Wick Rejection', 'Bullish/Bearish Engulfing', 'Pin Bar'] },
-  { method: 'Breakout & Retest', refinements: ['Area bekas batas struktur (Retest)'], confirmations: ['Rejection candle saat retest', 'Kelanjutan arah breakout'] },
-  { method: 'Fakeout', refinements: ['Batas luar range / SNR'], confirmations: ['Trap candle diikuti candle impulsif berlawanan arah (Reclaim)'] },
-  { method: 'Chart Pattern', refinements: ['Neckline', 'Garis batas pola'], confirmations: ['Candle Close menembus Neckline + Retest'] },
-  { method: 'Candlestick Pattern', refinements: ['Area SNR / SND / OB'], confirmations: ['Candle berikutnya menembus High/Low pola candle konfirmasi'] },
-  { method: 'Trendline', refinements: ['Titik sentuhan ke-3 atau area Retest'], confirmations: ['Bounce candle (Pin Bar/Engulfing)', 'Close menembus garis'] },
-  { method: 'Fibonacci', refinements: ['Golden Pocket (0.618–0.65)', 'OTE'], confirmations: ['Reaksi penolakan di level Fibo + MSS / Engulfing LTF'] },
-  { method: 'Elliott Wave', refinements: ['Akhir Wave 2 atau Wave 4'], confirmations: ['Awal impulsif Wave 3 atau Wave 5 (menembus sub-struktur koreksi)'] },
-  { method: 'Re-entry', refinements: ['OB / FVG', 'Flip Zone (RBS/SBR)', 'Area Retest / Inducement'], confirmations: ['CHoCH / MSS di Lower Timeframe (LTF)', 'CISD', 'Wick Rejection kuat', 'Tanpa Konfirmasi']
+  {
+    method: 'SMC-ICT Tren Lemah (Utama)',
+    refinements: ['OB + FVG selaras HTF', 'OB', 'FVG'],
+    confirmations: ['MSS atas/bawah + Impuls ber-FVG', 'CHoCH / MSS di Lower Timeframe (LTF)', 'CISD']
+  },
+  {
+    method: 'SMC Continuation M5',
+    refinements: ['FVG', 'Breaker', 'OB'],
+    confirmations: ['Struktur sederhana M5 + MSS LTF', 'CHoCH / MSS di Lower Timeframe (LTF)', 'CISD']
+  },
+  {
+    method: 'Re-entry Trend',
+    refinements: ['OB / FVG', 'Flip Zone (RBS/SBR)', 'Area Retest / Inducement'],
+    confirmations: ['CISD', 'CHoCH / MSS di Lower Timeframe (LTF)', 'Wick Rejection kuat', 'Tanpa Konfirmasi']
+  },
+  {
+    method: 'Fibonacci / Wave Pullback',
+    refinements: ['Golden Pocket (0.618–0.65)', 'OTE', 'Akhir Wave 2 atau Wave 4'],
+    confirmations: ['Reaksi level Fibo + MSS / Engulfing LTF', 'Awal impulsif Wave 3 atau Wave 5']
+  },
+  {
+    method: 'Trendline Continuation',
+    refinements: ['Sentuhan ke-3 / Retest garis tren'],
+    confirmations: ['Bounce candle (Pin Bar/Engulfing)', 'Close menembus garis']
+  },
+  {
+    method: 'Liquidity Sweep Reversal',
+    refinements: ['EQH / EQL', 'BSL / SSL'],
+    confirmations: ['Wick Rejection kuat', 'Candle Close kembali ke dalam range', 'MSS LTF']
+  },
+  {
+    method: 'Fakeout / Trap Reclaim',
+    refinements: ['Batas luar range / SNR'],
+    confirmations: ['Trap candle diikuti candle impulsif berlawanan arah (Reclaim)']
+  },
+  {
+    method: 'Supply & Demand Fresh Zone',
+    refinements: ['Fresh Zone', 'Decisional / Origin'],
+    confirmations: ['Engulfing di dalam zona', 'Break struktur minor LTF']
+  },
+  {
+    method: 'SNR Flip Zone (RBS / SBR)',
+    refinements: ['Flip Zone (RBS/SBR)', 'Major Level'],
+    confirmations: ['Wick Rejection', 'Bullish/Bearish Engulfing', 'Pin Bar']
+  },
+  {
+    method: 'Breakout & Retest Struktur',
+    refinements: ['Area bekas batas struktur (Retest)'],
+    confirmations: ['Rejection candle saat retest', 'Kelanjutan arah breakout']
+  },
+  {
+    method: 'Chart Pattern Breakout',
+    refinements: ['Neckline', 'Garis batas pola'],
+    confirmations: ['Candle Close menembus Neckline + Retest']
+  },
+  {
+    method: 'Price Action / Candle Rejection',
+    refinements: ['Area SNR / SND / OB'],
+    confirmations: ['Candle berikutnya menembus High/Low pola candle konfirmasi']
   }
 ];
 
