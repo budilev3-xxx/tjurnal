@@ -424,7 +424,7 @@ function parseTradeMeta(trade) {
     confirmationType: confType,
     hasConfirmation: parsedObj.hasConfirmation !== undefined
       ? Boolean(parsedObj.hasConfirmation)
-      : String(confType).toLowerCase() !== 'tanpa konfirmasi'
+      : !['tanpa konfirmasi', 'no confirmation'].includes(String(confType).trim().toLowerCase())
   };
 
   Object.defineProperty(trade, '__cachedMeta', { value: result, writable: true, configurable: true });
@@ -533,7 +533,7 @@ function onSetupTagChanged(syncDefaults = false) {
       refInput.value = validRefs.length > 0 ? validRefs.join(', ') : (allowedRefs[0] || '');
 
       const curConfs = splitTagList(confInput.value);
-      if (!curConfs.some((c) => c.toLowerCase() === 'tanpa konfirmasi')) {
+      if (!curConfs.some((c) => ['tanpa konfirmasi', 'no confirmation'].includes(c.toLowerCase()))) {
         const validConfs = curConfs.filter((c) =>
           allowedConfs.some((a) => a.toLowerCase() === c.toLowerCase())
         );
@@ -635,7 +635,7 @@ function renderSetupRefinementConfirmPickers() {
       'f-confirm-unified',
       selectedConfsLower,
       'px-2 py-1 rounded-lg text-[11px] font-bold bg-teal-500/25 text-emerald-200 border border-teal-400/60 transition',
-      ['Tanpa Konfirmasi']
+      ['Tanpa Konfirmasi', 'No Confirmation']
     );
   }
 
@@ -1271,12 +1271,86 @@ const snapToNearestCandleTime = (targetTs) => {
   container.addEventListener('wheel', schedulePinSync, { passive: true });
   container.addEventListener('dblclick', schedulePinSync, { passive: true });
 
+  const oscTooltip = document.createElement('div');
+  oscTooltip.style.cssText = `
+    position: absolute;
+    display: none;
+    pointer-events: none;
+    z-index: 25;
+    padding: 4px 7px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.35;
+    white-space: nowrap;
+    background: ${visualTheme === 'warm-light' ? 'rgba(251, 249, 244, 0.94)' : 'rgba(15, 23, 42, 0.90)'};
+    color: ${pal.chartText};
+    border: 1px solid ${pal.grid};
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  `;
+  overlayLayer.appendChild(oscTooltip);
+
+  const onCrosshairMoveOsc = (param) => {
+    if (!param || !param.time || !param.point || param.point.x < 0 || param.point.y < 0) {
+      oscTooltip.style.display = 'none';
+      return;
+    }
+
+    const rsiPoint = rsiSeries ? param.seriesData.get(rsiSeries) : null;
+    const kPoint = kSeries ? param.seriesData.get(kSeries) : null;
+    const dPoint = dSeries ? param.seriesData.get(dSeries) : null;
+
+    const lines = [];
+    if (rsiPoint && Number.isFinite(rsiPoint.value)) {
+      lines.push(`<span style="color:${pal.rsiColor};font-weight:700">RSI: ${rsiPoint.value.toFixed(1)}</span>`);
+    }
+    if (kPoint && Number.isFinite(kPoint.value)) {
+      const dTxt = (dPoint && Number.isFinite(dPoint.value))
+        ? ` / <span style="color:${pal.stochDColor}">${dPoint.value.toFixed(1)}</span>`
+        : '';
+      lines.push(`<span style="color:${pal.stochKColor};font-weight:700">Stoch: ${kPoint.value.toFixed(1)}</span>${dTxt}`);
+    }
+
+    if (!lines.length) {
+      oscTooltip.style.display = 'none';
+      return;
+    }
+
+    oscTooltip.innerHTML = lines.join('<br>');
+    oscTooltip.style.display = 'block';
+
+    const cw = container.clientWidth || 520;
+    const ch = container.clientHeight || 360;
+    const tw = oscTooltip.offsetWidth || 96;
+    const th = oscTooltip.offsetHeight || 30;
+
+    const leftPos = (param.point.x + 12 + tw > cw - 55)
+      ? Math.max(6, param.point.x - tw - 10)
+      : (param.point.x + 10);
+
+    const targetY = (rsiSeries && rsiPoint)
+      ? rsiSeries.priceToCoordinate(rsiPoint.value)
+      : (kSeries && kPoint ? kSeries.priceToCoordinate(kPoint.value) : null);
+
+    const topPos = (targetY !== null && Number.isFinite(targetY))
+      ? Math.max(Math.round(ch * 0.70), Math.min(ch - th - 6, Math.round(targetY - 14)))
+      : Math.round(ch * 0.78);
+
+    oscTooltip.style.left = `${leftPos}px`;
+    oscTooltip.style.top = `${topPos}px`;
+  };
+
+  if (rsiSeries || kSeries) {
+    chart.subscribeCrosshairMove(onCrosshairMoveOsc);
+  }
+
   container.__pinCleanupListeners = () => {
     container.removeEventListener('pointerdown', onPointerDown);
     container.removeEventListener('wheel', schedulePinSync);
     container.removeEventListener('dblclick', schedulePinSync);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
+    try { chart.unsubscribeCrosshairMove(onCrosshairMoveOsc); } catch (e) {}
   };
 
   const ro = new ResizeObserver(() => {
@@ -1728,7 +1802,7 @@ async function saveTradeForm(ev) {
     mfeR: $('f-mfe-r').value !== '' ? Number($('f-mfe-r').value) : null,
     refinement: $('f-refinement').value.trim(),
     confirmationType: confVal || 'Tanpa Konfirmasi',
-    hasConfirmation: Boolean(confVal) && confVal.toLowerCase() !== 'tanpa konfirmasi',
+    hasConfirmation: Boolean(confVal) && !['tanpa konfirmasi', 'no confirmation'].includes(confVal.toLowerCase()),
     manualEditCount: (Number(prevMeta.manualEditCount) || 0) + 1
   };
 
@@ -2499,7 +2573,7 @@ const slice = filtered.slice(0, historyVisibleLimit);
     if (refTags.length) detailParts.push(`<span class="text-[11px] font-semibold text-cyan-300">${escapeHtml(refTags.join(', '))}</span>`);
     if (confTags.length) {
       detailParts.push(confTags.map((tag) => {
-        const cls = tag.toLowerCase() === 'tanpa konfirmasi' ? 'text-slate-400 italic' : 'text-amber-300 font-medium';
+        const cls = ['tanpa konfirmasi', 'no confirmation'].includes(tag.toLowerCase()) ? 'text-slate-400 italic' : 'text-amber-300 font-medium';
         return `<span class="text-[11px] ${cls}">${escapeHtml(tag)}</span>`;
       }).join('<span class="text-slate-600 mx-1">,</span>'));
     }
