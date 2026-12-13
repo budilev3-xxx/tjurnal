@@ -74,12 +74,12 @@ function normalizeBrokerSymbol(sym) {
 const STRATEGY_FRAMEWORK_CATALOG = [
   {
     method: 'SMC Weak Trend',
-    refinements: ['OB + FVG (HTF)', 'OB', 'FVG', 'BOS LTF', 'Fakeout'],
+    refinements: ['OB + FVG (HTF)', 'OB', 'FVG', 'BOS LTF', 'Grab Liquidity'],
     confirmations: ['MSS + Impuls FVG', 'CHoCH / MSS (LTF)', 'CISD']
   },
   {
     method: 'SMC M5 Cont',
-    refinements: ['FVG', 'Breaker', 'OB', 'BOS LTF', 'Fakeout'],
+    refinements: ['FVG', 'Breaker', 'OB', 'BOS LTF', 'Grab Liquidity'],
     confirmations: ['Struktur M5 + MSS', 'CHoCH / MSS (LTF)', 'BOS LTF', 'CISD']
   },
   {
