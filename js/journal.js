@@ -1728,6 +1728,29 @@ function openTradeModal(tradeId = null) {
       }
       el.value = targetVal || fallback || '';
     };
+    const applyChecklistMetaPrefill = (trObj) => {
+      const matchedChk = findMatchingChecklistRecordForTrade(trObj);
+      const cMeta = (matchedChk && matchedChk.meta && typeof matchedChk.meta === 'object') ? matchedChk.meta : null;
+      if (!cMeta) return;
+      const canPrefill = isFirstManualEditOfMt5 || !(Number(meta.manualEditCount) > 0);
+      if (!canPrefill) return;
+
+      if (cMeta.session_name && (!$('f-session').value || isFirstManualEditOfMt5)) setSelectSafe('f-session', cMeta.session_name, existing.session_name || 'London');
+      if (cMeta.emotion_tag) setSelectSafe('f-emotion', cMeta.emotion_tag, existing.emotion_tag || 'Tenang & Disiplin');
+      if (cMeta.trendAlign) $('f-trend').value = cMeta.trendAlign;
+      if (cMeta.newsImpact) $('f-news-impact').value = cMeta.newsImpact;
+      if (cMeta.planned_sl > 0 && !(Number($('f-sl').value) > 0)) $('f-sl').value = cMeta.planned_sl;
+      if (cMeta.planned_tp > 0 && !(Number($('f-tp').value) > 0)) $('f-tp').value = cMeta.planned_tp;
+      if (cMeta.setup_tag && !$('f-setup').value.trim()) $('f-setup').value = cMeta.setup_tag;
+      if (cMeta.refinement && !$('f-refinement').value.trim()) $('f-refinement').value = cMeta.refinement;
+      if (cMeta.confirmationType && !$('f-confirm-unified').value.trim()) $('f-confirm-unified').value = cMeta.confirmationType;
+      const curNotes = $('f-notes').value.trim();
+      if (cMeta.entry_reason && (!curNotes || /^Auto-Synced MT5/i.test(curNotes))) {
+        $('f-notes').value = cMeta.entry_reason;
+      }
+      renderSetupRefinementConfirmPickers();
+    };
+
     setSelectSafe('f-session', existing.session_name, 'London');
     $('f-discipline').value = String(meta.discipline || 4);
     setSelectSafe('f-emotion', existing.emotion_tag, 'Tenang & Disiplin');
@@ -1742,9 +1765,11 @@ function openTradeModal(tradeId = null) {
     $('f-notes').value = meta.text || '';
     if ($('f-evaluation')) $('f-evaluation').value = meta.evaluation || '';
 
+    applyChecklistMetaPrefill(existing);
     renderChecklistPanelInTradeModal(existing);
     refreshSingleTradeChecklistFromCloud(existing).then((updatedTrade) => {
       if (!$('trade-modal')?.classList.contains('hidden') && String($('f-id')?.value) === String(updatedTrade[TRADE_ID_FIELD])) {
+        applyChecklistMetaPrefill(updatedTrade);
         renderChecklistPanelInTradeModal(updatedTrade);
         if (!$('view-journal')?.classList.contains('hidden')) renderHistoryTable();
       }
@@ -4090,13 +4115,13 @@ function loadDemoSampleTrades() {
 const STRATEGY_FRAMEWORK_CATALOG = [
   {
     method: 'SMC Weak Trend',
-    refinements: ['OB + FVG (HTF)', 'OB', 'FVG', 'Fakeout'],
-    confirmations: ['MSS + Impuls FVG', 'CHoCH / MSS (LTF)', 'BOS LTF', 'CISD', 'Fakeout']
+    refinements: ['OB + FVG (HTF)', 'OB', 'FVG', 'BOS LTF', 'Grab Liquidity'],
+    confirmations: ['MSS + Impuls FVG', 'CHoCH / MSS (LTF)', 'CISD']
   },
   {
     method: 'SMC M5 Cont',
-    refinements: ['FVG', 'Breaker', 'OB', 'Fakeout'],
-    confirmations: ['Struktur M5 + MSS', 'CHoCH / MSS (LTF)', 'BOS LTF', 'CISD', 'Fakeout']
+    refinements: ['FVG', 'Breaker', 'OB', 'BOS LTF', 'Grab Liquidity'],
+    confirmations: ['Struktur M5 + MSS', 'CHoCH / MSS (LTF)', 'BOS LTF', 'CISD']
   },
   {
     method: 'Trend Re-entry',

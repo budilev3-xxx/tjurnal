@@ -1,144 +1,209 @@
+/* ==================== MIDNIGHT OBSIDIAN-INDIGO & CYAN (DARK DEFAULT) ==================== */
 body {
-  background-color: #12161f;
+  background:
+    radial-gradient(900px 420px at 12% -6%, rgba(56, 189, 248, 0.14), transparent 65%),
+    radial-gradient(820px 380px at 88% 4%, rgba(99, 102, 241, 0.15), transparent 65%),
+    linear-gradient(180deg, #090d16 0%, #0b1120 45%, #090d16 100%);
+  background-color: #090d16;
   color: #e2e8f0;
   font-family: 'Inter', system-ui, sans-serif;
 }
+
+header {
+  background-color: rgba(11, 17, 32, 0.9);
+  border-color: rgba(30, 41, 59, 0.85);
+}
+
 .glass-card {
-  background: linear-gradient(165deg, #1b212d, #161b25);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  box-shadow: 0 6px 24px rgba(8, 11, 18, 0.32);
+  background: linear-gradient(180deg, rgba(16, 23, 41, 0.88) 0%, rgba(12, 18, 34, 0.88) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 14px 36px -18px rgba(2, 6, 23, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(14px);
 }
+
 .glass-sub {
-  background: rgba(15, 20, 30, 0.65);
-  border: 1px solid rgba(148, 163, 184, 0.12);
+  background: rgba(11, 16, 30, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.14);
 }
+
 .num-mono {
   font-family: 'JetBrains Mono', monospace;
   font-variant-numeric: tabular-nums;
 }
+
 .pill-btn.active {
-  background-color: rgba(20, 184, 166, 0.18);
-  border-color: rgba(45, 212, 191, 0.45);
-  color: #5eead4;
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #e0f2fe;
 }
+
 .side-choice-btn.active-auto {
-  background-color: rgba(148, 163, 184, 0.22);
-  border-color: rgba(148, 163, 184, 0.55);
-  color: #ffffff;
+  background-color: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
 }
+
 .side-choice-btn.active-buy {
   background-color: rgba(16, 185, 129, 0.2);
-  border-color: rgba(52, 211, 153, 0.55);
+  border-color: rgba(16, 185, 129, 0.6);
   color: #6ee7b7;
 }
+
 .side-choice-btn.active-sell {
   background-color: rgba(244, 63, 94, 0.2);
-  border-color: rgba(251, 113, 133, 0.55);
+  border-color: rgba(244, 63, 94, 0.6);
   color: #fda4af;
 }
 
 /* ==================== WARM ALABASTER LIGHT MODE ==================== */
 body.theme-warm-light {
+  background: #e7e3da !important;
   background-color: #e7e3da !important;
-  color: #252930 !important;
+  color: #1f242c !important;
 }
+
 body.theme-warm-light header {
-  background-color: rgba(235, 231, 222, 0.96) !important;
-  border-color: rgba(87, 83, 78, 0.22) !important;
+  background-color: rgba(242, 238, 230, 0.96) !important;
+  border-color: rgba(87, 83, 78, 0.24) !important;
 }
+
 body.theme-warm-light .glass-card {
   background: #f5f2ea !important;
-  border: 1px solid rgba(87, 83, 78, 0.22) !important;
-  box-shadow: 0 2px 10px rgba(45, 49, 56, 0.06) !important;
+  border: 1px solid rgba(87, 83, 78, 0.24) !important;
+  box-shadow: 0 4px 16px rgba(45, 49, 56, 0.08) !important;
+  backdrop-filter: none !important;
 }
+
 body.theme-warm-light .glass-sub {
   background: #ebe6db !important;
   border: 1px solid rgba(87, 83, 78, 0.22) !important;
 }
+
 body.theme-warm-light .text-white,
 body.theme-warm-light .text-slate-200,
 body.theme-warm-light .text-slate-300 {
-  color: #252930 !important;
+  color: #1f242c !important;
 }
+
 body.theme-warm-light .text-slate-400,
 body.theme-warm-light .text-slate-500 {
-  color: #525863 !important;
+  color: #474d57 !important;
 }
-body.theme-warm-light .bg-slate-800,
-body.theme-warm-light .bg-slate-800\/80,
-body.theme-warm-light .bg-slate-800\/90,
-body.theme-warm-light .bg-slate-900,
-body.theme-warm-light .bg-slate-900\/70,
-body.theme-warm-light .bg-slate-900\/75,
-body.theme-warm-light .bg-slate-900\/85,
-body.theme-warm-light .bg-slate-900\/90 {
+
+body.theme-warm-light [class*="bg-slate-800"],
+body.theme-warm-light [class*="bg-slate-900"],
+body.theme-warm-light [class*="bg-slate-950"] {
   background-color: #e6e0d4 !important;
-  border-color: rgba(87, 83, 78, 0.24) !important;
-  color: #252930 !important;
-}
-body.theme-warm-light input,
-body.theme-warm-light select {
-  background-color: #fbf9f4 !important;
   border-color: rgba(87, 83, 78, 0.28) !important;
-  color: #252930 !important;
+  color: #1f242c !important;
 }
+
+body.theme-warm-light input,
+body.theme-warm-light select,
+body.theme-warm-light textarea {
+  background-color: #fbf9f4 !important;
+  border-color: rgba(87, 83, 78, 0.32) !important;
+  color: #1f242c !important;
+}
+
+body.theme-warm-light input::placeholder,
+body.theme-warm-light textarea::placeholder {
+  color: #78716c !important;
+}
+
 body.theme-warm-light .text-emerald-400,
 body.theme-warm-light .text-emerald-300 {
-  color: #1f634b !important;
+  color: #166534 !important;
 }
-body.theme-warm-light .text-amber-300 {
-  color: #8c5a10 !important;
+
+body.theme-warm-light .text-amber-200,
+body.theme-warm-light .text-amber-300,
+body.theme-warm-light .text-amber-400 {
+  color: #92400e !important;
 }
+
 body.theme-warm-light .text-cyan-300,
+body.theme-warm-light .text-cyan-400,
 body.theme-warm-light .text-sky-300 {
-  color: #245f8a !important;
+  color: #0e7490 !important;
 }
-body.theme-warm-light .text-rose-300 {
-  color: #9e3545 !important;
+
+body.theme-warm-light .text-indigo-300 {
+  color: #4338ca !important;
 }
+
+body.theme-warm-light .text-violet-400 {
+  color: #6d28d9 !important;
+}
+
+body.theme-warm-light .text-rose-200,
+body.theme-warm-light .text-rose-300,
+body.theme-warm-light .text-rose-400 {
+  color: #9f1239 !important;
+}
+
+body.theme-warm-light [class*="bg-rose-950"] {
+  background-color: #fff1f2 !important;
+  border-color: #fda4af !important;
+}
+
+body.theme-warm-light [class*="bg-amber-950"] {
+  background-color: #fffbeb !important;
+  border-color: #fcd34d !important;
+}
+
 body.theme-warm-light .pill-btn.active {
-  background-color: rgba(31, 99, 75, 0.16) !important;
-  border-color: rgba(31, 99, 75, 0.42) !important;
-  color: #1f634b !important;
+  background-color: rgba(14, 116, 144, 0.14) !important;
+  border-color: rgba(14, 116, 144, 0.45) !important;
+  color: #0e7490 !important;
 }
+
 body.theme-warm-light .side-choice-btn.active-auto {
-  background-color: rgba(82, 88, 99, 0.16) !important;
-  border-color: rgba(82, 88, 99, 0.45) !important;
-  color: #252930 !important;
+  background-color: rgba(71, 77, 87, 0.16) !important;
+  border-color: rgba(71, 77, 87, 0.48) !important;
+  color: #1f242c !important;
 }
+
 body.theme-warm-light .side-choice-btn.active-buy {
-  background-color: rgba(31, 99, 75, 0.18) !important;
-  border-color: rgba(31, 99, 75, 0.48) !important;
-  color: #1f634b !important;
+  background-color: rgba(22, 101, 52, 0.16) !important;
+  border-color: rgba(22, 101, 52, 0.5) !important;
+  color: #166534 !important;
 }
+
 body.theme-warm-light .side-choice-btn.active-sell {
-  background-color: rgba(158, 53, 69, 0.16) !important;
-  border-color: rgba(158, 53, 69, 0.45) !important;
-  color: #9e3545 !important;
+  background-color: rgba(159, 18, 57, 0.14) !important;
+  border-color: rgba(159, 18, 57, 0.48) !important;
+  color: #9f1239 !important;
 }
-/* Item checklist di mode terang agar kontras & konsisten dengan journal.css */
-body.theme-warm-light #checklistGroupsContainer div:has(> input[type="checkbox"]:not(:checked)) {
+
+/* Item checklist di mode terang (kompatibel dengan custom checkbox badge) */
+body.theme-warm-light #checklistGroupsContainer div[onclick^="toggleChecklistItem"] {
   background-color: #fbf9f4 !important;
   border-color: rgba(87, 83, 78, 0.26) !important;
   box-shadow: inset 4px 0 0 #d97706 !important;
   color: #1f2937 !important;
 }
-body.theme-warm-light #checklistGroupsContainer div:has(> input[type="checkbox"]:checked) {
+
+body.theme-warm-light #checklistGroupsContainer div[onclick^="toggleChecklistItem"].border-teal-500\/40 {
   background-color: #e6f4ea !important;
   border-color: #34a853 !important;
   box-shadow: inset 4px 0 0 #188038 !important;
   color: #134e2a !important;
 }
-body.theme-warm-light #checklistGroupsContainer span {
+
+body.theme-warm-light #checklistGroupsContainer div[onclick^="toggleChecklistItem"] span.text-xs {
   color: inherit !important;
 }
+
 body.theme-warm-light #saveChecklistBtn,
 body.theme-warm-light #saveChecklistBtn span,
+body.theme-warm-light #saveChecklistBtn svg,
 body.theme-warm-light button[onclick^="linkChecklistToSelectedTrade"] {
   color: #ffffff !important;
 }
+
 body.theme-warm-light #feedbackMsg {
   background-color: #fbf9f4 !important;
-  color: #252930 !important;
+  color: #1f242c !important;
   border-width: 1.5px !important;
 }

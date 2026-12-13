@@ -973,7 +973,7 @@
           <!-- Kolom Kanan Modal: Metode, Alasan Entry & Exit, Evaluasi & Checklist -->
           <div class="lg:col-span-6 flex flex-col gap-3">
             <div>
-              <label class="block text-slate-400 mb-1">Metode / Setup (Pilih 1 atau Lebih + Input Manual)</label>
+              <label class="block text-slate-400 mb-1">Metode / Setup</label>
               <div id="setup-preset-chips" class="flex flex-wrap gap-1.5 mb-1.5"></div>
               <input id="f-setup" type="text" list="setup-dynamic-list" value="SMC" oninput="renderSetupRefinementConfirmPickers()" placeholder="Klik chip di atas atau ketik manual (pisahkan koma jika >1)..." class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-teal-500" />
               <datalist id="setup-dynamic-list"></datalist>
@@ -981,7 +981,7 @@
 
             <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-700/50 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <label class="text-slate-300 font-semibold">Refinement Zona / Area (Multi-Klik + Manual)</label>
+                <label class="text-slate-300 font-semibold">Refinement Zona / Area</label>
                 <span class="text-[10px] text-cyan-300">Otomatis sesuai Metode terpilih</span>
               </div>
               <div id="refinement-preset-chips" class="flex flex-wrap gap-1.5"></div>
@@ -990,7 +990,7 @@
 
             <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-700/50 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <label class="text-slate-300 font-semibold">Konfirmasi Entry (Multi-Klik + Manual)</label>
+                <label class="text-slate-300 font-semibold">Konfirmasi Entry</label>
                 <button type="button" onclick="setNoConfirmationMode()" class="text-[10px] font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-2">Set Tanpa Konfirmasi</button>
               </div>
               <div id="confirm-preset-chips" class="flex flex-wrap gap-1.5"></div>
@@ -1008,7 +1008,7 @@
             </div>
 
             <div>
-              <label class="block text-slate-300 font-semibold mb-1">Alasan Entry &amp; Exit (Konfirmasi Struktur / RSI / Stochastic)</label>
+              <label class="block text-slate-300 font-semibold mb-1">Alasan Entry &amp; Exit</label>
               <textarea id="f-notes" rows="4" placeholder="Tuliskan alasan entry &amp; exit, konfirmasi struktur harga, RSI(14), atau Stochastic(9,3,3)..." class="w-full bg-slate-900/70 border border-slate-700/60 rounded-xl p-2.5 text-white leading-relaxed focus:outline-none focus:border-teal-500"></textarea>
             </div>
 
