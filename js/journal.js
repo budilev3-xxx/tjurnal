@@ -294,7 +294,7 @@ function applyVisualTheme(theme) {
 
 function toggleVisualTheme() {
   applyVisualTheme(visualTheme === 'warm-light' ? 'soft-dark' : 'warm-light');
-  applyFilters();
+  applyFilters(false);
 }
 
 function getChartPalette() {
@@ -352,7 +352,7 @@ function updateDayStartHour(val) {
   dayStartHour = !isNaN(parsed) && parsed >= 0 && parsed <= 23 ? parsed : 6;
   try { localStorage.setItem(KEYS.DAY_START, String(dayStartHour)); } catch (e) {}
   setText('calendar-rollover-note', `Siklus buka hari ${String(dayStartHour).padStart(2, '0')}:00`);
-  applyFilters();
+  applyFilters(false);
 }
 
 // ==================== KALKULASI META & METRIK (DENGAN MEMOIZATION) ====================
@@ -1839,7 +1839,7 @@ async function saveTradeForm(ev) {
   saveLocalTrades();
   closeTradeModal();
   populateDynamicFilterDropdowns();
-  applyFilters();
+  applyFilters(false);
 
   if (!sbClient) {
     showToast('Transaksi berhasil disimpan di Lokal.');
@@ -1906,7 +1906,7 @@ async function deleteTradeById(tradeId) {
   allTrades = allTrades.filter((t) => String(t[TRADE_ID_FIELD]) !== String(tradeId));
   saveLocalTrades();
   populateDynamicFilterDropdowns();
-  applyFilters();
+  applyFilters(false);
 
   let cloudOk = !(sbClient && currentUser);
   if (sbClient && currentUser) {
@@ -2078,7 +2078,7 @@ function updateStartingBalance(val) {
   if (Number.isFinite(num) && num > 0) {
     startingBalance = num;
     try { localStorage.setItem(KEYS.BALANCE, String(startingBalance)); } catch (e) {}
-    applyFilters();
+    applyFilters(false);
   }
 }
 
@@ -2094,7 +2094,7 @@ function recalculateStartingBalanceAuto() {
   startingBalance = computedStart;
   if ($('starting-balance-input')) $('starting-balance-input').value = String(computedStart);
   try { localStorage.setItem(KEYS.BALANCE, String(computedStart)); } catch (e) {}
-  applyFilters();
+  applyFilters(false);
   showToast(`Modal awal dihitung ulang otomatis: ${formatMoney(computedStart)}`);
 }
 
@@ -2135,7 +2135,7 @@ function updateGuardrailRules() {
   guardrailRules.maxDailyDdPct = Math.max(0.5, Number($('gr-max-daily-dd')?.value) || 5);
   guardrailRules.maxTotalDdPct = Math.max(1, Number($('gr-max-total-dd')?.value) || 10);
   try { localStorage.setItem(KEYS.GUARDRAIL, JSON.stringify(guardrailRules)); } catch (e) {}
-  applyFilters();
+  applyFilters(false);
 }
 
 function evaluateRiskGuardrail() {
@@ -3489,7 +3489,7 @@ async function pullTradesFromCloud(notifyUser = false) {
     }
 
     populateDynamicFilterDropdowns();
-    applyFilters();
+    applyFilters(false);
     if (notifyUser) showToast(`Sinkronisasi selesai: ${tradeRows.length} transaksi Cloud dimuat.`);
   } catch (err) {
     if (notifyUser) showToast('Gagal menarik data Cloud: ' + (err.message || err), true);
