@@ -74,12 +74,12 @@ function normalizeBrokerSymbol(sym) {
 const STRATEGY_FRAMEWORK_CATALOG = [
   {
     method: 'SMC Weak Trend',
-    refinements: ['OB + FVG (HTF)', 'OB', 'FVG', 'BOS LTF', 'Grab Liquidity'],
+    refinements: ['OB + FVG (HTF)', 'OB', 'FVG', 'BOS LTF', 'Fakeout'],
     confirmations: ['MSS + Impuls FVG', 'CHoCH / MSS (LTF)', 'CISD']
   },
   {
     method: 'SMC M5 Cont',
-    refinements: ['FVG', 'Breaker', 'OB', 'BOS LTF', 'Grab Liquidity'],
+    refinements: ['FVG', 'Breaker', 'OB', 'BOS LTF', 'Fakeout'],
     confirmations: ['Struktur M5 + MSS', 'CHoCH / MSS (LTF)', 'BOS LTF', 'CISD']
   },
   {
@@ -1365,7 +1365,7 @@ function formatTradeOptionLabel(tr, matchEval) {
   const pnlAbs = Math.abs(pnlNum);
   const pnlSign = pnlAbs < 0.005 ? "" : (pnlNum < 0 ? "-" : "+");
   const pnlText = `${pnlSign}$${pnlAbs.toFixed(2)}`;
-  const scoreTag = matchEval && matchEval.score >= 30 ? ` [${matchEval.score}%]` : "";
+  const scoreTag = matchEval && matchEval.score >= 55 ? ` [${matchEval.score}%]` : "";
   return `${tr.symbol} ${tr.side || ""} @${tr.entry_price ?? "-"} • ${pnlText} • ${dtText}${scoreTag}`;
 }
 
@@ -1498,7 +1498,7 @@ async function syncChecklistsManually() {
     }
 
     const solveOptimalChecklistMatching = (allChks, allTrades) => {
-      // Pre-filter wajib: hanya ikutkan checklist & trade yang punya minimal 1 kandidat score >= 30
+      // Pre-filter wajib: hanya ikutkan checklist & trade yang punya minimal 1 kandidat score >= 55
       const activeChkSet = new Set();
       const activeTradeSet = new Set();
       const pairScoreMap = new Map();
@@ -1520,7 +1520,7 @@ async function syncChecklistsManually() {
             continue;
           }
           const ev = evaluateChecklistTradeMatch(chk, tr);
-          if (ev.score >= 30) {
+          if (ev.score >= 55) {
             activeChkSet.add(chk);
             activeTradeSet.add(tr);
             pairScoreMap.set(`${chk.id}__${tr.id}`, ev.score);
@@ -1540,7 +1540,7 @@ async function syncChecklistsManually() {
         for (const c of chks) {
           for (const t of trades) {
             const sc = pairScoreMap.get(`${c.id}__${t.id}`) || 0;
-            if (sc >= 30) pairs.push({ chk: c, tr: t, score: sc });
+            if (sc >= 55) pairs.push({ chk: c, tr: t, score: sc });
           }
         }
         pairs.sort((a, b) => b.score - a.score);
@@ -1610,7 +1610,7 @@ async function syncChecklistsManually() {
       const matched = [];
       for (let j = 1; j <= size; j++) {
         const i = p[j];
-        if (i >= 1 && i <= nRows && j >= 1 && j <= nCols && scoreGrid[i - 1][j - 1] >= 30) {
+        if (i >= 1 && i <= nRows && j >= 1 && j <= nCols && scoreGrid[i - 1][j - 1] >= 55) {
           matched.push({ chk: chks[i - 1], tr: trades[j - 1], score: scoreGrid[i - 1][j - 1] });
         }
       }
