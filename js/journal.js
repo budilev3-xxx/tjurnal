@@ -1416,11 +1416,16 @@ const snapToNearestCandleTime = (targetTs) => {
   const foundIdx = candles.findIndex((c) => c.time >= focusTs);
   const focusIdx = foundIdx >= 0 ? foundIdx : Math.floor(candles.length * 0.65);
   const visibleBarsEstimate = Math.max(16, Math.floor((container.clientWidth || 520) / initialBarSpacing));
-  const fromIdx = Math.max(0, focusIdx - Math.round(visibleBarsEstimate * 0.65));
-  const toIdx = Math.max(fromIdx + 10, focusIdx + Math.round(visibleBarsEstimate * 0.35));
+  const maxToIdx = candles.length - 1 + 3;
+  const toIdx = Math.min(maxToIdx, Math.max(10, focusIdx + Math.round(visibleBarsEstimate * 0.35)));
+  const fromIdx = Math.max(0, toIdx - visibleBarsEstimate);
 
-  chart.timeScale().applyOptions({ barSpacing: initialBarSpacing, rightOffset: 6 });
-  chart.timeScale().setVisibleLogicalRange({ from: fromIdx, to: toIdx });
+  chart.timeScale().applyOptions({ barSpacing: initialBarSpacing, rightOffset: 3 });
+  if (candles.length <= visibleBarsEstimate) {
+    chart.timeScale().fitContent();
+  } else {
+    chart.timeScale().setVisibleLogicalRange({ from: fromIdx, to: toIdx });
+  }
   requestAnimationFrame(syncPinPositions);
 }
 
@@ -2700,7 +2705,7 @@ function renderHistoryTable() {
         <td class="py-2.5 px-3 text-center num-mono whitespace-nowrap">
           <div class="inline-flex flex-col items-center justify-center leading-tight">
             <span class="text-xs font-extrabold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}</span>
-            <span class="mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-semibold ${rVal >= 0 ? 'bg-teal-500/10 text-emerald-300/90' : 'bg-rose-500/10 text-rose-300/90'}">${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R</span>
+            <span class="mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-semibold ${rVal >= 0 ? 'bg-teal-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'}">${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R</span>
           </div>
         </td>
         <td class="py-2.5 px-3 text-center whitespace-nowrap">
@@ -2777,8 +2782,8 @@ function renderBreakdownRows(tbodyId, rowsMap, mode = 'avgR', showPips = false) 
     const pipsSub = (showPips && mode === 'avgR' && st.pipsCount > 0)
       ? (() => {
           const avgP = st.pipsSum / st.pipsCount;
-          const pCls = avgP >= 0 ? 'text-emerald-300/85' : 'text-rose-300/85';
-          return `<div class="text-[10px] ${pCls} mt-0.5">${avgP >= 0 ? '+' : ''}${avgP.toFixed(1)}p <span class="text-slate-500">(${st.pipsSum >= 0 ? '+' : ''}${st.pipsSum.toFixed(0)}p)</span></div>`;
+          const pCls = avgP >= 0 ? 'text-emerald-700 dark:text-emerald-300 font-semibold' : 'text-rose-700 dark:text-rose-300 font-semibold';
+          return `<div class="text-[10px] ${pCls} mt-0.5">${avgP >= 0 ? '+' : ''}${avgP.toFixed(1)}p <span class="text-slate-600 dark:text-slate-400 font-normal">(${st.pipsSum >= 0 ? '+' : ''}${st.pipsSum.toFixed(0)}p)</span></div>`;
         })()
       : '';
 
@@ -2973,7 +2978,7 @@ function renderMultiMethodPointsSection(trades) {
         <td class="py-2 font-semibold text-white">${escapeHtml(r.method)}</td>
         <td class="py-2 text-right num-mono text-slate-300">${r.trades}</td>
         <td class="py-2 text-right num-mono text-xs"><span class="text-emerald-300">${r.wins}W</span> / <span class="text-slate-300">${r.bep}BE</span> / <span class="text-rose-300">${r.losses}L</span></td>
-        <td class="py-2 text-right num-mono text-cyan-300">${wr}%${r.pipsCount > 0 ? `<div class="text-[10px] ${r.pipsSum >= 0 ? 'text-emerald-300/85' : 'text-rose-300/85'} mt-0.5">${(r.pipsSum / r.pipsCount) >= 0 ? '+' : ''}${(r.pipsSum / r.pipsCount).toFixed(1)}p <span class="text-slate-500">(${r.pipsSum >= 0 ? '+' : ''}${r.pipsSum.toFixed(0)}p)</span></div>` : ''}</td>
+        <td class="py-2 text-right num-mono text-sky-700 dark:text-cyan-300 font-semibold">${wr}%${r.pipsCount > 0 ? `<div class="text-[10px] ${r.pipsSum >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'} mt-0.5">${(r.pipsSum / r.pipsCount) >= 0 ? '+' : ''}${(r.pipsSum / r.pipsCount).toFixed(1)}p <span class="text-slate-600 dark:text-slate-400 font-normal">(${r.pipsSum >= 0 ? '+' : ''}${r.pipsSum.toFixed(0)}p)</span></div>` : ''}</td>
         <td class="py-2 text-right num-mono ${ptCls}">${r.points > 0 ? '+' : ''}${r.points}</td>
       </tr>
     `;
@@ -3141,22 +3146,22 @@ function renderEdgeLab() {
           const avgR = st.count > 0 ? st.rSum / st.count : 0;
           const expUsd = st.count > 0 ? st.pnl / st.count : 0;
           const sampleBadge = st.count >= 10
-            ? '<div class="text-[9px] text-emerald-300/90 mt-0.5">Teruji</div>'
+            ? '<div class="text-[9px] font-semibold text-emerald-700 dark:text-emerald-300 mt-0.5">Teruji</div>'
             : (st.count >= 5
-              ? '<div class="text-[9px] text-cyan-300/85 mt-0.5">Awal</div>'
-              : '<div class="text-[9px] text-amber-300/85 mt-0.5">Sampel &lt;5</div>');
+              ? '<div class="text-[9px] font-semibold text-sky-700 dark:text-cyan-300 mt-0.5">Awal</div>'
+              : '<div class="text-[9px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Sampel &lt;5</div>');
           const maeSub = st.maeCount > 0
-            ? `<div class="text-[10px] text-slate-400 mt-0.5">MAE ${(st.maeSum / st.maeCount).toFixed(2)}R</div>`
+            ? `<div class="text-[10px] font-normal text-slate-600 dark:text-slate-400 mt-0.5">MAE ${(st.maeSum / st.maeCount).toFixed(2)}R</div>`
             : '';
           return `
             <tr>
-              <td class="py-2 font-bold text-white">${escapeHtml(m)}</td>
-              <td class="py-2 text-cyan-300">${escapeHtml(ref)}</td>
-              <td class="py-2 text-slate-300">${escapeHtml(c)}</td>
+              <td class="py-2 font-bold text-slate-900 dark:text-white">${escapeHtml(m)}</td>
+              <td class="py-2 text-sky-700 dark:text-cyan-300 font-medium">${escapeHtml(ref)}</td>
+              <td class="py-2 text-slate-700 dark:text-slate-300">${escapeHtml(c)}</td>
               <td class="py-2 text-right num-mono">${st.count}${sampleBadge}</td>
               <td class="py-2 text-right num-mono font-bold">${wr.toFixed(1)}%${maeSub}</td>
-              <td class="py-2 text-right num-mono">${avgR >= 0 ? '+' : ''}${avgR.toFixed(2)}R${st.pipsCount > 0 ? `<div class="text-[10px] ${st.pipsSum >= 0 ? 'text-emerald-300/85' : 'text-rose-300/85'} mt-0.5">${(st.pipsSum / st.pipsCount) >= 0 ? '+' : ''}${(st.pipsSum / st.pipsCount).toFixed(1)}p <span class="text-slate-500">(${st.pipsSum >= 0 ? '+' : ''}${st.pipsSum.toFixed(0)}p)</span></div>` : ''}</td>
-              <td class="py-2 text-right num-mono font-bold ${st.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(st.pnl)}<div class="text-[10px] font-medium text-slate-400 mt-0.5">Exp ${expUsd >= 0 ? '+' : ''}${formatMoney(expUsd)}</div></td>
+              <td class="py-2 text-right num-mono">${avgR >= 0 ? '+' : ''}${avgR.toFixed(2)}R${st.pipsCount > 0 ? `<div class="text-[10px] font-semibold ${st.pipsSum >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'} mt-0.5">${(st.pipsSum / st.pipsCount) >= 0 ? '+' : ''}${(st.pipsSum / st.pipsCount).toFixed(1)}p <span class="text-slate-600 dark:text-slate-400 font-normal">(${st.pipsSum >= 0 ? '+' : ''}${st.pipsSum.toFixed(0)}p)</span></div>` : ''}</td>
+              <td class="py-2 text-right num-mono font-bold ${st.pnl >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${formatMoney(st.pnl)}<div class="text-[10px] font-medium text-slate-600 dark:text-slate-400 mt-0.5">Exp ${expUsd >= 0 ? '+' : ''}${formatMoney(expUsd)}</div></td>
             </tr>
           `;
         }).join('');
