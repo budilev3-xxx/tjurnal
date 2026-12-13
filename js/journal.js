@@ -2098,9 +2098,9 @@ function recalculateStartingBalanceAuto() {
   showToast(`Modal awal dihitung ulang otomatis: ${formatMoney(computedStart)}`);
 }
 
-function applyFilters() {
+function applyFilters(resetLimit = true) {
   const filtered = getFilteredTrades();
-  historyVisibleLimit = HISTORY_PAGE_SIZE;
+  if (resetLimit) historyVisibleLimit = HISTORY_PAGE_SIZE;
   renderDashboard(filtered);
 
   dirtyTabs.journal = true;
