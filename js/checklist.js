@@ -145,6 +145,55 @@ function splitChecklistTags(val) {
   return String(val || "").split(",").map(s => s.trim()).filter(Boolean);
 }
 
+const ALL_CATALOG_REFINEMENTS = new Set(
+  STRATEGY_FRAMEWORK_CATALOG.flatMap(item => (item.refinements || []).map(r => r.toLowerCase()))
+);
+const ALL_CATALOG_CONFIRMATIONS = new Set(
+  STRATEGY_FRAMEWORK_CATALOG.flatMap(item => (item.confirmations || []).map(c => c.toLowerCase()))
+);
+
+function getMatchedStrategyCatalogItems(setupValue) {
+  const selectedSetupsLower = splitChecklistTags(setupValue).map(s => s.toLowerCase());
+  return STRATEGY_FRAMEWORK_CATALOG.filter(item => {
+    const mLower = item.method.toLowerCase();
+    return selectedSetupsLower.some(sel =>
+      sel === mLower ||
+      sel.includes(mLower) ||
+      (sel.length >= 2 && mLower.includes(sel))
+    );
+  });
+}
+
+function pruneStrategyChildInputs() {
+  const setupEl = document.getElementById("inputSetupTag");
+  const refEl = document.getElementById("inputRefinement");
+  const confEl = document.getElementById("inputConfirmation");
+  const matched = getMatchedStrategyCatalogItems(setupEl?.value);
+
+  const allowedRefs = new Set(
+    matched.flatMap(item => (item.refinements || []).map(r => r.toLowerCase()))
+  );
+  const allowedConfs = new Set(
+    matched.flatMap(item => (item.confirmations || []).map(c => c.toLowerCase()))
+  );
+
+  if (refEl) {
+    const filteredRefs = splitChecklistTags(refEl.value).filter(tag => {
+      const low = tag.toLowerCase();
+      return !ALL_CATALOG_REFINEMENTS.has(low) || allowedRefs.has(low);
+    });
+    refEl.value = filteredRefs.join(", ");
+  }
+
+  if (confEl) {
+    const filteredConfs = splitChecklistTags(confEl.value).filter(tag => {
+      const low = tag.toLowerCase();
+      return !ALL_CATALOG_CONFIRMATIONS.has(low) || allowedConfs.has(low);
+    });
+    confEl.value = filteredConfs.join(", ");
+  }
+}
+
 function toggleChecklistTagValue(inputId, tagValue) {
   const el = document.getElementById(inputId);
   if (!el) return;
@@ -153,6 +202,9 @@ function toggleChecklistTagValue(inputId, tagValue) {
   if (idx >= 0) list.splice(idx, 1);
   else list.push(tagValue);
   el.value = list.join(", ");
+  if (inputId === "inputSetupTag") {
+    pruneStrategyChildInputs();
+  }
   renderChecklistStrategyPickers();
 }
 
@@ -162,7 +214,10 @@ function setChecklistNoConfirmation() {
   renderChecklistStrategyPickers();
 }
 
-function renderChecklistStrategyPickers() {
+function renderChecklistStrategyPickers(pruneChildren = false) {
+  if (pruneChildren) {
+    pruneStrategyChildInputs();
+  }
   const setupEl = document.getElementById("inputSetupTag");
   const refEl = document.getElementById("inputRefinement");
   const confEl = document.getElementById("inputConfirmation");
@@ -184,14 +239,7 @@ function renderChecklistStrategyPickers() {
     return `<button type="button" data-chk-target="inputSetupTag" data-chk-val="${escapeHtml(item.method)}" class="${cls}">${active ? "✓ " : ""}${escapeHtml(item.method)}</button>`;
   }).join("");
 
-  const matched = STRATEGY_FRAMEWORK_CATALOG.filter(item => {
-    const mLower = item.method.toLowerCase();
-    return selectedSetupsLower.some(sel =>
-      sel === mLower ||
-      sel.includes(mLower) ||
-      (sel.length >= 2 && mLower.includes(sel))
-    );
-  });
+  const matched = getMatchedStrategyCatalogItems(setupEl?.value);
 
   if (!matched.length) {
     refBox.innerHTML = '<span class="text-[10px] text-slate-400 italic">Pilih Metode di atas...</span>';
