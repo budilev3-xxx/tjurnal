@@ -27,48 +27,48 @@
   <link rel="stylesheet" href="./css/checklist.css" />
 </head>
 <body class="min-h-screen flex flex-col antialiased">
-  <!-- Header Navigasi Utama -->
+  <!-- Header Navigasi Utama (Ringkas & Anti-Tumpuk di HP) -->
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b1120]/90 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <a href="index.html" class="px-3 py-1.5 rounded-xl bg-slate-800/85 hover:bg-slate-700/90 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700/70 transition shrink-0">
-          <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span>Kembali ke Jurnal</span>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <a href="index.html" title="Kembali ke Jurnal" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800/85 hover:bg-slate-700/90 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700/70 transition shrink-0">
+          <i data-lucide="arrow-left" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-cyan-400"></i>
+          <span class="hidden sm:inline">Kembali ke Jurnal</span>
         </a>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-extrabold text-white truncate flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-cyan-500/25 to-indigo-500/25 border border-cyan-400/30 flex items-center justify-center shrink-0">
+          <h1 class="text-xs sm:text-base font-extrabold text-white truncate flex items-center gap-1.5 sm:gap-2">
+            <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-cyan-500/25 to-indigo-500/25 border border-cyan-400/30 hidden sm:flex items-center justify-center shrink-0">
               <i data-lucide="list-checks" class="w-3.5 h-3.5 text-cyan-300"></i>
             </span>
-            <span>Pre-Entry Checklist</span>
-            <span class="text-[11px] font-extrabold num-mono bg-gradient-to-r from-cyan-300 via-sky-300 to-indigo-300 bg-clip-text text-transparent shrink-0">v2.8.0</span>
+            <span class="truncate">Pre-Entry Checklist</span>
+            <span class="text-[10px] sm:text-[11px] font-extrabold num-mono bg-gradient-to-r from-cyan-300 via-sky-300 to-indigo-300 bg-clip-text text-transparent shrink-0">v2.9.0</span>
           </h1>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="themeToggleBtn" onclick="togglePageTheme()" title="Ganti Mode Warna" class="px-2.5 py-1.5 rounded-xl bg-slate-800/85 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700/70 transition">
-          <i id="themeToggleIcon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="themeToggleBtn" onclick="togglePageTheme()" title="Ganti Mode Warna" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-800/85 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700/70 transition">
+          <i id="themeToggleIcon" data-lucide="sun" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400"></i>
           <span id="themeToggleLabel" class="hidden sm:inline">Mode Terang</span>
         </button>
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900/90 border border-slate-700/70 text-slate-300">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400" id="cloudDot"></span>
-          <span id="cloudText">Menghubungkan...</span>
+        <span title="Status Koneksi Cloud" class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1 rounded-full text-[11px] font-medium bg-slate-900/90 border border-slate-700/70 text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-amber-400" id="cloudDot"></span>
+          <span id="cloudText" class="hidden md:inline">Menghubungkan...</span>
         </span>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 space-y-4">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3.5 sm:py-4 space-y-4">
     <!-- 1. BARIS ATAS: PAIR, ARAH, HARGA ENTRY, SL, TP & CATATAN SETUP -->
-    <section class="glass-card rounded-2xl p-3.5 space-y-2.5 text-xs">
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-        <div class="sm:col-span-2">
+    <section class="glass-card rounded-2xl p-3 sm:p-3.5 space-y-2.5 text-xs">
+      <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end">
+        <div class="col-span-1 sm:col-span-2">
           <label for="inputSymbol" class="block text-[11px] text-slate-400 font-medium mb-1">Pair / Aset</label>
-          <input id="inputSymbol" type="text" list="symbolHistoryList" autocomplete="off" placeholder="XAUUSD" class="w-full bg-slate-950/75 border border-slate-700/70 rounded-xl px-3 py-1.5 text-white uppercase font-bold tracking-wide focus:outline-none focus:border-cyan-400" />
+          <input id="inputSymbol" type="text" list="symbolHistoryList" autocomplete="off" placeholder="XAUUSD" class="w-full bg-slate-950/75 border border-slate-700/70 rounded-xl px-2.5 sm:px-3 py-1.5 text-white uppercase font-bold tracking-wide focus:outline-none focus:border-cyan-400" />
           <datalist id="symbolHistoryList"></datalist>
         </div>
-        <div class="sm:col-span-3">
+        <div class="col-span-1 sm:col-span-3">
           <label class="block text-[11px] text-slate-400 font-medium mb-1">Arah</label>
           <input id="inputSide" type="hidden" value="" />
           <div id="sideChoiceGroup" class="grid grid-cols-3 gap-1">
@@ -83,21 +83,21 @@
             </button>
           </div>
         </div>
-        <div class="sm:col-span-2">
+        <div class="col-span-2 sm:col-span-2">
           <label for="inputPlannedEntry" class="block text-[11px] text-slate-400 font-medium mb-1">Harga Entry</label>
           <input id="inputPlannedEntry" type="number" step="any" inputmode="decimal" oninput="updateChecklistLivePlanRR()" placeholder="2645.50" class="w-full bg-slate-950/75 border border-slate-700/70 rounded-xl px-2.5 py-1.5 text-white num-mono focus:outline-none focus:border-cyan-400" />
         </div>
-        <div class="sm:col-span-2">
+        <div class="col-span-1 sm:col-span-2">
           <label for="inputPlannedSl" class="block text-[11px] text-rose-300 font-medium mb-1">SL (Opsional)</label>
           <input id="inputPlannedSl" type="number" step="any" inputmode="decimal" oninput="updateChecklistLivePlanRR()" placeholder="Stop Loss" class="w-full bg-slate-950/75 border border-rose-500/35 rounded-xl px-2.5 py-1.5 text-white num-mono focus:outline-none focus:border-rose-400" />
         </div>
-        <div class="sm:col-span-3">
-          <div class="flex items-center justify-between mb-1">
-            <label for="inputPlannedTp" class="text-[11px] text-emerald-300 font-medium">TP (Opsional)</label>
-            <div class="flex items-center gap-2">
+        <div class="col-span-1 sm:col-span-3">
+          <div class="flex items-center justify-between mb-1 gap-1">
+            <label for="inputPlannedTp" class="text-[11px] text-emerald-300 font-medium truncate">TP (Ops.)</label>
+            <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="autoFillTpByRR(2)" title="Hitung TP otomatis R:R 1:2 dari Entry & SL" class="text-[10px] font-bold text-emerald-300 hover:text-emerald-200 transition">1:2</button>
               <button type="button" onclick="autoFillTpByRR(3)" title="Hitung TP otomatis R:R 1:3 dari Entry & SL" class="text-[10px] font-bold text-emerald-300 hover:text-emerald-200 transition">1:3</button>
-              <span id="chkLivePlanRR" class="px-2 py-0.5 rounded-full text-[10px] font-bold num-mono bg-slate-800/80 text-slate-400 border border-slate-700/60">R:R -</span>
+              <span id="chkLivePlanRR" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold num-mono bg-slate-800/80 text-slate-400 border border-slate-700/60">R:R -</span>
             </div>
           </div>
           <input id="inputPlannedTp" type="number" step="any" inputmode="decimal" oninput="updateChecklistLivePlanRR()" placeholder="Take Profit" class="w-full bg-slate-950/75 border border-emerald-500/35 rounded-xl px-2.5 py-1.5 text-white num-mono focus:outline-none focus:border-emerald-400" />
@@ -113,20 +113,21 @@
       </div>
     </section>
 
-    <!-- 2. CHART TRADINGVIEW LEBAR PENUH + TIMEFRAME DI KANAN ATAS CHART -->
-    <section id="tvChecklistSection" class="glass-card rounded-2xl p-3.5 space-y-2.5">
+    <!-- 2. CHART TRADINGVIEW LEBAR PENUH + TIMEFRAME DI KANAN ATAS -->
+    <section id="tvChecklistSection" class="glass-card rounded-2xl p-3 sm:p-3.5 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="candlestick-chart" class="w-4 h-4 text-cyan-300"></i>
+          <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="candlestick-chart" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-300"></i>
           </span>
-          <h2 class="text-xs sm:text-sm font-bold text-white">Grafik Analisis TradingView</h2>
-          <span id="tvChecklistSymbolBadge" class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/35 text-[11px] font-bold num-mono">OANDA:XAUUSD</span>
+          <h2 class="text-xs sm:text-sm font-bold text-white">Grafik TradingView</h2>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Live Chart Aktif"></span>
+          <span id="tvChecklistSymbolBadge" class="hidden">OANDA:XAUUSD</span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+        <div class="flex items-center gap-1.5 ml-auto max-w-full overflow-x-auto">
           <input id="tvChecklistInterval" type="hidden" value="15" />
-          <div id="tvChecklistTfGroup" class="inline-flex items-center gap-0.5 bg-slate-950/80 p-1 rounded-xl border border-slate-700/70 text-[11px] font-bold">
+          <div id="tvChecklistTfGroup" class="inline-flex items-center gap-0.5 bg-slate-950/80 p-1 rounded-xl border border-slate-700/70 text-[11px] font-bold shrink-0">
             <button type="button" data-tv-tf="1" onclick="selectChecklistChartInterval('1')" class="tv-chk-tf-btn px-2 py-0.5 rounded-lg text-slate-300 hover:text-white transition">M1</button>
             <button type="button" data-tv-tf="5" onclick="selectChecklistChartInterval('5')" class="tv-chk-tf-btn px-2 py-0.5 rounded-lg text-slate-300 hover:text-white transition">M5</button>
             <button type="button" data-tv-tf="15" onclick="selectChecklistChartInterval('15')" class="tv-chk-tf-btn px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">M15</button>
@@ -134,21 +135,23 @@
             <button type="button" data-tv-tf="240" onclick="selectChecklistChartInterval('240')" class="tv-chk-tf-btn px-2 py-0.5 rounded-lg text-slate-300 hover:text-white transition">H4</button>
             <button type="button" data-tv-tf="D" onclick="selectChecklistChartInterval('D')" class="tv-chk-tf-btn px-2 py-0.5 rounded-lg text-slate-300 hover:text-white transition">Daily</button>
           </div>
-          <button type="button" id="tvChecklistToggleBtn" onclick="toggleChecklistChart()" class="px-2.5 py-1 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 text-[11px] font-semibold transition">
-            Sembunyikan Chart
+          <button type="button" id="tvChecklistToggleBtn" onclick="toggleChecklistChart()" class="px-2.5 py-1 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 text-[11px] font-semibold shrink-0 transition">
+            Sembunyikan
           </button>
         </div>
       </div>
 
       <div id="tvChecklistBody" class="rounded-xl overflow-hidden border border-slate-700/70 bg-[#131722] shadow-inner">
-        <div id="tvChecklistContainer" class="w-full h-[380px] sm:h-[450px]"></div>
+        <div id="tvChecklistContainer" class="w-full h-[300px] sm:h-[430px]"></div>
       </div>
     </section>
 
-    <!-- 3. SPLIT 50% : 50% — KIRI: ANALISA RENCANA TRADING | KANAN: PRE-ENTRY CHECKLIST -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-      <!-- KIRI (50%): ANALISA RENCANA TRADING -->
-      <section class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 text-xs">
+    <!-- 3. AREA UTAMA:
+         - HP: 1. Analisa Rencana -> 2. Pre-Entry Checklist -> 3. Riwayat (Tab Pending/Matched)
+         - Desktop (md:grid-cols-2): Kiri = Analisa Rencana + Riwayat (Tab), Kanan = Pre-Entry Checklist Full (Tanpa Scroll) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 md:grid-rows-[auto_1fr] gap-4 items-start">
+      <!-- A. ANALISA RENCANA TRADING (HP: #1 | Desktop: Kiri Atas) -->
+      <section class="order-1 md:col-start-1 md:row-start-1 glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 text-xs">
         <div class="flex items-center gap-2.5">
           <span class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center shrink-0">
             <i data-lucide="layers" class="w-4 h-4 text-indigo-300"></i>
@@ -189,7 +192,7 @@
           </div>
         </div>
 
-        <!-- Peringatan Psikologi Langsung di Section Analisa -->
+        <!-- Peringatan Psikologi Langsung -->
         <div id="psychologyInlineAlert" class="hidden rounded-xl px-3.5 py-2.5 border border-rose-500/45 bg-rose-950/55 text-rose-200 text-xs flex items-start gap-2">
           <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
           <span id="psychologyInlineAlertText">Peringatan psikologi aktif.</span>
@@ -219,14 +222,14 @@
           <input id="inputConfirmation" type="text" oninput="renderChecklistStrategyPickers()" placeholder="Klik konfirmasi di atas atau ketik manual (pisahkan koma jika >1)..." class="w-full bg-slate-950/80 border border-slate-700/60 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-cyan-400" />
         </div>
 
-        <div class="mt-auto">
+        <div>
           <label for="inputEntryReason" class="block text-[11px] text-slate-400 font-medium mb-1">Alasan Entry</label>
           <textarea id="inputEntryReason" rows="3" placeholder="Tuliskan alasan entry sebelum masuk pasar (mis. sweep liquidity + BOS LTF + RSI divergence)..." class="w-full bg-slate-950/75 border border-slate-700/70 rounded-xl p-2.5 text-white focus:outline-none focus:border-cyan-400"></textarea>
         </div>
       </section>
 
-      <!-- KANAN (50%): SKOR KESIAPAN & PRE-ENTRY CHECKLIST -->
-      <section class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 text-xs">
+      <!-- B. PRE-ENTRY CHECKLIST FULL TANPA SCROLL (HP: #2 | Desktop: Kanan Full) -->
+      <section class="order-2 md:col-start-2 md:row-start-1 md:row-span-2 glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 text-xs">
         <!-- Header Skor Kesiapan Entry -->
         <div class="glass-sub rounded-xl p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -272,8 +275,8 @@
           </div>
         </div>
 
-        <!-- Daftar Checklist 1 Kolom Rapat dengan Scroll Internal agar Seimbang -->
-        <div id="checklistGroupsContainer" class="grid grid-cols-1 gap-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+        <!-- Daftar Checklist Full (Tanpa Scroll Internal) -->
+        <div id="checklistGroupsContainer" class="grid grid-cols-1 gap-3"></div>
 
         <!-- Tambah Butir Checklist Kustom -->
         <details class="glass-sub rounded-xl p-2.5 text-xs group">
@@ -296,8 +299,8 @@
           </div>
         </details>
 
-        <!-- Peringatan Psikologi & Tombol Simpan di Bawah Panel Kanan -->
-        <div class="mt-auto space-y-2.5 pt-1">
+        <!-- Peringatan Psikologi & Tombol Simpan -->
+        <div class="space-y-2.5 pt-1">
           <div id="psychologyWarningBanner" class="hidden rounded-xl px-3.5 py-2.5 border border-rose-500/45 bg-rose-950/55 text-rose-200 text-xs flex items-start gap-2">
             <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
             <span id="psychologyWarningText">Peringatan psikologi aktif.</span>
@@ -316,90 +319,78 @@
           <div id="feedbackMsg" class="hidden text-xs rounded-xl px-3.5 py-2.5 border"></div>
         </div>
       </section>
+
+      <!-- C. RIWAYAT CHECKLIST DALAM TAB PENDING / MATCHED (HP: #3 | Desktop: Kiri Bawah) -->
+      <section class="order-3 md:col-start-1 md:row-start-2 glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Riwayat Checklist</h2>
+            <p id="historySubtitle" class="text-[11px] text-slate-400">
+              Menampilkan checklist berstatus <code class="text-amber-300">pending</code>
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="refreshHistoryBtn" onclick="loadRecentChecklists()" title="Muat ulang checklist & daftar trade" class="p-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition">
+              <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" id="syncManualBtn" onclick="syncChecklistsManually()" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Sinkron Manual</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab Filter Pending / Matched -->
+        <div id="historyFilterPills" class="grid grid-cols-2 gap-2 text-xs">
+          <button type="button" data-filter="pending" class="pill-btn active py-1.5 px-3 rounded-xl bg-slate-950/70 border border-slate-700/60 text-slate-300 font-semibold flex items-center justify-center gap-1.5 transition">
+            <span>Pending</span>
+            <span id="countPendingBadge" class="px-1.5 py-0.5 rounded-full text-[10px] num-mono bg-amber-500/20 text-amber-300">0</span>
+          </button>
+          <button type="button" data-filter="matched" class="pill-btn py-1.5 px-3 rounded-xl bg-slate-950/70 border border-slate-700/60 text-slate-300 font-semibold flex items-center justify-center gap-1.5 transition">
+            <span>Matched</span>
+            <span id="countMatchedBadge" class="px-1.5 py-0.5 rounded-full text-[10px] num-mono bg-emerald-500/20 text-emerald-300">0</span>
+          </button>
+        </div>
+
+        <!-- Baris Kontrol Daftar Trade Tersembunyi -->
+        <div id="ignoredTradesBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/75 border border-slate-700/60 text-[11px]">
+          <span class="text-slate-300">
+            <strong id="ignoredTradesCount" class="num-mono text-amber-300">0</strong> trade diabaikan dari sinkronisasi
+          </span>
+          <button type="button" onclick="restoreAllIgnoredTrades()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold border border-slate-700/70 shrink-0 transition">
+            Tampilkan Ulang
+          </button>
+        </div>
+
+        <!-- Statistik Ringkas Checklist -->
+        <div id="recentStats" class="grid grid-cols-3 gap-2 text-center num-mono"></div>
+
+        <!-- Daftar Item Checklist -->
+        <div id="recentList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-0.5 text-xs text-slate-400">
+          Memuat riwayat checklist...
+        </div>
+
+        <!-- Kontrol Paging Riwayat Checklist -->
+        <div id="recentPaginationBar" class="hidden pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] num-mono">
+          <div class="flex items-center gap-2">
+            <span id="recentPageInfo" class="text-slate-400">Hal 1 / 1</span>
+            <select id="recentPageSizeSelect" onchange="changeRecentPageSize(this.value)" title="Jumlah item per halaman" class="bg-slate-950/90 border border-slate-700/70 rounded-lg px-2 py-0.5 text-[11px] text-slate-200 focus:outline-none focus:border-cyan-400">
+              <option value="15" selected>15 / hal</option>
+              <option value="25">25 / hal</option>
+              <option value="50">50 / hal</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="recentPrevPageBtn" onclick="changeRecentPage(-1)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              ← Prev
+            </button>
+            <button type="button" id="recentNextPageBtn" onclick="changeRecentPage(1)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              Next →
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
-
-    <!-- 4. RIWAYAT CHECKLIST (LEBAR PENUH DI BAWAH) -->
-    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
-      <div class="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 class="text-sm sm:text-base font-bold text-white">Riwayat Checklist</h2>
-          <p id="historySubtitle" class="text-[11px] text-slate-400">
-            Menampilkan checklist berstatus <code class="text-amber-300">pending</code>
-          </p>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="refreshHistoryBtn" onclick="loadRecentChecklists()" title="Muat ulang checklist & daftar trade" class="p-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition">
-            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
-          </button>
-          <button type="button" id="syncManualBtn" onclick="syncChecklistsManually()" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs font-semibold inline-flex items-center gap-1.5 transition">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>Sinkron Manual</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Baris Kontrol Daftar Trade Tersembunyi -->
-      <div id="ignoredTradesBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/75 border border-slate-700/60 text-[11px]">
-        <span class="text-slate-300">
-          <strong id="ignoredTradesCount" class="num-mono text-amber-300">0</strong> trade diabaikan dari kandidat sinkronisasi
-        </span>
-        <button type="button" onclick="restoreAllIgnoredTrades()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold border border-slate-700/70 transition">
-          Tampilkan Ulang Semua
-        </button>
-      </div>
-
-      <!-- Statistik Ringkas Checklist -->
-      <div id="recentStats" class="grid grid-cols-3 gap-2 text-center num-mono"></div>
-
-      <!-- Daftar Pending (Kiri) & Matched (Kanan) Langsung Terbuka -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-        <div class="glass-sub rounded-xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800/80">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <h3 class="text-xs font-bold text-white">Pending</h3>
-            </div>
-            <span id="countPendingBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold num-mono bg-amber-500/20 text-amber-300 border border-amber-500/30">0</span>
-          </div>
-          <div id="recentPendingList" class="space-y-2.5 max-h-[560px] overflow-y-auto pr-0.5 text-xs text-slate-400">
-            Memuat checklist pending...
-          </div>
-        </div>
-
-        <div class="glass-sub rounded-xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800/80">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <h3 class="text-xs font-bold text-white">Matched</h3>
-            </div>
-            <span id="countMatchedBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold num-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
-          </div>
-          <div id="recentMatchedList" class="space-y-2.5 max-h-[560px] overflow-y-auto pr-0.5 text-xs text-slate-400">
-            Memuat checklist matched...
-          </div>
-        </div>
-      </div>
-
-      <!-- Kontrol Paging Riwayat Checklist -->
-      <div id="recentPaginationBar" class="hidden pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] num-mono">
-        <div class="flex items-center gap-2">
-          <span id="recentPageInfo" class="text-slate-400">Hal 1 / 1</span>
-          <select id="recentPageSizeSelect" onchange="changeRecentPageSize(this.value)" title="Jumlah item per halaman" class="bg-slate-950/90 border border-slate-700/70 rounded-lg px-2 py-0.5 text-[11px] text-slate-200 focus:outline-none focus:border-cyan-400">
-            <option value="15" selected>15 / hal</option>
-            <option value="25">25 / hal</option>
-            <option value="50">50 / hal</option>
-          </select>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="recentPrevPageBtn" onclick="changeRecentPage(-1)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 disabled:opacity-40 disabled:cursor-not-allowed transition">
-            ← Prev
-          </button>
-          <button type="button" id="recentNextPageBtn" onclick="changeRecentPage(1)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 disabled:opacity-40 disabled:cursor-not-allowed transition">
-            Next →
-          </button>
-        </div>
-      </div>
-    </section>
   </main>
 
   <script src="./js/checklist.js"></script>
