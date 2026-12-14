@@ -542,7 +542,7 @@
       </div>
 
       <!-- SUB-TAB A: STRATEGI, SESI, PSIKOLOGI & MATRIKS WIN RATE -->
-      <div id="el-pane-strategy" class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+      <div id="el-pane-strategy" class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-[13px]">
         <div class="glass-card rounded-2xl p-4 lg:col-span-2 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -552,19 +552,26 @@
               </h4>
               <p class="text-[11px] text-slate-400">Mengukur kombinasi setup, area refinement, dan konfirmasi entry yang paling konsisten menghasilkan win rate &amp; profit</p>
             </div>
-            <span id="el-combo-winrate-summary" class="text-[11px] font-bold num-mono px-2.5 py-1 rounded-lg bg-slate-900/75 border border-slate-700/60 text-cyan-300">Kombinasi: -</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="combo-sample-filters" class="inline-flex items-center gap-1 bg-slate-900/75 p-1 rounded-xl border border-slate-700/60 text-[11px]">
+                <button type="button" data-tier="teruji" onclick="toggleComboSampleFilter('teruji')" class="px-2 py-0.5 rounded-lg font-semibold transition">Teruji (≥10)</button>
+                <button type="button" data-tier="awal" onclick="toggleComboSampleFilter('awal')" class="px-2 py-0.5 rounded-lg font-semibold transition">Awal (5–9)</button>
+                <button type="button" data-tier="small" onclick="toggleComboSampleFilter('small')" class="px-2 py-0.5 rounded-lg font-semibold transition">Sampel &lt;5</button>
+              </div>
+              <span id="el-combo-winrate-summary" class="text-[11px] font-bold num-mono px-2.5 py-1 rounded-lg bg-slate-900/75 border border-slate-700/60 text-cyan-300">Kombinasi: -</span>
+            </div>
           </div>
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto overflow-y-auto max-h-[540px] pr-1">
             <table class="w-full text-left">
-              <thead>
-                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
-                  <th class="py-1.5">Metode</th>
-                  <th class="py-1.5">Refinement</th>
-                  <th class="py-1.5">Konfirmasi Entry</th>
-                  <th class="py-1.5 text-right">Trade</th>
-                  <th class="py-1.5 text-right">Win Rate</th>
-                  <th class="py-1.5 text-right">Avg R</th>
-                  <th class="py-1.5 text-right">Net PnL</th>
+              <thead class="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm">
+                <tr class="border-b border-slate-700/50 text-[11px] uppercase text-slate-400">
+                  <th class="py-2 pl-1 pr-2.5">Metode</th>
+                  <th class="py-2 px-2.5">Refinement</th>
+                  <th class="py-2 px-2.5">Konfirmasi Entry</th>
+                  <th class="py-2 px-2.5 text-right whitespace-nowrap">Trade</th>
+                  <th class="py-2 px-2.5 text-right whitespace-nowrap">Win Rate</th>
+                  <th class="py-2 px-2.5 text-right whitespace-nowrap">Avg R</th>
+                  <th class="py-2 pl-2.5 pr-3 text-right whitespace-nowrap">Net PnL</th>
                 </tr>
               </thead>
               <tbody id="breakdown-combo-mrf-body" class="divide-y divide-slate-800/50"></tbody>
@@ -573,16 +580,19 @@
         </div>
 
         <div class="glass-card rounded-2xl p-4">
-          <h4 class="font-bold text-white mb-2">Poin Metode Multi-Setup (+1 Win / -1 Loss / 0 BE)</h4>
-          <div class="overflow-x-auto">
+          <div class="mb-2">
+            <h4 class="font-bold text-white">Analisa Berdasarkan Metode</h4>
+            <p class="text-[11px] text-slate-400">Skor konsistensi (+1 Win / -1 Loss / 0 BE) per metode</p>
+          </div>
+          <div class="overflow-x-auto overflow-y-auto max-h-[600px] pr-1">
             <table class="w-full text-left">
-              <thead>
-                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
-                  <th class="py-1.5">Metode</th>
-                  <th class="py-1.5 text-right">Trade</th>
-                  <th class="py-1.5 text-right">W / BE / L</th>
-                  <th class="py-1.5 text-right">Win%</th>
-                  <th class="py-1.5 text-right">Poin</th>
+              <thead class="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm">
+                <tr class="border-b border-slate-700/50 text-[11px] uppercase text-slate-400">
+                  <th class="py-2 pl-1 pr-2.5">Metode</th>
+                  <th class="py-2 px-2 text-right whitespace-nowrap">Trade</th>
+                  <th class="py-2 px-2.5 text-right whitespace-nowrap">W / BE / L</th>
+                  <th class="py-2 px-2.5 text-right whitespace-nowrap">Win%</th>
+                  <th class="py-2 pl-2.5 pr-3 text-right whitespace-nowrap min-w-[56px]">Poin</th>
                 </tr>
               </thead>
               <tbody id="breakdown-multi-method-points-body" class="divide-y divide-slate-800/50"></tbody>
@@ -591,12 +601,19 @@
         </div>
 
         <div class="glass-card rounded-2xl p-4">
-          <h4 class="font-bold text-white mb-2">Performa Refinement &amp; Konfirmasi Entry</h4>
-          <div class="overflow-x-auto">
+          <div class="mb-2">
+            <h4 class="font-bold text-white">Performa Refinement &amp; Konfirmasi Entry</h4>
+            <p class="text-[11px] text-slate-400">Perbandingan win rate, Avg R, dan Net PnL per kombinasi refinement &amp; konfirmasi</p>
+          </div>
+          <div class="overflow-x-auto overflow-y-auto max-h-[600px] pr-1">
             <table class="w-full text-left">
-              <thead>
-                <tr class="border-b border-slate-700/50 text-[10px] uppercase text-slate-400">
-                  <th class="py-1.5">Refinement / Konfirmasi</th><th class="py-1.5 text-right">Trade</th><th class="py-1.5 text-right">Win%</th><th class="py-1.5 text-right">Avg R</th><th class="py-1.5 text-right">Net PnL</th>
+              <thead class="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm">
+                <tr class="border-b border-slate-700/50 text-[11px] uppercase text-slate-400">
+                  <th class="py-2 pl-1 pr-2.5">Refinement / Konfirmasi</th>
+                  <th class="py-2 px-2 text-right whitespace-nowrap">Trade</th>
+                  <th class="py-2 px-2 text-right whitespace-nowrap">Win%</th>
+                  <th class="py-2 px-2 text-right whitespace-nowrap">Avg R</th>
+                  <th class="py-2 pl-2 pr-3 text-right whitespace-nowrap">Net PnL</th>
                 </tr>
               </thead>
               <tbody id="breakdown-confirm-body" class="divide-y divide-slate-800/50"></tbody>

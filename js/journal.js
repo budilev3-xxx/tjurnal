@@ -32,8 +32,9 @@ const HISTORY_PAGE_SIZE = 50;
 let allTrades = [];
 let startingBalance = Number(localStorage.getItem(KEYS.BALANCE)) || 10000;
 let mt5ActualBalance = Number(localStorage.getItem(KEYS.MT5_BAL)) || 0;
-let dayStartHour = Number(localStorage.getItem(KEYS.DAY_START));
-if (isNaN(dayStartHour) || dayStartHour < 0 || dayStartHour > 23) dayStartHour = 6;
+const rawDayStart = localStorage.getItem(KEYS.DAY_START);
+let dayStartHour = (rawDayStart !== null && rawDayStart.trim() !== '') ? Number(rawDayStart) : 6;
+if (!Number.isInteger(dayStartHour) || dayStartHour < 0 || dayStartHour > 23) dayStartHour = 6;
 
 let visualTheme = localStorage.getItem(KEYS.THEME) || 'soft-dark';
 let guardrailRules = { maxTradesPerDay: 15, maxDailyDdPct: 5, maxTotalDdPct: 10 };
@@ -180,7 +181,7 @@ function normalizeBrokerSymbol(sym) {
     .trim()
     .replace(/[^A-Z0-9]/g, '')
     .replace(/(MICRO|PRO|ECN|RAW|STD|CENT|M|C|I)$/i, (m, suffix, offset, full) =>
-      full.length - suffix.length >= 6 ? '' : m
+      full.length - suffix.length >= 4 ? '' : m
     );
 }
 
@@ -204,7 +205,9 @@ function refreshIcons() {
     svg.setAttribute('stroke-linejoin', 'round');
     svg.setAttribute('class', el.getAttribute('class') || 'w-4 h-4');
     svg.innerHTML = paths;
-    el.replaceWith(svg);
+    el.innerHTML = '';
+    el.appendChild(svg);
+    el.removeAttribute('data-lucide');
   });
 }
 
@@ -384,7 +387,8 @@ function parseTradeMeta(trade) {
   if (!trade) return { ...DEFAULT_TRADE_META };
   if (trade.__overrideMeta) return trade.__overrideMeta;
 
-  const rawKey = `${trade.notes ?? ''}|${trade.sl ?? ''}|${trade.tp ?? ''}|${trade.riskUsd ?? ''}|${trade.pnl ?? ''}`;
+  const notesKeyPart = (trade.notes && typeof trade.notes === 'object') ? JSON.stringify(trade.notes) : (trade.notes ?? '');
+  const rawKey = `${notesKeyPart}|${trade.sl ?? ''}|${trade.tp ?? ''}|${trade.riskUsd ?? ''}|${trade.pnl ?? ''}`;
   if (trade.__cachedMeta && trade.__cachedMetaKey === rawKey) {
     return trade.__cachedMeta;
   }
@@ -452,13 +456,19 @@ function computeTradeRMultiple(trade) {
 function getPipSizeForSymbol(symbol) {
   const sym = normalizeBrokerSymbol(symbol);
   if (sym.includes('XAU') || sym.includes('GOLD')) return 0.1;
-  if (sym.includes('XAG') || sym.includes('JPY')) return 0.01;
-  if (sym.includes('BTC') || sym.includes('ETH') || sym.includes('US30') || sym.includes('DJ30') || sym.includes('NAS') || sym.includes('USTEC') || sym.includes('US100') || sym.includes('SPX')) return 1.0;
+  if (sym.includes('XAG') || sym.includes('JPY') || sym.includes('OIL') || sym.includes('WTI') || sym.includes('BRENT')) return 0.01;
+  if (sym.includes('BTC') || sym.includes('ETH') || sym.includes('SOL') || sym.includes('BNB') || sym.includes('US30') || sym.includes('DJ30') || sym.includes('NAS') || sym.includes('USTEC') || sym.includes('US100') || sym.includes('US500') || sym.includes('SPX') || sym.includes('GER40') || sym.includes('DAX') || sym.includes('UK100') || sym.includes('JP225')) return 1.0;
   return 0.0001;
 }
 
 function computeTradePips(trade) {
   if (!trade) return null;
+  const lot = Number(trade.lot_size ?? trade.lot ?? trade.volume);
+  const pnl = Number(trade.pnl);
+  // Standar universal setara Gold: 0.01 lot dengan PnL $10 = 100 pip -> PnL / (Lot * 10)
+  if (Number.isFinite(lot) && lot > 0 && Number.isFinite(pnl)) {
+    return pnl / (lot * 10);
+  }
   const entry = Number(trade.entry_price) || 0;
   const exit = Number(trade.exit_price) || 0;
   if (entry <= 0 || exit <= 0) return null;
@@ -528,7 +538,7 @@ function buildCompressedCoordinateString(trade) {
 function getMatchedCatalogGroupsForSetups(selectedSetups) {
   const lowerSetups = (selectedSetups || []).map((s) => s.toLowerCase());
   return STRATEGY_FRAMEWORK_CATALOG.filter((item) =>
-    lowerSetups.some((sel) => sel === item.method.toLowerCase() || sel.includes(item.method.toLowerCase()))
+    lowerSetups.includes(item.method.toLowerCase())
   );
 }
 
@@ -1066,7 +1076,8 @@ function buildTradingViewSymbol(rawSym) {
   if (clean.includes('BTC')) return 'BINANCE:BTCUSDT';
   if (clean.includes('ETH')) return 'BINANCE:ETHUSDT';
   if (clean.includes('US30') || clean.includes('DJ30')) return 'CAPITALCOM:US30';
-  if (clean.includes('NAS') || clean.includes('USTEC')) return 'CAPITALCOM:US100';
+  if (clean.includes('NAS') || clean.includes('USTEC') || clean.includes('US100')) return 'CAPITALCOM:US100';
+  if (clean.includes('US500') || clean.includes('SPX500') || clean.includes('SP500') || clean.includes('SPX')) return 'OANDA:SPX500USD';
   return /^[A-Z]{6}$/.test(clean) ? `OANDA:${clean}` : clean;
 }
 
@@ -1115,8 +1126,9 @@ function renderTradeChartIntoContainer(containerId, trade, tf = 'H1') {
     setText('legend-tp-val', tp > 0 ? String(tp) : '-');
   }
 
-  const precision = entry >= 100 ? 2 : 5;
-  const minMove = entry >= 100 ? 0.01 : 0.00001;
+  const pipSize = getPipSizeForSymbol(trade.symbol);
+  const precision = pipSize >= 0.1 ? 2 : (pipSize >= 0.01 ? 3 : 5);
+  const minMove = Number((10 ** -precision).toFixed(precision));
   const initialBarSpacing = isReplayMode ? 8.5 : 7.5;
 
   const chart = LightweightCharts.createChart(container, {
@@ -1236,16 +1248,16 @@ if (overlayLayer) {
 
 const snapToNearestCandleTime = (targetTs) => {
     if (!targetTs || !candles.length) return 0;
-    let nearest = candles[0].time;
-    let minDiff = Math.abs(nearest - targetTs);
-    for (let i = 1; i < candles.length; i++) {
-      const diff = Math.abs(candles[i].time - targetTs);
-      if (diff < minDiff) {
-        minDiff = diff;
-        nearest = candles[i].time;
-      }
+    let lo = 0, hi = candles.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (candles[mid].time < targetTs) lo = mid + 1;
+      else hi = mid;
     }
-    return nearest;
+    if (lo > 0 && Math.abs(candles[lo - 1].time - targetTs) < Math.abs(candles[lo].time - targetTs)) {
+      return candles[lo - 1].time;
+    }
+    return candles[lo].time;
   };
 
   const snappedEntryTime = snapToNearestCandleTime(entryTime);
@@ -1273,7 +1285,14 @@ const snapToNearestCandleTime = (targetTs) => {
   chart.timeScale().subscribeVisibleLogicalRangeChange(syncPinPositions);
 
   let isDraggingChart = false;
-  const schedulePinSync = () => requestAnimationFrame(syncPinPositions);
+  let pinSyncRafId = 0;
+  const schedulePinSync = () => {
+    if (pinSyncRafId) return;
+    pinSyncRafId = requestAnimationFrame(() => {
+      pinSyncRafId = 0;
+      syncPinPositions();
+    });
+  };
   const onPointerDown = () => { isDraggingChart = true; schedulePinSync(); };
   const onPointerMove = () => { if (isDraggingChart) schedulePinSync(); };
   const onPointerUp = () => {
@@ -1371,14 +1390,16 @@ const snapToNearestCandleTime = (targetTs) => {
     try { chart.unsubscribeCrosshairMove(onCrosshairMoveOsc); } catch (e) {}
   };
 
-  const ro = new ResizeObserver(() => {
-    if (container.clientWidth > 0 && container.clientHeight > 0) {
-      chart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
-      syncPinPositions();
-    }
-  });
-  ro.observe(container);
-  container.__pinResizeObserver = ro;
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => {
+      if (container.clientWidth > 0 && container.clientHeight > 0) {
+        chart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
+        syncPinPositions();
+      }
+    });
+    ro.observe(container);
+    container.__pinResizeObserver = ro;
+  }
 
   if (isReplayMode) {
     Object.assign(replayState, {
@@ -1653,8 +1674,9 @@ async function refreshSingleTradeChecklistFromCloud(trade) {
     if (query) {
       const { data: tradeRow } = await query;
       if (tradeRow && (trade.checklist_id !== tradeRow.checklist_id || trade.checklist_status !== tradeRow.checklist_status)) {
-        trade.checklist_id = tradeRow.checklist_id;
-        trade.checklist_status = tradeRow.checklist_status;
+        trade = { ...trade, checklist_id: tradeRow.checklist_id, checklist_status: tradeRow.checklist_status };
+        const idx = allTrades.findIndex((t) => String(t[TRADE_ID_FIELD]) === String(trade[TRADE_ID_FIELD]));
+        if (idx >= 0) allTrades[idx] = trade;
         isDirty = true;
       }
     }
@@ -1748,7 +1770,6 @@ function openTradeModal(tradeId = null) {
       if (cMeta.entry_reason && (!curNotes || /^Auto-Synced MT5/i.test(curNotes))) {
         $('f-notes').value = cMeta.entry_reason;
       }
-      renderSetupRefinementConfirmPickers();
     };
 
     setSelectSafe('f-session', existing.session_name, 'London');
@@ -1849,9 +1870,10 @@ async function saveTradeForm(ev) {
   const exitDist = (entryVal > 0 && exitVal > 0) ? Math.abs(exitVal - entryVal) : 0;
   const recalculatedPlannedRR = (slDist > 0 && tpDist > 0) ? Number((tpDist / slDist).toFixed(2)) : 0;
 
-  const MIN_EXIT_DIST_RATIO = 0.05;
+  // Hanya hitung ulang risk jika jarak exit >= 25% jarak SL (mencegah ekstrapolasi agresif saat exit dekat BEP)
+  const MIN_EXIT_DIST_RATIO = 0.25;
   let recalculatedRiskUsd = Number(prevMeta.riskUsd) || 0;
-  if (slDist > 0 && exitDist >= slDist * MIN_EXIT_DIST_RATIO && Math.abs(pnlVal) > 0) {
+  if (slDist > 0 && exitDist >= slDist * MIN_EXIT_DIST_RATIO && Math.abs(pnlVal) > 0.5) {
     recalculatedRiskUsd = Number((Math.abs(pnlVal) * (slDist / exitDist)).toFixed(2));
   } else if (recalculatedRiskUsd <= 0 && slDist > 0) {
     const lotVal = Number($('f-lot').value) || 0;
@@ -1876,14 +1898,15 @@ async function saveTradeForm(ev) {
     if (/Plan R:R\s*1:[0-9.]+/i.test(updatedNoteText)) {
       updatedNoteText = updatedNoteText.replace(/Plan R:R\s*1:[0-9.]+/i, `Plan R:R 1:${recalculatedPlannedRR.toFixed(2)}`);
     } else if (/^Auto-Synced MT5 \(#\d+\)$/i.test(updatedNoteText)) {
-      updatedNoteText = updatedNoteText.replace(/\)$/, ` | Plan R:R 1:${recalculatedPlannedRR.toFixed(2)})`);
+      updatedNoteText = `${updatedNoteText} | Plan R:R 1:${recalculatedPlannedRR.toFixed(2)}`;
     }
   } else {
     updatedNoteText = updatedNoteText.replace(/\s*\|\s*Plan R:R\s*1:[0-9.]+/i, '');
   }
 
   const confVal = $('f-confirm-unified').value.trim();
-  const evaluationText = $('f-evaluation')?.value.trim() || '';
+  const evalEl = $('f-evaluation');
+  const evaluationText = evalEl ? evalEl.value.trim() : (prevMeta.evaluation || '');
   const metaObj = {
     ...prevMeta,
     text: updatedNoteText,
@@ -2004,6 +2027,9 @@ async function deleteTradeById(tradeId) {
   const confirmMsg = `Hapus transaksi ${target.symbol || '-'} (${formatMoney(target.pnl)}) secara permanen?`;
   if (!window.confirm(confirmMsg)) return;
 
+  if (lastInteractedTradeId !== null && String(lastInteractedTradeId) === String(tradeId)) {
+    lastInteractedTradeId = null;
+  }
   allTrades = allTrades.filter((t) => String(t[TRADE_ID_FIELD]) !== String(tradeId));
   saveLocalTrades();
   populateDynamicFilterDropdowns();
@@ -2341,6 +2367,8 @@ function renderDashboard(trades) {
   let lossCount = 0;
   let grossProfit = 0;
   let grossLoss = 0;
+  let winGrossProfit = 0;
+  let lossGrossLoss = 0;
   let rSum = 0;
 
   let bal = startingBalance;
@@ -2365,13 +2393,13 @@ let beCount = 0;
 
     if (cls.outcome === 'WIN') {
       winCount++;
-      if (p > 0) grossProfit += p;
+      if (p > 0) { grossProfit += p; winGrossProfit += p; }
       curW++;
       curL = 0;
       if (curW > maxWinStreak) maxWinStreak = curW;
     } else if (cls.outcome === 'LOSS') {
       lossCount++;
-      if (p < 0) grossLoss += Math.abs(p);
+      if (p < 0) { grossLoss += Math.abs(p); lossGrossLoss += Math.abs(p); }
       curL++;
       curW = 0;
       if (curL > maxLossStreak) maxLossStreak = curL;
@@ -2397,8 +2425,8 @@ let beCount = 0;
   const winRate = wlDenom > 0 ? (winCount / wlDenom) * 100 : 0;
   const pf = grossLoss > 0 ? grossProfit / grossLoss : (grossProfit > 0 ? 9.99 : 0);
   const expectancy = total > 0 ? netPnl / total : 0;
-  const avgWin = winCount > 0 ? grossProfit / winCount : 0;
-  const avgLoss = lossCount > 0 ? grossLoss / lossCount : 0;
+  const avgWin = winCount > 0 ? winGrossProfit / winCount : 0;
+  const avgLoss = lossCount > 0 ? lossGrossLoss / lossCount : 0;
   const avgR = total > 0 ? rSum / total : 0;
   const avgDisc = total > 0 ? discSum / total : 0;
 
@@ -2464,9 +2492,10 @@ function renderDashboardCharts(sortedAsc, eqLabels, eqValues, winCount, lossCoun
   const hourArr = new Array(24).fill(0);
   sortedAsc.forEach((t) => {
     const p = Number(t.pnl) || 0;
-    const key = getTradingDayKey(new Date(t.closed_at || t.opened_at || 0), dayStartHour);
+    const refTs = t.closed_at || t.opened_at || 0;
+    const key = getTradingDayKey(new Date(refTs), dayStartHour);
     if (key) dailyMap.set(key, (dailyMap.get(key) || 0) + p);
-    const d = new Date(t.opened_at || t.closed_at || 0);
+    const d = new Date(refTs);
     if (!isNaN(d.getTime())) hourArr[d.getHours()] += p;
   });
   const dailyEntries = Array.from(dailyMap.entries()).slice(-20);
@@ -2537,7 +2566,7 @@ function renderDashboardCharts(sortedAsc, eqLabels, eqValues, winCount, lossCoun
 
 function changeCalendarMonth(delta) {
   calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + delta, 1);
-  renderPnlCalendar(getFilteredTrades());
+  renderPnlCalendar(filterTrades(allTrades, { period: 'ALL', symbol: $('filter-symbol')?.value || 'ALL' }));
 }
 
 function renderPnlCalendar(trades) {
@@ -2785,6 +2814,13 @@ function getEdgeLabFilteredTrades() {
   });
 }
 
+function formatPipsSubHtml(pipsSum, pipsCount) {
+  if (!pipsCount) return '';
+  const avgP = pipsSum / pipsCount;
+  const pCls = avgP >= 0 ? 'text-emerald-700 dark:text-emerald-300 font-semibold' : 'text-rose-700 dark:text-rose-300 font-semibold';
+  return `<div class="text-[11px] ${pCls} mt-0.5">${avgP >= 0 ? '+' : ''}${avgP.toFixed(1)}p <span class="text-slate-600 dark:text-slate-400 font-normal">(${pipsSum >= 0 ? '+' : ''}${pipsSum.toFixed(0)}p)</span></div>`;
+}
+
 function renderBreakdownRows(tbodyId, rowsMap, mode = 'avgR', showPips = false) {
   const tbody = $(tbodyId);
   if (!tbody) return;
@@ -2796,7 +2832,7 @@ function renderBreakdownRows(tbodyId, rowsMap, mode = 'avgR', showPips = false) 
 
   tbody.innerHTML = entries.map(([label, st]) => {
     const wl = (st.wins || 0) + (st.losses || 0);
-    const wr = wl > 0 ? (st.wins / wl) * 100 : (st.count > 0 ? (st.wins / st.count) * 100 : 0);
+    const wrText = wl > 0 ? `${((st.wins / wl) * 100).toFixed(1)}%` : '-';
     const avgR = st.count > 0 ? st.rSum / st.count : 0;
     const thirdCol = mode === 'exp'
       ? formatMoney(st.count > 0 ? st.pnl / st.count : 0)
@@ -2804,21 +2840,15 @@ function renderBreakdownRows(tbodyId, rowsMap, mode = 'avgR', showPips = false) 
         ? (st.grossLoss > 0 ? st.grossProfit / st.grossLoss : (st.grossProfit > 0 ? 9.99 : 0)).toFixed(2)
         : `${avgR >= 0 ? '+' : ''}${avgR.toFixed(2)}R`);
 
-    const pipsSub = (showPips && mode === 'avgR' && st.pipsCount > 0)
-      ? (() => {
-          const avgP = st.pipsSum / st.pipsCount;
-          const pCls = avgP >= 0 ? 'text-emerald-700 dark:text-emerald-300 font-semibold' : 'text-rose-700 dark:text-rose-300 font-semibold';
-          return `<div class="text-[10px] ${pCls} mt-0.5">${avgP >= 0 ? '+' : ''}${avgP.toFixed(1)}p <span class="text-slate-600 dark:text-slate-400 font-normal">(${st.pipsSum >= 0 ? '+' : ''}${st.pipsSum.toFixed(0)}p)</span></div>`;
-        })()
-      : '';
+    const pipsSub = (showPips && mode === 'avgR') ? formatPipsSubHtml(st.pipsSum, st.pipsCount) : '';
 
     return `
       <tr>
-        <td class="py-2 font-medium text-slate-200">${escapeHtml(label)}</td>
-        <td class="py-2 text-right num-mono text-slate-300">${st.count}</td>
-        <td class="py-2 text-right num-mono text-slate-200">${wr.toFixed(1)}%</td>
-        <td class="py-2 text-right num-mono text-cyan-300">${thirdCol}${pipsSub}</td>
-        <td class="py-2 text-right num-mono font-bold ${st.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${st.pnl >= 0 ? '+' : ''}${formatMoney(st.pnl)}</td>
+        <td class="py-2.5 pl-1 pr-2.5 font-medium text-slate-200">${escapeHtml(label)}</td>
+        <td class="py-2.5 px-2 text-right num-mono text-slate-300 whitespace-nowrap">${st.count}</td>
+        <td class="py-2.5 px-2 text-right num-mono text-slate-200 whitespace-nowrap">${wrText}</td>
+        <td class="py-2.5 px-2 text-right num-mono text-cyan-300 whitespace-nowrap">${thirdCol}${pipsSub}</td>
+        <td class="py-2.5 pl-2 pr-3 text-right num-mono font-bold whitespace-nowrap ${st.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${st.pnl >= 0 ? '+' : ''}${formatMoney(st.pnl)}</td>
       </tr>
     `;
   }).join('');
@@ -3000,16 +3030,91 @@ function renderMultiMethodPointsSection(trades) {
     const wr = denom > 0 ? ((r.wins / denom) * 100).toFixed(1) : '0.0';
     return `
       <tr>
-        <td class="py-2 font-semibold text-white">${escapeHtml(r.method)}</td>
-        <td class="py-2 text-right num-mono text-slate-300">${r.trades}</td>
-        <td class="py-2 text-right num-mono text-xs"><span class="text-emerald-300">${r.wins}W</span> / <span class="text-slate-300">${r.bep}BE</span> / <span class="text-rose-300">${r.losses}L</span></td>
-        <td class="py-2 text-right num-mono text-sky-700 dark:text-cyan-300 font-semibold">${wr}%${r.pipsCount > 0 ? `<div class="text-[10px] ${r.pipsSum >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'} mt-0.5">${(r.pipsSum / r.pipsCount) >= 0 ? '+' : ''}${(r.pipsSum / r.pipsCount).toFixed(1)}p <span class="text-slate-600 dark:text-slate-400 font-normal">(${r.pipsSum >= 0 ? '+' : ''}${r.pipsSum.toFixed(0)}p)</span></div>` : ''}</td>
-        <td class="py-2 text-right num-mono ${ptCls}">${r.points > 0 ? '+' : ''}${r.points}</td>
+        <td class="py-2.5 pl-1 pr-2.5 font-semibold text-white">${escapeHtml(r.method)}</td>
+        <td class="py-2.5 px-2 text-right num-mono text-slate-300 whitespace-nowrap">${r.trades}</td>
+        <td class="py-2.5 px-2.5 text-right num-mono text-xs whitespace-nowrap"><span class="text-emerald-300">${r.wins}W</span> / <span class="text-slate-300">${r.bep}BE</span> / <span class="text-rose-300">${r.losses}L</span></td>
+        <td class="py-2.5 px-2.5 text-right num-mono text-sky-700 dark:text-cyan-300 font-semibold whitespace-nowrap">${denom > 0 ? wr + '%' : '-'}${formatPipsSubHtml(r.pipsSum, r.pipsCount)}</td>
+        <td class="py-2.5 pl-2.5 pr-3 text-right num-mono whitespace-nowrap ${ptCls}">${r.points > 0 ? '+' : ''}${r.points}</td>
       </tr>
     `;
   }).join('');
 
   return rows;
+}
+
+
+let comboSampleFilters = { teruji: true, awal: true, small: false };
+let lastComboSortedEntries = [];
+
+function syncComboSampleFilterButtons() {
+  const wrap = $('combo-sample-filters');
+  if (!wrap) return;
+  const styles = {
+    teruji: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40',
+    awal: 'bg-sky-500/20 text-sky-700 dark:text-cyan-300 border border-sky-500/40',
+    small: 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
+  };
+  const inactiveCls = 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent opacity-65';
+  wrap.querySelectorAll('button[data-tier]').forEach((btn) => {
+    const tier = btn.getAttribute('data-tier');
+    const isOn = Boolean(comboSampleFilters[tier]);
+    btn.className = `px-2 py-0.5 rounded-lg font-semibold transition ${isOn ? styles[tier] : inactiveCls}`;
+  });
+}
+
+function toggleComboSampleFilter(tier) {
+  if (!(tier in comboSampleFilters)) return;
+  comboSampleFilters[tier] = !comboSampleFilters[tier];
+  syncComboSampleFilterButtons();
+  renderComboMatrixRows();
+}
+
+function renderComboMatrixRows() {
+  const comboBody = $('breakdown-combo-mrf-body');
+  const filtered = lastComboSortedEntries.filter(([, st]) => {
+    if (st.count >= 10) return comboSampleFilters.teruji;
+    if (st.count >= 5) return comboSampleFilters.awal;
+    return comboSampleFilters.small;
+  });
+
+  setText('el-combo-winrate-summary', `Kombinasi: ${filtered.length}/${lastComboSortedEntries.length}`);
+  if (!comboBody) return;
+
+  if (!lastComboSortedEntries.length) {
+    comboBody.innerHTML = '<tr><td colspan="7" class="py-3 text-center text-slate-400">Belum ada data</td></tr>';
+    return;
+  }
+  if (!filtered.length) {
+    comboBody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-400">Tidak ada kombinasi pada filter sampel yang dipilih. Aktifkan Teruji, Awal, atau Sampel &lt;5 di atas.</td></tr>';
+    return;
+  }
+
+  comboBody.innerHTML = filtered.map(([key, st]) => {
+    const [m, ref, c] = key.split('|||');
+    const denom = st.wins + st.losses;
+    const wr = denom > 0 ? (st.wins / denom) * 100 : 0;
+    const avgR = st.count > 0 ? st.rSum / st.count : 0;
+    const expUsd = st.count > 0 ? st.pnl / st.count : 0;
+    const sampleBadge = st.count >= 10
+      ? '<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 mt-0.5">Teruji</div>'
+      : (st.count >= 5
+        ? '<div class="text-[11px] font-semibold text-sky-700 dark:text-cyan-300 mt-0.5">Awal</div>'
+        : '<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Sampel &lt;5</div>');
+    const maeSub = st.maeCount > 0
+      ? `<div class="text-[11px] font-normal text-slate-600 dark:text-slate-400 mt-0.5">MAE ${(st.maeSum / st.maeCount).toFixed(2)}R</div>`
+      : '';
+    return `
+      <tr>
+        <td class="py-2.5 pl-1 pr-2.5 font-bold text-slate-900 dark:text-white">${escapeHtml(m)}</td>
+        <td class="py-2.5 px-2.5 text-sky-700 dark:text-cyan-300 font-medium">${escapeHtml(ref)}</td>
+        <td class="py-2.5 px-2.5 text-slate-700 dark:text-slate-300">${escapeHtml(c)}</td>
+        <td class="py-2.5 px-2.5 text-right num-mono whitespace-nowrap">${st.count}${sampleBadge}</td>
+        <td class="py-2.5 px-2.5 text-right num-mono font-bold whitespace-nowrap">${wr.toFixed(1)}%${maeSub}</td>
+        <td class="py-2.5 px-2.5 text-right num-mono whitespace-nowrap">${avgR >= 0 ? '+' : ''}${avgR.toFixed(2)}R${st.pipsCount > 0 ? `<div class="text-[11px] font-semibold ${st.pipsSum >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'} mt-0.5">${(st.pipsSum / st.pipsCount) >= 0 ? '+' : ''}${(st.pipsSum / st.pipsCount).toFixed(1)}p <span class="text-slate-600 dark:text-slate-400 font-normal">(${st.pipsSum >= 0 ? '+' : ''}${st.pipsSum.toFixed(0)}p)</span></div>` : ''}</td>
+        <td class="py-2.5 pl-2.5 pr-3 text-right num-mono font-bold whitespace-nowrap ${st.pnl >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${formatMoney(st.pnl)}<div class="text-[11px] font-medium text-slate-600 dark:text-slate-400 mt-0.5">Exp ${expUsd >= 0 ? '+' : ''}${formatMoney(expUsd)}</div></td>
+      </tr>
+    `;
+  }).join('');
 }
 
 function renderEdgeLab() {
@@ -3082,9 +3187,9 @@ function renderEdgeLab() {
     discSum += Number(meta.discipline) || 4;
     if (!comp.isOffPlan) onPlanCount++;
     if (planR > 0) { planRSum += planR; realRWithPlanSum += r; planRCount++; }
-    if (meta.maeR !== null && meta.mfeR !== null) {
-      maeSum += Number(meta.maeR) || 0;
-      mfeSum += Number(meta.mfeR) || 0;
+    if (meta.maeR !== null && meta.maeR !== '' && meta.mfeR !== null && meta.mfeR !== '' && Number.isFinite(Number(meta.maeR)) && Number.isFinite(Number(meta.mfeR))) {
+      maeSum += Number(meta.maeR);
+      mfeSum += Number(meta.mfeR);
       maeMfeCount++;
     }
 
@@ -3153,44 +3258,14 @@ function renderEdgeLab() {
     setText('el-left-on-table', 'Isi MAE/MFE di form');
   }
 
-  const comboBody = $('breakdown-combo-mrf-body');
-  const sortedCombos = Array.from(maps.combo.entries()).sort((a, b) => {
+  lastComboSortedEntries = Array.from(maps.combo.entries()).sort((a, b) => {
     const aValid = a[1].count >= 5 ? 1 : 0;
     const bValid = b[1].count >= 5 ? 1 : 0;
     if (aValid !== bValid) return bValid - aValid;
     return b[1].pnl - a[1].pnl;
   });
-  setText('el-combo-winrate-summary', `Kombinasi: ${sortedCombos.length}`);
-  if (comboBody) {
-    comboBody.innerHTML = !sortedCombos.length
-      ? '<tr><td colspan="7" class="py-3 text-center text-slate-400">Belum ada data</td></tr>'
-      : sortedCombos.map(([key, st]) => {
-          const [m, ref, c] = key.split('|||');
-          const denom = st.wins + st.losses;
-          const wr = denom > 0 ? (st.wins / denom) * 100 : 0;
-          const avgR = st.count > 0 ? st.rSum / st.count : 0;
-          const expUsd = st.count > 0 ? st.pnl / st.count : 0;
-          const sampleBadge = st.count >= 10
-            ? '<div class="text-[9px] font-semibold text-emerald-700 dark:text-emerald-300 mt-0.5">Teruji</div>'
-            : (st.count >= 5
-              ? '<div class="text-[9px] font-semibold text-sky-700 dark:text-cyan-300 mt-0.5">Awal</div>'
-              : '<div class="text-[9px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Sampel &lt;5</div>');
-          const maeSub = st.maeCount > 0
-            ? `<div class="text-[10px] font-normal text-slate-600 dark:text-slate-400 mt-0.5">MAE ${(st.maeSum / st.maeCount).toFixed(2)}R</div>`
-            : '';
-          return `
-            <tr>
-              <td class="py-2 font-bold text-slate-900 dark:text-white">${escapeHtml(m)}</td>
-              <td class="py-2 text-sky-700 dark:text-cyan-300 font-medium">${escapeHtml(ref)}</td>
-              <td class="py-2 text-slate-700 dark:text-slate-300">${escapeHtml(c)}</td>
-              <td class="py-2 text-right num-mono">${st.count}${sampleBadge}</td>
-              <td class="py-2 text-right num-mono font-bold">${wr.toFixed(1)}%${maeSub}</td>
-              <td class="py-2 text-right num-mono">${avgR >= 0 ? '+' : ''}${avgR.toFixed(2)}R${st.pipsCount > 0 ? `<div class="text-[10px] font-semibold ${st.pipsSum >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'} mt-0.5">${(st.pipsSum / st.pipsCount) >= 0 ? '+' : ''}${(st.pipsSum / st.pipsCount).toFixed(1)}p <span class="text-slate-600 dark:text-slate-400 font-normal">(${st.pipsSum >= 0 ? '+' : ''}${st.pipsSum.toFixed(0)}p)</span></div>` : ''}</td>
-              <td class="py-2 text-right num-mono font-bold ${st.pnl >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${formatMoney(st.pnl)}<div class="text-[10px] font-medium text-slate-600 dark:text-slate-400 mt-0.5">Exp ${expUsd >= 0 ? '+' : ''}${formatMoney(expUsd)}</div></td>
-            </tr>
-          `;
-        }).join('');
-  }
+  syncComboSampleFilterButtons();
+  renderComboMatrixRows();
 
   renderBreakdownRows('breakdown-setup-body', maps.setup, 'avgR', true);
   if (typeof renderMultiMethodPointsSection === 'function') {
@@ -3209,7 +3284,7 @@ function renderEdgeLab() {
 
 function renderEdgeLabChartsAndRules(trades, rArr, adherencePct, avgDisc) {
   const pal = getChartPalette();
-  const sortedAsc = [...trades].sort((a, b) => new Date(a.closed_at || 0) - new Date(b.closed_at || 0));
+  const sortedAsc = [...trades].sort((a, b) => new Date(a.closed_at || a.opened_at || 0) - new Date(b.closed_at || b.opened_at || 0));
 
   let bal = startingBalance;
   let peak = startingBalance;
@@ -3375,7 +3450,7 @@ async function autoMatchPendingChecklistsWithTrades(tradeRows) {
   for (const chk of pendingChecklists) {
     for (const tr of unmatchedTrades) {
       const sc = evaluateChecklistTradeMatch(chk, tr);
-      if (sc >= 30) candidatePairs.push({ chk, tr, score: sc });
+      if (sc >= 55) candidatePairs.push({ chk, tr, score: sc });
     }
   }
   if (!candidatePairs.length) return;
@@ -3397,10 +3472,33 @@ async function autoMatchPendingChecklistsWithTrades(tradeRows) {
     const tradeKey = String(pair.tr.external_ticket || pair.tr.id);
 
     try {
-      await sbClient.from('pre_entry_checklists').update({ match_status: 'matched', matched_trade_key: tradeKey, matched_at: new Date().toISOString() }).eq('id', pair.chk.id);
-      await sbClient.from(TRADES_TABLE).update({ checklist_id: pair.chk.id, checklist_status: mappedStatus }).eq('id', pair.tr.id);
+      const { error: trErr } = await sbClient
+        .from(TRADES_TABLE)
+        .update({ checklist_id: pair.chk.id, checklist_status: mappedStatus })
+        .eq('id', pair.tr.id);
+      if (trErr) {
+        console.warn('autoMatch: gagal update trade', trErr);
+        continue;
+      }
+
+      const matchedAt = new Date().toISOString();
+      const { error: chkErr } = await sbClient
+        .from('pre_entry_checklists')
+        .update({ match_status: 'matched', matched_trade_key: tradeKey, matched_at: matchedAt })
+        .eq('id', pair.chk.id);
+      if (chkErr) {
+        console.warn('autoMatch: gagal update checklist, rollback trade...', chkErr);
+        const { error: rbErr } = await sbClient
+          .from(TRADES_TABLE)
+          .update({ checklist_id: null, checklist_status: null })
+          .eq('id', pair.tr.id);
+        if (rbErr) console.warn('autoMatch: rollback trade gagal', rbErr);
+        continue;
+      }
+
       pair.chk.match_status = 'matched';
       pair.chk.matched_trade_key = tradeKey;
+      pair.chk.matched_at = matchedAt;
       pair.tr.checklist_id = pair.chk.id;
       pair.tr.checklist_status = mappedStatus;
     } catch (e) {}
@@ -3434,6 +3532,7 @@ function saveLocalTrades() {
       });
 
       localStorage.setItem(KEYS.TRADES, JSON.stringify(slimTrades));
+      allTrades = slimTrades;
     } catch (err2) {
       showToast('Penyimpanan browser penuh. Pastikan data tersinkron ke Cloud.', true);
     }
@@ -3587,11 +3686,15 @@ async function loadChecklistMapFromCloud() {
   if (!sbClient) return;
   try {
     let q = sbClient.from('pre_entry_checklists').select('*').order('created_at', { ascending: false }).limit(1000);
-    if (currentUser?.id) q = q.or(`user_id.eq.${currentUser.id},user_id.is.null`);
+    if (currentUser?.id) q = q.eq('user_id', currentUser.id);
     const { data } = await q;
     checklistByIdMap.clear();
     if (Array.isArray(data)) {
-      data.forEach((row) => checklistByIdMap.set(String(row.id), row));
+      data.forEach((row) => {
+        if (row && row.id !== undefined && !checklistByIdMap.has(String(row.id))) {
+          checklistByIdMap.set(String(row.id), row);
+        }
+      });
     }
 
     const missingIds = [...new Set(
@@ -3622,14 +3725,17 @@ async function pullTradesFromCloud(notifyUser = false) {
 
     const PAGE_SIZE = 1000;
     let fetchedRows = [];
+    let offset = 0;
     for (let page = 0; page < 50; page++) {
-      let query = sbClient.from(TRADES_TABLE).select('*').order('closed_at', { ascending: false }).range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+      let query = sbClient.from(TRADES_TABLE).select('*', { count: 'exact' }).order('closed_at', { ascending: false }).range(offset, offset + PAGE_SIZE - 1);
       if (currentUser?.id) query = query.eq('user_id', currentUser.id);
-      const { data, error } = await query;
+      const { data, count, error } = await query;
       if (error) throw error;
       const chunk = Array.isArray(data) ? data : [];
+      if (!chunk.length) break;
       fetchedRows = fetchedRows.concat(chunk);
-      if (chunk.length < PAGE_SIZE) break;
+      offset += chunk.length;
+      if (Number.isFinite(count) && fetchedRows.length >= count) break;
     }
 
     const metaRow = fetchedRows.find((r) => r.symbol === 'ACCOUNT_BALANCE' || r.external_ticket === 'MT5_ACCOUNT_META');
@@ -3736,7 +3842,13 @@ async function executeDatabaseWipe() {
     const cutoffIso = new Date(Date.now() - 365 * 86400000).toISOString();
     allTrades = allTrades.filter((t) => (t.closed_at || t.opened_at || '') >= cutoffIso);
     saveLocalTrades();
-    if (sbClient && currentUser) await sbClient.from(TRADES_TABLE).delete().eq('user_id', currentUser.id).lt('closed_at', cutoffIso);
+    if (sbClient && currentUser) {
+      await sbClient
+        .from(TRADES_TABLE)
+        .delete()
+        .eq('user_id', currentUser.id)
+        .or(`closed_at.lt.${cutoffIso},and(closed_at.is.null,opened_at.lt.${cutoffIso})`);
+    }
     populateDynamicFilterDropdowns();
     applyFilters();
     showToast('Transaksi lebih dari 1 tahun berhasil dihapus.');
@@ -3767,8 +3879,13 @@ function triggerFileDownload(filename, content, mimeType) {
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 1000);
 }
 
 function exportBackupJSON() {
@@ -3918,13 +4035,20 @@ function parseCsvRowsProperly(csvText) {
   return rows;
 }
 
+function buildValidatedLocalDate(y, m, d, hh = 0, mm = 0, ss = 0) {
+  if (m < 1 || m > 12 || d < 1 || d > 31 || hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 59) return null;
+  const dt = new Date(y, m - 1, d, hh, mm, ss);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+
 function parseFlexibleCsvDate(rawVal) {
   const str = String(rawVal || '').trim();
   if (!str) return null;
   const mt = str.match(/^(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
-  if (mt) return new Date(Number(mt[1]), Number(mt[2]) - 1, Number(mt[3]), Number(mt[4] || 0), Number(mt[5] || 0), Number(mt[6] || 0));
+  if (mt) return buildValidatedLocalDate(Number(mt[1]), Number(mt[2]), Number(mt[3]), Number(mt[4] || 0), Number(mt[5] || 0), Number(mt[6] || 0));
   const dmy = str.match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
-  if (dmy) return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]), Number(dmy[4] || 0), Number(dmy[5] || 0), Number(dmy[6] || 0));
+  if (dmy) return buildValidatedLocalDate(Number(dmy[3]), Number(dmy[2]), Number(dmy[1]), Number(dmy[4] || 0), Number(dmy[5] || 0), Number(dmy[6] || 0));
   const fb = new Date(str);
   return !isNaN(fb.getTime()) ? fb : null;
 }
@@ -4012,18 +4136,24 @@ function processCsvTextImport(text, ev) {
     const rawNotes = idx.notes >= 0 ? (cols[idx.notes] || '') : '';
     const confStr = idx.conf >= 0 ? (cols[idx.conf] || '') : '';
 
-    const notesStr = (rawNotes.startsWith('{') && rawNotes.endsWith('}'))
-      ? rawNotes
-      : JSON.stringify({
-          text: rawNotes,
-          sl: idx.sl >= 0 ? parseCsvNumericValue(cols[idx.sl], 0) : 0,
-          tp: idx.tp >= 0 ? parseCsvNumericValue(cols[idx.tp], 0) : 0,
-          refinement: idx.ref >= 0 ? (cols[idx.ref] || '') : '',
-          confirmationType: confStr || 'Tanpa Konfirmasi',
-          hasConfirmation: Boolean(confStr) && confStr.toLowerCase() !== 'tanpa konfirmasi',
-          discipline: idx.disc >= 0 ? parseCsvNumericValue(cols[idx.disc], 4) : 4,
-          ruleStatus: (idx.rule >= 0 && cols[idx.rule]) ? cols[idx.rule] : 'ON_PLAN'
-        });
+    let parsedNotesJson = null;
+    if (rawNotes.trim().startsWith('{') && rawNotes.trim().endsWith('}')) {
+      try {
+        const obj = JSON.parse(rawNotes.trim());
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) parsedNotesJson = obj;
+      } catch (e) {}
+    }
+    const notesStr = JSON.stringify({
+      text: parsedNotesJson ? (parsedNotesJson.text || '') : rawNotes,
+      sl: idx.sl >= 0 ? parseCsvNumericValue(cols[idx.sl], 0) : Number(parsedNotesJson?.sl || 0),
+      tp: idx.tp >= 0 ? parseCsvNumericValue(cols[idx.tp], 0) : Number(parsedNotesJson?.tp || 0),
+      refinement: (idx.ref >= 0 && cols[idx.ref]) ? cols[idx.ref] : (parsedNotesJson?.refinement || ''),
+      confirmationType: confStr || parsedNotesJson?.confirmationType || 'Tanpa Konfirmasi',
+      hasConfirmation: confStr ? confStr.toLowerCase() !== 'tanpa konfirmasi' : Boolean(parsedNotesJson?.hasConfirmation),
+      discipline: idx.disc >= 0 ? parseCsvNumericValue(cols[idx.disc], 4) : Number(parsedNotesJson?.discipline || 4),
+      ruleStatus: (idx.rule >= 0 && cols[idx.rule]) ? cols[idx.rule] : (parsedNotesJson?.ruleStatus || 'ON_PLAN'),
+      ...(parsedNotesJson || {})
+    });
 
     const utcH = openDt.getUTCHours();
     const inferredSession = utcH < 7 ? 'Asia' : (utcH < 12 ? 'London' : (utcH < 16 ? 'London-NY Overlap' : 'New York'));
@@ -4115,12 +4245,12 @@ function loadDemoSampleTrades() {
 const STRATEGY_FRAMEWORK_CATALOG = [
   {
     method: 'SMC Weak Trend',
-    refinements: ['OB + FVG (HTF)', 'OB', 'FVG', 'BOS LTF', 'Grab Liquidity'],
+    refinements: ['OB + FVG (HTF)', 'OB', 'FVG', 'Liq Sweep'],
     confirmations: ['MSS + Impuls FVG', 'CHoCH / MSS (LTF)', 'CISD']
   },
   {
     method: 'SMC M5 Cont',
-    refinements: ['FVG', 'Breaker', 'OB', 'BOS LTF', 'Grab Liquidity'],
+    refinements: ['FVG', 'Breaker', 'OB'],
     confirmations: ['Struktur M5 + MSS', 'CHoCH / MSS (LTF)', 'BOS LTF', 'CISD']
   },
   {
@@ -4275,6 +4405,10 @@ try {
   
   refreshIcons();
 
+  window.addEventListener('online', () => {
+    if (sbClient && currentUser) pullTradesFromCloud(false);
+  });
+
   window.addEventListener('beforeunload', () => {
     if (typeof stopReplayTimer === 'function') stopReplayTimer();
   });
@@ -4284,4 +4418,4 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initTradeJurnalApp);
 } else {
   initTradeJurnalApp();
-}
+}ccccccccccccccc

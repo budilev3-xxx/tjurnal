@@ -276,7 +276,7 @@ function mapSymbolToTradingView(rawSym) {
   if (clean.startsWith("XAG")) return "OANDA:XAGUSD";
   if (clean.includes("US30") || clean.includes("DJ30")) return "CAPITALCOM:US30";
   if (clean.includes("NAS100") || clean.includes("USTEC") || clean.includes("US100")) return "CAPITALCOM:US100";
-  if (clean.includes("SPX500") || clean.includes("US500")) return "CAPITALCOM:US500";
+  if (clean.includes("SPX500") || clean.includes("US500") || clean.includes("SP500") || clean.includes("SPX")) return "OANDA:SPX500USD";
   if (clean.startsWith("BTC")) return "BITSTAMP:BTCUSD";
   if (clean.startsWith("ETH")) return "BITSTAMP:ETHUSD";
   if (clean.endsWith("USDC") && clean.length >= 7) clean = clean.slice(0, -1);
