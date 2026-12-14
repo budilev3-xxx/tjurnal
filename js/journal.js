@@ -1460,6 +1460,12 @@ function toggleTradingViewEmbed(target) {
   }
 }
 
+function safeToIsoString(val, fallbackIso = '') {
+  if (!val) return fallbackIso;
+  const d = new Date(val);
+  return !isNaN(d.getTime()) ? d.toISOString() : fallbackIso;
+}
+
 function buildDraftTradeFromForm() {
   const existingId = $('f-id')?.value || '';
   const existing = allTrades.find((t) => String(t[TRADE_ID_FIELD]) === String(existingId));
@@ -1471,8 +1477,8 @@ function buildDraftTradeFromForm() {
     side: $('f-side')?.value || 'BUY',
     entry_price: Number($('f-entry')?.value) || 0,
     exit_price: Number($('f-exit')?.value) || 0,
-    opened_at: $('f-opened')?.value ? new Date($('f-opened').value).toISOString() : new Date().toISOString(),
-    closed_at: $('f-closed')?.value ? new Date($('f-closed').value).toISOString() : new Date().toISOString(),
+    opened_at: safeToIsoString($('f-opened')?.value, new Date().toISOString()),
+    closed_at: safeToIsoString($('f-closed')?.value, new Date().toISOString()),
     __overrideMeta: {
       ...prevMeta,
       sl: Number($('f-sl')?.value) || 0,
@@ -1702,7 +1708,9 @@ async function refreshSingleTradeChecklistFromCloud(trade) {
         checklistByIdMap.set(String(byKeyRows[0].id), byKeyRows[0]);
         invalidateChecklistMatchCache();
         if (!trade.checklist_id) {
-          trade.checklist_id = byKeyRows[0].id;
+          trade = { ...trade, checklist_id: byKeyRows[0].id };
+          const idx = allTrades.findIndex((t) => String(t[TRADE_ID_FIELD]) === String(trade[TRADE_ID_FIELD]));
+          if (idx >= 0) allTrades[idx] = trade;
           isDirty = true;
         }
       }
@@ -1930,8 +1938,8 @@ async function saveTradeForm(ev) {
     manualEditCount: (Number(prevMeta.manualEditCount) || 0) + 1
   };
 
-  const openedIso = $('f-opened').value ? new Date($('f-opened').value).toISOString() : new Date().toISOString();
-  const closedIso = $('f-closed').value ? new Date($('f-closed').value).toISOString() : openedIso;
+  const openedIso = safeToIsoString($('f-opened').value, new Date().toISOString());
+  const closedIso = safeToIsoString($('f-closed').value, openedIso);
 
   const record = {
     ...(existing || {}),
@@ -3202,7 +3210,8 @@ function renderEdgeLab() {
 
     addStat(maps.setup, setupName, pnl, r, cls.outcome, pips);
     addStat(maps.confirm, `${refName} | ${confName}`, pnl, r, cls.outcome, pips);
-    addStat(maps.combo, `${setupName}|||${refName}|||${confName}`, pnl, r, cls.outcome, pips, meta.maeR !== null ? Number(meta.maeR) : null);
+    const validMaeR = (meta.maeR !== null && meta.maeR !== '' && Number.isFinite(Number(meta.maeR))) ? Number(meta.maeR) : null;
+    addStat(maps.combo, `${setupName}|||${refName}|||${confName}`, pnl, r, cls.outcome, pips, validMaeR);
     addStat(maps.session, t.session_name || 'Unknown', pnl, r, cls.outcome);
 
     const dObj = new Date(t.opened_at || t.closed_at || 0);
@@ -3683,11 +3692,14 @@ async function supabaseSignOut() {
 }
 
 async function loadChecklistMapFromCloud() {
-  if (!sbClient) return;
+  if (!sbClient || !currentUser?.id) return;
   try {
-    let q = sbClient.from('pre_entry_checklists').select('*').order('created_at', { ascending: false }).limit(1000);
-    if (currentUser?.id) q = q.eq('user_id', currentUser.id);
-    const { data } = await q;
+    let q = sbClient.from('pre_entry_checklists').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(1000);
+    const { data, error } = await q;
+    if (error) {
+      console.warn('Gagal memuat checklist dari Cloud:', error);
+      return;
+    }
     checklistByIdMap.clear();
     if (Array.isArray(data)) {
       data.forEach((row) => {
@@ -3840,27 +3852,48 @@ async function executeDatabaseWipe() {
 
   if (mode === 'OLD_1Y') {
     const cutoffIso = new Date(Date.now() - 365 * 86400000).toISOString();
-    allTrades = allTrades.filter((t) => (t.closed_at || t.opened_at || '') >= cutoffIso);
+    allTrades = allTrades.filter((t) =>
+      t?.symbol === 'ACCOUNT_BALANCE' || t?.external_ticket === 'MT5_ACCOUNT_META' || (t.closed_at || t.opened_at || '') >= cutoffIso
+    );
     saveLocalTrades();
+    let cloudOk = !(sbClient && currentUser);
     if (sbClient && currentUser) {
-      await sbClient
+      const { error } = await sbClient
         .from(TRADES_TABLE)
         .delete()
         .eq('user_id', currentUser.id)
+        .neq('symbol', 'ACCOUNT_BALANCE')
         .or(`closed_at.lt.${cutoffIso},and(closed_at.is.null,opened_at.lt.${cutoffIso})`);
+      if (error) console.warn('Gagal menghapus transaksi lama di Cloud:', error);
+      else cloudOk = true;
     }
     populateDynamicFilterDropdowns();
     applyFilters();
-    showToast('Transaksi lebih dari 1 tahun berhasil dihapus.');
+    showToast(
+      cloudOk
+        ? 'Transaksi lebih dari 1 tahun berhasil dihapus.'
+        : 'Terhapus di Lokal, tetapi gagal hapus di Cloud (akan muncul lagi saat sync).',
+      !cloudOk
+    );
     return;
   }
 
   allTrades = [];
   saveLocalTrades();
-  if (sbClient && currentUser) await sbClient.from(TRADES_TABLE).delete().eq('user_id', currentUser.id);
+  let cloudOk = !(sbClient && currentUser);
+  if (sbClient && currentUser) {
+    const { error } = await sbClient.from(TRADES_TABLE).delete().eq('user_id', currentUser.id);
+    if (error) console.warn('Gagal menghapus seluruh transaksi di Cloud:', error);
+    else cloudOk = true;
+  }
   populateDynamicFilterDropdowns();
   applyFilters();
-  showToast('Seluruh data transaksi telah dihapus.');
+  showToast(
+    cloudOk
+      ? 'Seluruh data transaksi telah dihapus.'
+      : 'Terhapus di Lokal, tetapi gagal hapus di Cloud (akan muncul lagi saat sync).',
+    !cloudOk
+  );
 }
 
 // ==================== IMPORT / EXPORT CSV, JSON & DEMO DATA ====================
@@ -3927,7 +3960,7 @@ function exportCSV() {
   const rows = [
     header,
     ...trades.map((t) => {
-      const openedIso = t.opened_at ? new Date(t.opened_at).toISOString() : '';
+      const openedIso = safeToIsoString(t.opened_at, '');
       return [
         t.external_ticket || `CSV_${t.id || Date.now()}`,
         String(t.symbol || '').toUpperCase().trim(),
@@ -3943,7 +3976,7 @@ function exportCSV() {
         t.emotion_tag || 'Tenang & Disiplin',
         typeof t.notes === 'string' ? t.notes : JSON.stringify(t.notes || {}),
         openedIso,
-        t.closed_at ? new Date(t.closed_at).toISOString() : openedIso,
+        safeToIsoString(t.closed_at, openedIso),
         t.checklist_id || '',
         t.checklist_status || 'not_filled'
       ];
@@ -4418,4 +4451,4 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initTradeJurnalApp);
 } else {
   initTradeJurnalApp();
-}ccccccccccccccc
+}
