@@ -357,9 +357,14 @@
           <span class="text-slate-300">
             <strong id="ignoredTradesCount" class="num-mono text-amber-300">0</strong> trade diabaikan dari sinkronisasi
           </span>
-          <button type="button" onclick="restoreAllIgnoredTrades()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold border border-slate-700/70 shrink-0 transition">
-            Tampilkan Ulang
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openIgnoredTradesModal('ignored')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-semibold border border-amber-500/35 transition">
+              Kelola Tabel
+            </button>
+            <button type="button" id="restoreAllIgnoredBtn" onclick="restoreAllIgnoredTrades()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold border border-slate-700/70 transition">
+              Tampilkan Ulang
+            </button>
+          </div>
         </div>
 
         <!-- Statistik Ringkas Checklist -->
@@ -392,6 +397,68 @@
       </section>
     </div>
   </main>
+
+  <!-- MODAL KELOLA TRANSAKSI HIDE / SINKRONISASI -->
+  <div id="ignoredTradesModal" onclick="if(event.target===this) closeIgnoredTradesModal()" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden border border-slate-700/70 shadow-2xl text-xs">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-800/80 flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="eye-off" class="w-4 h-4 text-amber-300"></i>
+          </span>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white leading-tight">Kelola Transaksi Hide / Sinkronisasi</h3>
+            <p class="text-[11px] text-slate-400">Centang transaksi yang ingin disembunyikan (hide), atau hapus centang untuk memunculkannya kembali.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeIgnoredTradesModal()" title="Tutup" class="p-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <input id="ignoredModalSearch" type="text" oninput="renderIgnoredTradesModalTable()" placeholder="Cari pair, arah (BUY/SELL), atau tiket..." class="flex-1 min-w-[180px] bg-slate-950/75 border border-slate-700/70 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-cyan-400" />
+        <div id="ignoredModalFilterPills" class="inline-flex items-center gap-1 bg-slate-950/75 p-1 rounded-xl border border-slate-700/70">
+          <button type="button" data-modal-filter="all" onclick="setIgnoredModalFilter('all')" class="pill-btn active px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 transition">Semua</button>
+          <button type="button" data-modal-filter="active" onclick="setIgnoredModalFilter('active')" class="pill-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 transition">Aktif</button>
+          <button type="button" data-modal-filter="ignored" onclick="setIgnoredModalFilter('ignored')" class="pill-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 transition">Disembunyikan</button>
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-y-auto border-y border-slate-800/80">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 z-10 bg-slate-950/95 text-[11px] text-slate-400 uppercase tracking-wider border-b border-slate-800">
+            <tr>
+              <th class="py-2.5 pl-4 pr-2 w-10">
+                <input id="ignoredModalSelectAll" type="checkbox" onchange="toggleAllVisibleIgnoredModal(this.checked)" title="Centang / hapus centang semua baris yang tampil" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+              </th>
+              <th class="py-2.5 px-2">Waktu</th>
+              <th class="py-2.5 px-2">Pair &amp; Arah</th>
+              <th class="py-2.5 px-2 text-right">Entry</th>
+              <th class="py-2.5 px-2 text-right">PnL</th>
+              <th class="py-2.5 pl-2 pr-4 text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody id="ignoredModalTbody" class="divide-y divide-slate-800/60"></tbody>
+        </table>
+      </div>
+
+      <div class="px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <span id="ignoredModalSummary" class="text-[11px] text-slate-400 num-mono">0 disembunyikan • 0 aktif</span>
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <button type="button" onclick="uncheckAllIgnoredModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-cyan-300 font-semibold border border-slate-700/70 transition">
+            Tampilkan Semua
+          </button>
+          <button type="button" onclick="closeIgnoredTradesModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 font-semibold border border-slate-700/70 transition">
+            Batal
+          </button>
+          <button type="button" id="saveIgnoredModalBtn" onclick="saveIgnoredTradesModalChanges()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold transition">
+            Simpan Perubahan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="./js/checklist.js"></script>
 </body>
