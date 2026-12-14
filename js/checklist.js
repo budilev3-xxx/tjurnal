@@ -697,9 +697,12 @@ async function saveIgnoredTradesModalChanges() {
 
 async function ignoreSelectedTradeForChecklist(checklistId) {
   const selectEl = document.getElementById("tradeSelect_" + checklistId);
-  const tradeId = selectEl ? String(selectEl.value || "").trim() : "";
+  const multiChecked = Array.from(document.querySelectorAll(`input[name="multiTrade_${checklistId}"]:checked`))
+    .map(cb => String(cb.value || "").trim())
+    .filter(Boolean);
+  const tradeId = (selectEl && selectEl.value) ? String(selectEl.value).trim() : (multiChecked[0] || "");
   if (!tradeId) {
-    setFeedback("Pilih dulu transaksi pada dropdown yang ingin disembunyikan dari daftar sinkronisasi.", "warning");
+    setFeedback("Pilih atau centang dulu transaksi yang ingin disembunyikan dari daftar sinkronisasi.", "warning");
     return;
   }
 
@@ -1652,6 +1655,155 @@ async function unmatchChecklist(checklistId) {
   }
 }
 
+async function unmatchSingleTradeFromChecklist(checklistId, tradeId) {
+  if (!db || !checklistId || !tradeId) return;
+  const chk = recentRowsCache.find(r => String(r.id) === String(checklistId));
+  if (!chk) return;
+  const layerCfg = getChecklistLayerConfig(chk);
+
+  try {
+    const { error: trdErr } = await db
+      .from("trades")
+      .update({ checklist_id: null, checklist_status: "not_filled" })
+      .eq("id", tradeId);
+    if (trdErr) throw trdErr;
+
+    try {
+      await db.from("trade_checklist_matches").delete()
+        .eq("checklist_id", chk.id)
+        .eq("trade_id", tradeId);
+    } catch (_) {}
+
+    const remainingTrades = availableTradesCache.filter(
+      tr => String(tr.checklist_id) === String(chk.id) && String(tr.id) !== String(tradeId)
+    );
+    const remCount = remainingTrades.length;
+    const nextStatus = remCount >= layerCfg.maxLayers ? "matched" : "pending";
+    const lastTr = remCount > 0 ? remainingTrades[remCount - 1] : null;
+    const nextKey = lastTr ? String(lastTr.external_ticket || lastTr.id) : null;
+
+    let { error: chkErr } = await db
+      .from("pre_entry_checklists")
+      .update({
+        match_status: nextStatus,
+        linked_count: remCount,
+        matched_trade_key: nextKey,
+        matched_at: remCount > 0 ? (chk.matched_at || new Date().toISOString()) : null
+      })
+      .eq("id", chk.id);
+
+    if (chkErr && /linked_count|column/i.test(String(chkErr.message || ""))) {
+      ({ error: chkErr } = await db
+        .from("pre_entry_checklists")
+        .update({
+          match_status: nextStatus,
+          matched_trade_key: nextKey,
+          matched_at: remCount > 0 ? (chk.matched_at || new Date().toISOString()) : null
+        })
+        .eq("id", chk.id));
+    }
+    if (chkErr) throw chkErr;
+
+    await loadRecentChecklists();
+    setFeedback(`1 layer trade dilepas (${remCount}/${layerCfg.maxLayers} tersisa).`, "info");
+  } catch (err) {
+    setFeedback("Gagal melepas layer trade: " + (err && err.message ? err.message : err), "error");
+  }
+}
+
+async function linkMultiSelectedTradesToChecklist(checklistId) {
+  if (!db || !checklistId) return;
+  if (isLinkingChecklistTrade) {
+    setFeedback("Proses pemasangan sedang berjalan, mohon tunggu sebentar...", "info");
+    return;
+  }
+
+  const chk = recentRowsCache.find(r => String(r.id) === String(checklistId));
+  if (!chk) return;
+  const layerCfg = getChecklistLayerConfig(chk);
+  const existingLinked = availableTradesCache.filter(t => String(t.checklist_id) === String(chk.id));
+  const remainingSlots = Math.max(0, layerCfg.maxLayers - existingLinked.length);
+
+  const checkboxes = Array.from(document.querySelectorAll(`input[name="multiTrade_${checklistId}"]:checked`));
+  const selectedIds = checkboxes.map(cb => String(cb.value)).filter(Boolean);
+  if (!selectedIds.length) {
+    setFeedback("Centang minimal 1 transaksi terlebih dahulu untuk dipasangkan.", "warning");
+    return;
+  }
+  if (selectedIds.length > remainingSlots) {
+    setFeedback(`Maksimal ${remainingSlots} layer lagi untuk checklist ini (Anda mencentang ${selectedIds.length}).`, "warning");
+    return;
+  }
+
+  isLinkingChecklistTrade = true;
+  try {
+    const summary = computeChecklistSummary(chk.checklist_items);
+    const mappedStatus = summary.status === "empty" ? "not_filled" : summary.status;
+    let linkedNow = 0;
+    let currentCount = existingLinked.length;
+
+    for (const tid of selectedIds) {
+      const tr = availableTradesCache.find(t => String(t.id) === tid);
+      if (!tr) continue;
+      const tradeKey = String(tr.external_ticket || tr.id);
+
+      let rpcOk = false;
+      try {
+        const { data: rpcRes, error: rpcErr } = await db.rpc("apply_trade_checklist_match", {
+          p_checklist_id: chk.id,
+          p_trade_id: tr.id,
+          p_checklist_status: mappedStatus,
+          p_trade_key: tradeKey,
+          p_layer_index: currentCount + 1,
+          p_match_method: "manual",
+          p_match_score: Math.round(evaluateChecklistTradeMatch(chk, tr).score || 0),
+          p_tie_broken: false,
+          p_reason: "manual_multi_layer"
+        });
+        if (!rpcErr && rpcRes && rpcRes.ok) {
+          rpcOk = true;
+          currentCount = Number(rpcRes.linked_count || (currentCount + 1));
+          linkedNow++;
+        }
+      } catch (_) {}
+
+      if (!rpcOk) {
+        const { error: trdErr } = await db
+          .from("trades")
+          .update({ checklist_id: chk.id, checklist_status: mappedStatus })
+          .eq("id", tr.id);
+        if (trdErr) throw trdErr;
+
+        currentCount++;
+        const nextStatus = currentCount >= layerCfg.maxLayers ? "matched" : "pending";
+        const { error: chkErr } = await db
+          .from("pre_entry_checklists")
+          .update({
+            match_status: nextStatus,
+            matched_trade_key: tradeKey,
+            matched_at: new Date().toISOString()
+          })
+          .eq("id", chk.id);
+        if (chkErr) throw chkErr;
+        linkedNow++;
+      }
+
+      const localSet = getLocalIgnoredTradeIdsSet();
+      if (localSet.has(tid)) {
+        localSet.delete(tid);
+        saveIgnoredTradeIdsSet(localSet);
+      }
+    }
+
+    await loadRecentChecklists();
+    setFeedback(`${linkedNow} transaksi berhasil dipasangkan ke checklist (${currentCount}/${layerCfg.maxLayers} Layer).`, "success");
+  } catch (err) {
+    setFeedback("Gagal memasangkan multi-layer: " + (err && err.message ? err.message : err), "error");
+  } finally {
+    isLinkingChecklistTrade = false;
+  }
+}
+
 // ==================== EVALUASI KECOCOKAN CHECKLIST <-> TRADE ====================
 function extractPlannedEntryFromChecklist(chk) {
   if (!chk) return null;
@@ -2462,58 +2614,107 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
     ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold num-mono bg-violet-500/15 text-violet-300 border border-violet-500/30">${linkedTradesForRow.length}/${layerCfg.maxLayers} Layer</span>`
     : "";
 
+  const formatLinkedChip = (tr, idx) => {
+    const lp = Number(tr?.pnl || 0);
+    const lpAbs = Math.abs(lp);
+    const lpSign = lpAbs < 0.005 ? "" : (lp < 0 ? "-" : "+");
+    const lpText = `${lpSign}$${lpAbs.toFixed(2)}`;
+    const prefix = layerCfg.maxLayers > 1 ? `L${idx + 1}: ` : "";
+    return `
+      <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-emerald-950/35 border border-emerald-500/25 text-[11px]">
+        <span class="text-emerald-300/95 truncate num-mono">${escapeHtml(prefix)}${escapeHtml(tr.symbol || "-")} ${escapeHtml(tr.side || "")} @${escapeHtml(String(tr.entry_price ?? "-"))} (${escapeHtml(lpText)})</span>
+        <button type="button" data-chk-action="unmatch-trade" data-chk-id="${escapeHtml(row.id)}" data-trade-id="${escapeHtml(tr.id)}" class="px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 text-[10px] font-semibold shrink-0 transition">
+          Lepas
+        </button>
+      </div>
+    `;
+  };
+
+  const linkedListHtml = linkedTradesForRow.length > 0
+    ? `<div class="mt-2 pt-2 border-t border-slate-800/70 space-y-1">${linkedTradesForRow.map((tr, i) => formatLinkedChip(tr, i)).join("")}</div>`
+    : "";
+
   let manualLinkHtml = "";
   if (!isMatchedView) {
     const candidatePool = availableTradesCache.filter(tr => !tr.checklist_id && !ignoredSet.has(String(tr.id)));
-
     const scoredTrades = candidatePool
       .map(tr => ({ tr, evalRes: evaluateChecklistTradeMatch(row, tr) }))
       .sort((a, b) => b.evalRes.score - a.evalRes.score);
 
-    const bestSuggested = scoredTrades.length && scoredTrades[0].evalRes.score >= 45 ? scoredTrades[0] : null;
+    const remainingSlots = Math.max(0, layerCfg.maxLayers - linkedTradesForRow.length);
 
-    const optionsHtml = scoredTrades.length
-      ? `<option value="">-- Pilih trade (${scoredTrades.length} tersedia) --</option>` +
-        scoredTrades.map(item => {
-          const isSelected = bestSuggested && String(item.tr.id) === String(bestSuggested.tr.id) ? " selected" : "";
-          return `<option value="${escapeHtml(item.tr.id)}"${isSelected}>${escapeHtml(formatTradeOptionLabel(item.tr, item.evalRes))}</option>`;
-        }).join("")
-      : `<option value="">Tidak ada trade baru tanpa checklist</option>`;
+    if (layerCfg.maxLayers > 1) {
+      const topList = scoredTrades.slice(0, 15);
+      const checkboxesHtml = topList.length
+        ? `<div class="max-h-36 overflow-y-auto space-y-1 pr-1">` +
+          topList.map((item, idx) => {
+            const autoCheck = idx < remainingSlots && item.evalRes.score >= SCORE_MIN_CANDIDATE ? " checked" : "";
+            return `
+              <label class="flex items-center gap-2 px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-800 hover:border-cyan-500/40 cursor-pointer text-[11px]">
+                <input type="checkbox" name="multiTrade_${escapeHtml(row.id)}" value="${escapeHtml(item.tr.id)}"${autoCheck} class="rounded border-slate-600 bg-slate-950 text-teal-500 focus:ring-0" />
+                <span class="truncate text-slate-200 num-mono">${escapeHtml(formatTradeOptionLabel(item.tr, item.evalRes))}</span>
+              </label>
+            `;
+          }).join("") + `</div>`
+        : `<div class="text-[11px] text-slate-400 italic">Tidak ada trade baru tanpa checklist.</div>`;
 
-    const hintHtml = bestSuggested
-      ? `<div class="text-[10px] text-emerald-300/90 mt-1">Saran terbaik (${bestSuggested.evalRes.score}%): ${escapeHtml(bestSuggested.evalRes.reasons.join(" • "))}</div>`
-      : "";
-
-    manualLinkHtml = `
-      <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <select id="tradeSelect_${escapeHtml(row.id)}" class="flex-1 min-w-[160px] bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-teal-400">
-            ${optionsHtml}
-          </select>
-          <button type="button" data-chk-action="link" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[11px] font-semibold shrink-0 transition">
-            Pasangkan
-          </button>
-          <button type="button" data-chk-action="ignore" data-chk-id="${escapeHtml(row.id)}" title="Tandai transaksi terpilih pada dropdown sebagai tanpa checklist agar tidak muncul lagi di pilihan sinkronisasi" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700/70 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
-            <i data-lucide="eye-off" class="w-3 h-3"></i>
-            <span>Abaikan Trade</span>
-          </button>
+      manualLinkHtml = `
+        ${linkedListHtml}
+        <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] text-cyan-300 font-semibold">
+            <span>Pilih hingga ${remainingSlots} layer lagi:</span>
+            <span class="text-slate-400">${scoredTrades.length} tersedia</span>
+          </div>
+          ${checkboxesHtml}
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <button type="button" data-chk-action="link-multi" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[11px] font-semibold shrink-0 transition">
+              Pasangkan Terpilih
+            </button>
+            <button type="button" data-chk-action="ignore" data-chk-id="${escapeHtml(row.id)}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700/70 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
+              <i data-lucide="eye-off" class="w-3 h-3"></i>
+              <span>Abaikan Terpilih</span>
+            </button>
+          </div>
         </div>
-        ${hintHtml}
-      </div>
-    `;
-  } else {
-    const linkedTrade = availableTradesCache.find(
-      tr => String(tr.checklist_id) === String(row.id) || String(tr.external_ticket || tr.id) === String(row.matched_trade_key || "")
-    );
-    const lp = Number(linkedTrade?.pnl || 0);
-    const lpAbs = Math.abs(lp);
-    const lpSign = lpAbs < 0.005 ? "" : (lp < 0 ? "-" : "+");
-    const lpText = `${lpSign}$${lpAbs.toFixed(2)}`;
-    const linkedInfoText = linkedTrade
-      ? `${linkedTrade.symbol} ${linkedTrade.side || ""} @${linkedTrade.entry_price || "-"} (${lpText})`
-      : (row.matched_trade_key ? `Trade #${row.matched_trade_key}` : "Terhubung ke transaksi");
+      `;
+    } else {
+      const bestSuggested = scoredTrades.length && scoredTrades[0].evalRes.score >= 45 ? scoredTrades[0] : null;
+      const optionsHtml = scoredTrades.length
+        ? `<option value="">-- Pilih trade (${scoredTrades.length} tersedia) --</option>` +
+          scoredTrades.map(item => {
+            const isSelected = bestSuggested && String(item.tr.id) === String(bestSuggested.tr.id) ? " selected" : "";
+            return `<option value="${escapeHtml(item.tr.id)}"${isSelected}>${escapeHtml(formatTradeOptionLabel(item.tr, item.evalRes))}</option>`;
+          }).join("")
+        : `<option value="">Tidak ada trade baru tanpa checklist</option>`;
 
+      const hintHtml = bestSuggested
+        ? `<div class="text-[10px] text-emerald-300/90 mt-1">Saran terbaik (${Math.round(bestSuggested.evalRes.score)}%): ${escapeHtml(bestSuggested.evalRes.reasons.join(" • "))}</div>`
+        : "";
+
+      manualLinkHtml = `
+        ${linkedListHtml}
+        <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select id="tradeSelect_${escapeHtml(row.id)}" class="flex-1 min-w-[160px] bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-teal-400">
+              ${optionsHtml}
+            </select>
+            <button type="button" data-chk-action="link" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[11px] font-semibold shrink-0 transition">
+              Pasangkan
+            </button>
+            <button type="button" data-chk-action="ignore" data-chk-id="${escapeHtml(row.id)}" title="Tandai transaksi terpilih pada dropdown sebagai tanpa checklist agar tidak muncul lagi di pilihan sinkronisasi" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700/70 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
+              <i data-lucide="eye-off" class="w-3 h-3"></i>
+              <span>Abaikan Trade</span>
+            </button>
+          </div>
+          ${hintHtml}
+        </div>
+      `;
+    }
+  } else {
     const isEditingThisLink = String(editingMatchedLinkId) === String(row.id);
+    const linkedTrade = linkedTradesForRow[0] || availableTradesCache.find(
+      tr => String(tr.external_ticket || tr.id) === String(row.matched_trade_key || "")
+    );
 
     let relinkDrawerHtml = "";
     if (isEditingThisLink) {
@@ -2534,25 +2735,32 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
 
       relinkDrawerHtml = `
         <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5">
-          <div class="text-[10px] text-amber-300 font-semibold">Ganti pasangan transaksi atau lepas sinkronisasi:</div>
+          <div class="text-[10px] text-amber-300 font-semibold">${layerCfg.maxLayers > 1 ? "Lepas per layer di atas, atau lepas semua sekaligus:" : "Ganti pasangan transaksi atau lepas sinkronisasi:"}</div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <select id="tradeSelect_${escapeHtml(row.id)}" class="flex-1 min-w-[160px] bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-teal-400">
-              ${relinkOptions}
-            </select>
-            <button type="button" data-chk-action="link" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[11px] font-semibold shrink-0 transition">
-              Simpan Ganti
-            </button>
+            ${layerCfg.maxLayers <= 1 ? `
+              <select id="tradeSelect_${escapeHtml(row.id)}" class="flex-1 min-w-[160px] bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-teal-400">
+                ${relinkOptions}
+              </select>
+              <button type="button" data-chk-action="link" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[11px] font-semibold shrink-0 transition">
+                Simpan Ganti
+              </button>
+            ` : ""}
             <button type="button" data-chk-action="unmatch" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/35 text-[11px] font-semibold shrink-0 transition">
-              Lepas Match
+              ${layerCfg.maxLayers > 1 ? "Lepas Semua Layer" : "Lepas Match"}
             </button>
           </div>
         </div>
       `;
     }
 
+    const fallbackBadge = !linkedTradesForRow.length
+      ? `<span class="text-emerald-300/90 truncate num-mono">Terhubung: ${escapeHtml(row.matched_trade_key ? `Trade #${row.matched_trade_key}` : "Transaksi")}</span>`
+      : `<span class="text-emerald-300/90 text-[10px] font-semibold">${linkedTradesForRow.length} transaksi terhubung</span>`;
+
     manualLinkHtml = `
+      ${linkedListHtml}
       <div class="mt-1.5 pt-1.5 border-t border-slate-800/70 flex items-center justify-between gap-2 text-[11px]">
-        <span class="text-emerald-300/90 truncate num-mono">Terhubung: ${escapeHtml(linkedInfoText)}</span>
+        ${fallbackBadge}
         <button type="button" data-chk-action="toggle-link" data-chk-id="${escapeHtml(row.id)}" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700/70 text-[10px] font-semibold shrink-0 transition">
           ${isEditingThisLink ? "Tutup" : "Ubah Match"}
         </button>
@@ -2807,11 +3015,13 @@ async function initChecklistPage() {
       if (!btn) return;
       const action = btn.dataset.chkAction || "";
       const id = btn.dataset.chkId || "";
-      const allowedActions = new Set(["link", "ignore", "unmatch", "toggle-link", "edit", "delete"]);
+      const allowedActions = new Set(["link", "link-multi", "ignore", "unmatch", "unmatch-trade", "toggle-link", "edit", "delete"]);
       if (!id || !allowedActions.has(action)) return;
       if (action === "link") linkChecklistToSelectedTrade(id);
+      else if (action === "link-multi") linkMultiSelectedTradesToChecklist(id);
       else if (action === "ignore") ignoreSelectedTradeForChecklist(id);
       else if (action === "unmatch") unmatchChecklist(id);
+      else if (action === "unmatch-trade") unmatchSingleTradeFromChecklist(id, btn.dataset.tradeId || "");
       else if (action === "toggle-link") toggleEditMatchedLink(id);
       else if (action === "edit") startEditChecklist(id);
       else if (action === "delete") deleteChecklist(id);
