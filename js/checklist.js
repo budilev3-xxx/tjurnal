@@ -1212,6 +1212,86 @@ function removeCustomChecklistItem(idx) {
   renderChecklistGroups();
 }
 
+const MATCH_MODE_CONFIG = {
+  scalp:    { behindMin: 10, aheadMin: 60,    expiryMin: 180,   layerSpanMin: 30    },
+  intraday: { behindMin: 180, aheadMin: 1440, expiryMin: 2880,  layerSpanMin: 240   },
+  swing:    { behindMin: 60, aheadMin: 1440,  expiryMin: 4320,  layerSpanMin: 1440  },
+  position: { behindMin: 60, aheadMin: 10080, expiryMin: 20160, layerSpanMin: 20160 }
+};
+const SCORE_MIN_CANDIDATE = 58;
+const SCORE_MIN_SUGGEST   = 45;
+const MATCH_WEIGHTS = { price: 40, sl: 15, tp: 15, time: 30 };
+
+function getTradeOpenMs(tr) {
+  const om = Number(tr?.open_ms);
+  if (Number.isFinite(om) && om > 0) return om;
+  const raw = tr?.opened_at || tr?.closed_at || tr?.created_at;
+  const ms = raw ? new Date(raw).getTime() : NaN;
+  return Number.isFinite(ms) && ms > 0 ? ms : 0;
+}
+
+function getChecklistCreatedMs(chk) {
+  const cm = Number(chk?.created_ms);
+  if (Number.isFinite(cm) && cm > 0) return cm;
+  const ms = chk?.created_at ? new Date(chk.created_at).getTime() : NaN;
+  return Number.isFinite(ms) && ms > 0 ? ms : 0;
+}
+
+function getChecklistLayerConfig(chk) {
+  let m = chk?.meta;
+  if (typeof m === "string") {
+    try { m = JSON.parse(m); } catch (_) { m = {}; }
+  }
+  if (!m || typeof m !== "object") m = {};
+  const maxLayers = Math.max(1, Math.min(20, Math.round(Number(m.max_layers) || 1)));
+  const mode = MATCH_MODE_CONFIG[m.mode] ? m.mode : "intraday";
+  const modeDefaults = MATCH_MODE_CONFIG[mode];
+  const rMinRaw = Number(m.entry_range_min);
+  const rMaxRaw = Number(m.entry_range_max);
+  let rangeMin = (Number.isFinite(rMinRaw) && rMinRaw > 0) ? rMinRaw : null;
+  let rangeMax = (Number.isFinite(rMaxRaw) && rMaxRaw > 0) ? rMaxRaw : null;
+  if (rangeMin !== null && rangeMax !== null && rangeMin > rangeMax) {
+    const tmp = rangeMin;
+    rangeMin = rangeMax;
+    rangeMax = tmp;
+  }
+  return {
+    maxLayers,
+    mode,
+    maxBehindMin: Number(m.max_behind_min) || modeDefaults.behindMin,
+    maxAheadMin: Number(m.max_ahead_min) || modeDefaults.aheadMin,
+    maxExpiryMin: Number(m.max_expiry_min) || modeDefaults.expiryMin,
+    maxLayerSpanMin: Number(m.max_layer_span_min) || modeDefaults.layerSpanMin,
+    rangeMin,
+    rangeMax,
+    entryRangeMarginPct: Number.isFinite(Number(m.entry_range_margin_pct)) ? Number(m.entry_range_margin_pct) : 0.05,
+    correlationToken: String(m.correlation_token || chk?.correlation_token || "").trim()
+  };
+}
+
+function onMaxLayersChanged() {
+  const el = document.getElementById("inputMaxLayers");
+  const wrap = document.getElementById("entryRangeInputsWrap");
+  const hint = document.getElementById("layerHintBadge");
+  const val = Math.max(1, Math.min(20, Math.round(Number(el?.value) || 1)));
+  const isMulti = val > 1;
+  if (wrap) wrap.classList.toggle("hidden", !isMulti);
+  if (hint) hint.classList.toggle("hidden", !isMulti);
+  if (isMulti) {
+    const minEl = document.getElementById("inputEntryRangeMin");
+    const entryEl = document.getElementById("inputPlannedEntry");
+    if (minEl && !minEl.value && entryEl && entryEl.value) {
+      minEl.value = entryEl.value;
+    }
+  }
+}
+
+function setPresetMaxLayers(n) {
+  const el = document.getElementById("inputMaxLayers");
+  if (el) el.value = String(Math.max(1, Math.min(20, Number(n) || 1)));
+  onMaxLayersChanged();
+}
+
 function resetCurrentChecklist() {
   currentItems = cloneDefaultItems();
   const symEl = document.getElementById("inputSymbol");
@@ -1231,6 +1311,11 @@ function resetCurrentChecklist() {
   if (document.getElementById("inputRefinement")) document.getElementById("inputRefinement").value = "";
   if (document.getElementById("inputConfirmation")) document.getElementById("inputConfirmation").value = "";
   if (document.getElementById("inputEntryReason")) document.getElementById("inputEntryReason").value = "";
+  if (document.getElementById("inputTradeMode")) document.getElementById("inputTradeMode").value = "intraday";
+  if (document.getElementById("inputMaxLayers")) document.getElementById("inputMaxLayers").value = "1";
+  if (document.getElementById("inputEntryRangeMin")) document.getElementById("inputEntryRangeMin").value = "";
+  if (document.getElementById("inputEntryRangeMax")) document.getElementById("inputEntryRangeMax").value = "";
+  onMaxLayersChanged();
   selectPlannedSide("");
   setFeedback("");
   updateChecklistLivePlanRR();
@@ -1271,8 +1356,24 @@ async function saveChecklist() {
   try {
     const symbol = String(document.getElementById("inputSymbol")?.value || "").toUpperCase().trim();
     const side = String(document.getElementById("inputSide")?.value || "").toUpperCase().trim();
+    const maxLayers = Math.max(1, Math.min(20, Math.round(Number(document.getElementById("inputMaxLayers")?.value) || 1)));
+    const rMinRaw = document.getElementById("inputEntryRangeMin")?.value;
+    const rMaxRaw = document.getElementById("inputEntryRangeMax")?.value;
+    let entryRangeMin = (rMinRaw !== "" && rMinRaw !== null && Number.isFinite(Number(rMinRaw)) && Number(rMinRaw) > 0) ? Number(rMinRaw) : null;
+    let entryRangeMax = (rMaxRaw !== "" && rMaxRaw !== null && Number.isFinite(Number(rMaxRaw)) && Number(rMaxRaw) > 0) ? Number(rMaxRaw) : null;
+    if (entryRangeMin !== null && entryRangeMax !== null && entryRangeMin > entryRangeMax) {
+      const tmp = entryRangeMin;
+      entryRangeMin = entryRangeMax;
+      entryRangeMax = tmp;
+    }
+
     const plannedEntryRaw = document.getElementById("inputPlannedEntry")?.value;
-    const plannedEntry = plannedEntryRaw !== "" && plannedEntryRaw !== null ? Number(plannedEntryRaw) : null;
+    let plannedEntry = plannedEntryRaw !== "" && plannedEntryRaw !== null ? Number(plannedEntryRaw) : null;
+    if ((!Number.isFinite(plannedEntry) || plannedEntry <= 0) && entryRangeMin !== null && entryRangeMax !== null) {
+      plannedEntry = Number(((entryRangeMin + entryRangeMax) / 2).toFixed(4));
+    } else if ((!Number.isFinite(plannedEntry) || plannedEntry <= 0) && (entryRangeMin !== null || entryRangeMax !== null)) {
+      plannedEntry = entryRangeMin !== null ? entryRangeMin : entryRangeMax;
+    }
     const hasValidPlannedEntry = Number.isFinite(plannedEntry) && plannedEntry > 0;
     const rawNote = String(document.getElementById("inputPlanNote")?.value || "").trim();
 
@@ -1301,7 +1402,23 @@ async function saveChecklist() {
     const plannedTp = plannedTpRaw !== "" && plannedTpRaw !== null ? Number(plannedTpRaw) : null;
     const plannedRr = computeChecklistPlannedRR();
 
+    const tradeModeVal = MATCH_MODE_CONFIG[document.getElementById("inputTradeMode")?.value] ? document.getElementById("inputTradeMode").value : "intraday";
+    const modeCfg = MATCH_MODE_CONFIG[tradeModeVal];
+    const existingRowForToken = editingChecklistId ? recentRowsCache.find(r => String(r.id) === String(editingChecklistId)) : null;
+    const existingToken = existingRowForToken ? getChecklistLayerConfig(existingRowForToken).correlationToken : "";
+    const correlationToken = existingToken || ("chk-" + Date.now().toString(36));
+
     const metaPayload = {
+      mode: tradeModeVal,
+      max_behind_min: modeCfg.behindMin,
+      max_ahead_min: modeCfg.aheadMin,
+      max_expiry_min: modeCfg.expiryMin,
+      max_layer_span_min: modeCfg.layerSpanMin,
+      entry_range_margin_pct: 0.05,
+      correlation_token: correlationToken,
+      max_layers: maxLayers,
+      entry_range_min: maxLayers > 1 ? entryRangeMin : null,
+      entry_range_max: maxLayers > 1 ? entryRangeMax : null,
       planned_sl: (Number.isFinite(plannedSl) && plannedSl > 0) ? plannedSl : null,
       planned_tp: (Number.isFinite(plannedTp) && plannedTp > 0) ? plannedTp : null,
       planned_rr: (plannedRr !== null && Number.isFinite(plannedRr)) ? Number(plannedRr.toFixed(2)) : null,
@@ -1435,6 +1552,12 @@ function startEditChecklist(checklistId) {
   if (document.getElementById("inputPlannedSl")) document.getElementById("inputPlannedSl").value = m.planned_sl || "";
   if (document.getElementById("inputPlannedTp")) document.getElementById("inputPlannedTp").value = m.planned_tp || "";
   if (document.getElementById("inputEntryReason")) document.getElementById("inputEntryReason").value = m.entry_reason || "";
+  const layerCfg = getChecklistLayerConfig(row);
+  if (document.getElementById("inputTradeMode")) document.getElementById("inputTradeMode").value = layerCfg.mode;
+  if (document.getElementById("inputMaxLayers")) document.getElementById("inputMaxLayers").value = String(layerCfg.maxLayers);
+  if (document.getElementById("inputEntryRangeMin")) document.getElementById("inputEntryRangeMin").value = layerCfg.rangeMin !== null ? layerCfg.rangeMin : "";
+  if (document.getElementById("inputEntryRangeMax")) document.getElementById("inputEntryRangeMax").value = layerCfg.rangeMax !== null ? layerCfg.rangeMax : "";
+  onMaxLayersChanged();
   updateChecklistLivePlanRR();
   updatePsychologyWarningBanner();
   renderChecklistStrategyPickers();
@@ -1545,50 +1668,89 @@ function extractPlannedEntryFromChecklist(chk) {
 
 function evaluateChecklistTradeMatch(chk, tr) {
   const reasons = [];
-  let score = 0;
+  const cfg = getChecklistLayerConfig(chk);
+
+  const chkAcc = String(chk?.account_id || "").trim();
+  const trAcc = String(tr?.account_id || "").trim();
+  if (chkAcc && trAcc && chkAcc !== trAcc) {
+    return { score: -1, reasons: ["Akun berbeda"], rejectReason: "account_mismatch", method: "rejected" };
+  }
 
   const chkSym = chk?.symbol ? normalizeBrokerSymbol(chk.symbol) : "";
   const trSym = tr?.symbol ? normalizeBrokerSymbol(tr.symbol) : "";
   if (chkSym && trSym && chkSym !== trSym) {
-    return { score: -1, reasons: ["Pair berbeda"] };
+    return { score: -1, reasons: ["Pair berbeda"], rejectReason: "symbol_mismatch", method: "rejected" };
   }
 
   const chkSide = String(chk?.side || "").toUpperCase();
   const trSide = String(tr?.side || "").toUpperCase();
   if ((chkSide === "BUY" || chkSide === "SELL") && (trSide === "BUY" || trSide === "SELL") && chkSide !== trSide) {
-    return { score: -1, reasons: ["Arah berbeda"] };
+    return { score: -1, reasons: ["Arah berbeda"], rejectReason: "direction_mismatch", method: "rejected" };
   }
 
-  if (chkSym && trSym && chkSym === trSym) {
-    score += 25;
-    reasons.push("Pair sama");
-  } else if (!chkSym) {
-    score += 10;
-  }
-
-  if ((chkSide === "BUY" || chkSide === "SELL") && chkSide === trSide) {
-    score += 15;
-    reasons.push("Arah " + trSide);
-  } else if (!chkSide) {
-    score += 6;
-  }
-
-  const plannedEntry = extractPlannedEntryFromChecklist(chk);
-  const actualEntry = Number(tr?.entry_price);
-  if (plannedEntry && Number.isFinite(actualEntry) && actualEntry > 0) {
-    const relDiffPct = (Math.abs(actualEntry - plannedEntry) / actualEntry) * 100;
-    if (relDiffPct <= 0.05) {
-      score += 35;
-      reasons.push("Harga entry presisi");
-    } else if (relDiffPct <= 0.20) {
-      score += 26;
-      reasons.push("Harga entry dekat");
-    } else if (relDiffPct <= 0.60) {
-      score += 15;
-      reasons.push("Harga searah zona");
-    } else {
-      score -= 10;
+  const chkMs = getChecklistCreatedMs(chk);
+  const openMs = getTradeOpenMs(tr);
+  let diffMin = 0;
+  if (chkMs > 0 && openMs > 0) {
+    diffMin = (openMs - chkMs) / 60000;
+    if (diffMin < -cfg.maxBehindMin) {
+      return { score: -1, reasons: ["Trade dibuka terlalu jauh sebelum checklist"], rejectReason: "too_early", method: "rejected" };
     }
+    if (diffMin > cfg.maxAheadMin) {
+      return { score: -1, reasons: ["Melewati batas waktu mode " + cfg.mode], rejectReason: "too_late", method: "rejected" };
+    }
+  }
+
+  const actualEntry = Number(tr?.entry_price);
+  if (cfg.rangeMin !== null && cfg.rangeMax !== null && Number.isFinite(actualEntry) && actualEntry > 0) {
+    const margin = cfg.entryRangeMarginPct / 100;
+    const lo = cfg.rangeMin * (1 - margin);
+    const hi = cfg.rangeMax * (1 + margin);
+    const floorActual = Math.floor(actualEntry);
+    const inFloorRange = Number.isInteger(cfg.rangeMin) && Number.isInteger(cfg.rangeMax) && floorActual >= cfg.rangeMin && floorActual <= cfg.rangeMax;
+    if (!inFloorRange && (actualEntry < lo || actualEntry > hi)) {
+      return { score: -1, reasons: ["Di luar rentang entry"], rejectReason: "outside_range", method: "rejected" };
+    }
+  }
+
+  // Correlation ID short-circuit
+  const trComment = String(tr?.comment || "").trim();
+  if (cfg.correlationToken && trComment && trComment.includes(cfg.correlationToken)) {
+    reasons.push("Correlation ID cocok");
+    return { score: 100, reasons, method: "correlation_id", breakdown: { price: 0, sl: 0, tp: 0, time: 0 } };
+  }
+
+  if (chkSym && trSym && chkSym === trSym) reasons.push("Pair sama");
+  if ((chkSide === "BUY" || chkSide === "SELL") && chkSide === trSide) reasons.push("Arah " + trSide);
+
+  const isFloorMatchFn = (planned, actual) => {
+    if (!Number.isInteger(planned) || Math.floor(actual) !== planned) return false;
+    const rawPct = (Math.abs(actual - planned) / actual) * 100;
+    return rawPct <= 0.25;
+  };
+
+  // 1. Price Penalty (max 40)
+  let pPenalty = 0;
+  const plannedEntry = extractPlannedEntryFromChecklist(chk);
+  if (cfg.rangeMin !== null && cfg.rangeMax !== null) {
+    pPenalty = 0;
+    reasons.push("Dalam rentang entry");
+  } else if (plannedEntry && Number.isFinite(actualEntry) && actualEntry > 0) {
+    if (isFloorMatchFn(plannedEntry, actualEntry)) {
+      pPenalty = 0.05;
+      reasons.push("Harga entry presisi (floor)");
+    } else {
+      const rawPct = (Math.abs(actualEntry - plannedEntry) / actualEntry) * 100;
+      if (rawPct <= 0.05) {
+        pPenalty = rawPct * 20;
+        reasons.push("Harga entry presisi");
+      } else {
+        pPenalty = Math.min(1, rawPct) * MATCH_WEIGHTS.price;
+        if (rawPct <= 0.25) reasons.push("Harga entry dekat");
+      }
+    }
+  } else if (!plannedEntry) {
+    pPenalty = MATCH_WEIGHTS.price * 0.25;
   }
 
   let chkMeta = chk?.meta;
@@ -1605,7 +1767,6 @@ function evaluateChecklistTradeMatch(chk, tr) {
     if (mSl) trNotesObj.sl = Number(mSl[1]);
     if (mTp) trNotesObj.tp = Number(mTp[1]);
   }
-
   const pickPosNum = (...vals) => {
     for (const v of vals) {
       const n = Number(v);
@@ -1614,79 +1775,101 @@ function evaluateChecklistTradeMatch(chk, tr) {
     return 0;
   };
 
+  // 2. SL Penalty (max 15)
+  let sPenalty = 0;
   const plannedSl = pickPosNum(chkMeta?.planned_sl, chk?.planned_sl);
   const actualSl = pickPosNum(trNotesObj.sl, trNotesObj.stop_loss, trNotesObj.stopLoss, trNotesObj.SL);
   if (plannedSl > 0 && actualSl > 0) {
-    const slDiffPct = (Math.abs(actualSl - plannedSl) / actualSl) * 100;
-    if (slDiffPct <= 0.10) {
-      score += 6;
+    if (isFloorMatchFn(plannedSl, actualSl)) {
+      sPenalty = 0.05;
       reasons.push("SL presisi");
-    } else if (slDiffPct <= 0.35) {
-      score += 4;
-      reasons.push("SL dekat");
-    } else if (slDiffPct <= 0.80) {
-      score += 2;
     } else {
-      score -= 3;
+      const slPct = (Math.abs(actualSl - plannedSl) / actualSl) * 100;
+      if (slPct <= 0.05) {
+        sPenalty = 0;
+        reasons.push("SL presisi");
+      } else {
+        sPenalty = Math.min(1, slPct / 0.5) * MATCH_WEIGHTS.sl;
+        if (slPct <= 0.25) reasons.push("SL dekat");
+      }
     }
   }
 
+  // 3. TP Penalty (max 15; mode multi-layer bebas TP)
+  let tPenalty = 0;
   const plannedTp = pickPosNum(chkMeta?.planned_tp, chk?.planned_tp);
   const actualTp = pickPosNum(trNotesObj.tp, trNotesObj.take_profit, trNotesObj.takeProfit, trNotesObj.TP);
-  if (Number.isFinite(plannedTp) && plannedTp > 0 && Number.isFinite(actualTp) && actualTp > 0) {
-    const tpDiffPct = (Math.abs(actualTp - plannedTp) / actualTp) * 100;
-    if (tpDiffPct <= 0.10) {
-      score += 6;
+  if (cfg.maxLayers > 1) {
+    if (plannedTp > 0 && actualTp > 0) {
+      const tpPct = isFloorMatchFn(plannedTp, actualTp) ? 0 : (Math.abs(actualTp - plannedTp) / actualTp) * 100;
+      tPenalty = Math.min(2, tpPct * 5);
+    }
+  } else if (plannedTp > 0 && actualTp > 0) {
+    if (isFloorMatchFn(plannedTp, actualTp)) {
+      tPenalty = 0.05;
       reasons.push("TP presisi");
-    } else if (tpDiffPct <= 0.35) {
-      score += 4;
-      reasons.push("TP dekat");
-    } else if (tpDiffPct <= 0.80) {
-      score += 2;
     } else {
-      score -= 3;
-    }
-  }
-
-  const chkRawTime = chk?.created_at;
-  const trRawTime = tr?.opened_at || tr?.closed_at;
-  const chkMs = chkRawTime ? new Date(chkRawTime).getTime() : NaN;
-  const openMs = trRawTime ? new Date(trRawTime).getTime() : NaN;
-  if (Number.isFinite(chkMs) && Number.isFinite(openMs) && chkMs > 0 && openMs > 0) {
-    const diffMin = (openMs - chkMs) / 60000;
-    if (diffMin >= -60 && diffMin <= 1440) {
-      const absMin = Math.abs(diffMin);
-      if (absMin <= 20) {
-        score += 20;
-        reasons.push("Waktu ≤ 20m");
-      } else if (absMin <= 90) {
-        score += 14;
-        reasons.push("Waktu ≤ 1.5j");
+      const tpPct = (Math.abs(actualTp - plannedTp) / actualTp) * 100;
+      if (tpPct <= 0.05) {
+        tPenalty = 0;
+        reasons.push("TP presisi");
       } else {
-        score += 7;
-        reasons.push("Hari yang sama");
+        tPenalty = Math.min(1, tpPct / 0.5) * MATCH_WEIGHTS.tp;
+        if (tpPct <= 0.25) reasons.push("TP dekat");
       }
-    } else {
-      score -= 15;
     }
   }
 
-  return { score: Math.max(0, Math.min(100, score)), reasons };
+  // 4. Time Penalty (hybrid linear + kuadratik, max 30 + 5 jika dibuat sesudah entry)
+  let wPenalty = 0;
+  if (chkMs > 0 && openMs > 0) {
+    const windowMin = diffMin < 0 ? cfg.maxBehindMin : cfg.maxAheadMin;
+    const ratio = windowMin > 0 ? Math.min(1, Math.abs(diffMin) / windowMin) : 1;
+    wPenalty = (0.3 * ratio + 0.7 * ratio * ratio) * MATCH_WEIGHTS.time;
+    if (diffMin < 0) {
+      wPenalty += 5;
+      reasons.push("Checklist sesudah entry");
+    } else if (Math.abs(diffMin) <= 20) {
+      reasons.push("Waktu ≤ 20m");
+    } else {
+      reasons.push("Mode " + cfg.mode);
+    }
+    wPenalty = Math.min(MATCH_WEIGHTS.time + 5, wPenalty);
+  }
+
+  const totalPenalty = pPenalty + sPenalty + tPenalty + wPenalty;
+  const score = Math.max(-5, Math.min(100, Number((100 - totalPenalty).toFixed(4))));
+  return {
+    score,
+    reasons,
+    method: "hungarian",
+    breakdown: {
+      price: Number(pPenalty.toFixed(3)),
+      sl: Number(sPenalty.toFixed(3)),
+      tp: Number(tPenalty.toFixed(3)),
+      time: Number(wPenalty.toFixed(3))
+    }
+  };
 }
 
 async function fetchCandidateTrades() {
   if (!db) return [];
-  let query = db
-    .from("trades")
-    .select("id, external_ticket, symbol, side, lot_size, entry_price, exit_price, pnl, session_name, setup_tag, notes, opened_at, closed_at, checklist_id, checklist_status")
-    .order("closed_at", { ascending: false })
-    .limit(1000);
+  const buildQuery = (cols) => {
+    let q = db
+      .from("trades")
+      .select(cols)
+      .order("closed_at", { ascending: false })
+      .limit(1000);
+    if (currentUser && currentUser.id) {
+      q = q.or(`user_id.eq.${currentUser.id},user_id.is.null`);
+    }
+    return q;
+  };
 
-  if (currentUser && currentUser.id) {
-    query = query.or(`user_id.eq.${currentUser.id},user_id.is.null`);
+  let { data, error } = await buildQuery("id, external_ticket, symbol, side, lot_size, entry_price, exit_price, pnl, session_name, setup_tag, notes, opened_at, closed_at, open_ms, close_ms, account_id, position_id, comment, checklist_id, checklist_status");
+  if (error && /column|does not exist|schema cache/i.test(String(error.message || ""))) {
+    ({ data, error } = await buildQuery("id, external_ticket, symbol, side, lot_size, entry_price, exit_price, pnl, session_name, setup_tag, notes, opened_at, closed_at, checklist_id, checklist_status"));
   }
-
-  const { data, error } = await query;
   if (error) throw error;
 
   availableTradesCache = (Array.isArray(data) ? data : [])
@@ -1703,7 +1886,7 @@ function formatTradeOptionLabel(tr, matchEval) {
   const pnlAbs = Math.abs(pnlNum);
   const pnlSign = pnlAbs < 0.005 ? "" : (pnlNum < 0 ? "-" : "+");
   const pnlText = `${pnlSign}$${pnlAbs.toFixed(2)}`;
-  const scoreTag = matchEval && matchEval.score >= 55 ? ` [${matchEval.score}%]` : "";
+  const scoreTag = matchEval ? (matchEval.score >= 0 ? ` [${Math.round(matchEval.score)}%]` : ` [0% • ${(matchEval.reasons || []).join(", ")}]`) : "";
   return `${tr.symbol} ${tr.side || ""} @${tr.entry_price ?? "-"} • ${pnlText} • ${dtText}${scoreTag}`;
 }
 
@@ -1736,19 +1919,24 @@ async function linkChecklistToSelectedTrade(checklistId) {
     const summary = computeChecklistSummary(chk.checklist_items);
     const mappedStatus = summary.status === "empty" ? "not_filled" : summary.status;
 
-    const oldLinkedTrade = availableTradesCache.find(
+    const layerCfg = getChecklistLayerConfig(chk);
+    const existingLinkedForChk = availableTradesCache.filter(
       t => String(t.checklist_id) === String(chk.id) && String(t.id) !== String(tr.id)
     );
+    const isReplacingSingle = layerCfg.maxLayers <= 1;
+    const oldLinkedTrade = isReplacingSingle ? existingLinkedForChk[0] : null;
 
-    const { error: clrOldTrdErr } = await db
-      .from("trades")
-      .update({
-        checklist_id: null,
-        checklist_status: "not_filled"
-      })
-      .eq("checklist_id", chk.id)
-      .neq("id", tr.id);
-    if (clrOldTrdErr) throw clrOldTrdErr;
+    if (isReplacingSingle && existingLinkedForChk.length > 0) {
+      const { error: clrOldTrdErr } = await db
+        .from("trades")
+        .update({
+          checklist_id: null,
+          checklist_status: "not_filled"
+        })
+        .eq("checklist_id", chk.id)
+        .neq("id", tr.id);
+      if (clrOldTrdErr) throw clrOldTrdErr;
+    }
 
     if (tr.checklist_id && String(tr.checklist_id) !== String(chk.id)) {
       const { error: clrPrevChkErr } = await db
@@ -1790,10 +1978,12 @@ async function linkChecklistToSelectedTrade(checklistId) {
       .eq("id", tr.id);
     if (trdErr) throw trdErr;
 
+    const newTotalForChk = (isReplacingSingle ? 0 : existingLinkedForChk.length) + 1;
+    const nextMatchStatus = newTotalForChk >= layerCfg.maxLayers ? "matched" : "pending";
     const { error: chkErr } = await db
       .from("pre_entry_checklists")
       .update({
-        match_status: "matched",
+        match_status: nextMatchStatus,
         matched_trade_key: tradeKey,
         matched_at: new Date().toISOString()
       })
@@ -1885,165 +2075,318 @@ async function syncChecklistsManually() {
       return;
     }
 
-    const solveOptimalChecklistMatching = (allChks, allTrades) => {
-      // Pre-filter wajib: hanya ikutkan checklist & trade yang punya minimal 1 kandidat score >= 55
-      const activeChkSet = new Set();
+    const linkedCountByChk = new Map();
+    const linkedTradesByChk = new Map();
+    for (const t of allTrades) {
+      if (t && t.checklist_id) {
+        const cid = String(t.checklist_id);
+        linkedCountByChk.set(cid, (linkedCountByChk.get(cid) || 0) + 1);
+        if (!linkedTradesByChk.has(cid)) linkedTradesByChk.set(cid, []);
+        linkedTradesByChk.get(cid).push(t);
+      }
+    }
+
+    // Urutkan trade berdasarkan open_ms agar batch close bersamaan tidak salah prioritas
+    const sortedTradesRows = [...tradesRows].sort((a, b) => getTradeOpenMs(a) - getTradeOpenMs(b));
+    const nowMs = Date.now();
+
+    const solveOptimalChecklistMatching = (allChks, allUnmatchedTrades) => {
+      const activeChkSlots = [];
       const activeTradeSet = new Set();
-      const pairScoreMap = new Map();
+      const pairEvalMap = new Map();
 
       const tradesBySym = new Map();
-      for (const tr of allTrades) {
+      for (const tr of allUnmatchedTrades) {
         const s = tr?.symbol ? normalizeBrokerSymbol(tr.symbol) : "";
         if (!tradesBySym.has(s)) tradesBySym.set(s, []);
         tradesBySym.get(s).push(tr);
       }
 
       for (const chk of allChks) {
+        const layerCfg = getChecklistLayerConfig(chk);
+        const createdMs = getChecklistCreatedMs(chk);
+        const existingCnt = linkedCountByChk.get(String(chk.id)) || 0;
+        const remainingSlots = Math.max(0, layerCfg.maxLayers - existingCnt);
+        if (remainingSlots <= 0) continue;
+
         const chkSym = chk?.symbol ? normalizeBrokerSymbol(chk.symbol) : "";
         const chkSide = String(chk?.side || "").toUpperCase();
-        const candidateTrades = chkSym ? (tradesBySym.get(chkSym) || []) : allTrades;
+        const candidateTrades = chkSym ? (tradesBySym.get(chkSym) || []) : allUnmatchedTrades;
+        let hasCandidate = false;
         for (const tr of candidateTrades) {
           const trSide = String(tr?.side || "").toUpperCase();
           if ((chkSide === "BUY" || chkSide === "SELL") && (trSide === "BUY" || trSide === "SELL") && chkSide !== trSide) {
             continue;
           }
+          // Jangan blokir trade retrospektif (hold lama) jika open_ms masih dalam window mode
+          const openMs = getTradeOpenMs(tr);
+          const isExpiredAndTooLate = createdMs > 0 && (nowMs - createdMs) > (layerCfg.maxExpiryMin * 60000) && (openMs - createdMs) > (layerCfg.maxAheadMin * 60000);
+          if (isExpiredAndTooLate) continue;
+
           const ev = evaluateChecklistTradeMatch(chk, tr);
-          if (ev.score >= 55) {
-            activeChkSet.add(chk);
+          if (ev.score >= SCORE_MIN_SUGGEST) {
+            hasCandidate = true;
             activeTradeSet.add(tr);
-            pairScoreMap.set(`${chk.id}__${tr.id}`, ev.score);
+            pairEvalMap.set(`${chk.id}__${tr.id}`, ev);
+          }
+        }
+        if (hasCandidate) {
+          for (let slot = 0; slot < remainingSlots; slot++) {
+            activeChkSlots.push({ chk, slot });
           }
         }
       }
 
-      const chks = Array.from(activeChkSet);
       const trades = Array.from(activeTradeSet);
-      if (!chks.length || !trades.length) return [];
+      if (!activeChkSlots.length || !trades.length) return { matches: [], reviewQueue: [] };
 
-      const nRows = chks.length;
+      const nRows = activeChkSlots.length;
       const nCols = trades.length;
       const size = Math.max(nRows, nCols);
-      if (size > 150) {
+      let rawAssigned = [];
+
+      if (nRows * nCols > 250000 || size > 500) {
         const pairs = [];
-        for (const c of chks) {
+        const uniqueChks = Array.from(new Set(activeChkSlots.map(s => s.chk)));
+        for (const c of uniqueChks) {
           for (const t of trades) {
-            const sc = pairScoreMap.get(`${c.id}__${t.id}`) || 0;
-            if (sc >= 55) pairs.push({ chk: c, tr: t, score: sc });
+            const ev = pairEvalMap.get(`${c.id}__${t.id}`);
+            if (ev && ev.score >= SCORE_MIN_SUGGEST) pairs.push({ chk: c, tr: t, ev });
           }
         }
-        pairs.sort((a, b) => b.score - a.score);
-        const usedC = new Set();
+        pairs.sort((a, b) => b.ev.score - a.ev.score);
+        const usedCntC = new Map();
         const usedT = new Set();
-        const greedy = [];
         for (const p of pairs) {
-          if (usedC.has(p.chk.id) || usedT.has(p.tr.id)) continue;
-          usedC.add(p.chk.id);
+          const cid = String(p.chk.id);
+          const layerCfg = getChecklistLayerConfig(p.chk);
+          const cap = Math.max(0, layerCfg.maxLayers - (linkedCountByChk.get(cid) || 0));
+          const cur = usedCntC.get(cid) || 0;
+          if (cur >= cap || usedT.has(p.tr.id)) continue;
+          usedCntC.set(cid, cur + 1);
           usedT.add(p.tr.id);
-          greedy.push(p);
+          rawAssigned.push(p);
         }
-        return greedy;
-      }
-      const scoreGrid = Array.from({ length: nRows }, (_, i) =>
-        Array.from({ length: nCols }, (_, j) => pairScoreMap.get(`${chks[i].id}__${trades[j].id}`) || 0)
-      );
+      } else {
+        const scoreGrid = Array.from({ length: nRows }, (_, i) =>
+          Array.from({ length: nCols }, (_, j) => {
+            const ev = pairEvalMap.get(`${activeChkSlots[i].chk.id}__${trades[j].id}`);
+            return ev ? Math.round(ev.score * 1000) : 0;
+          })
+        );
+        const maxVal = 100000;
+        const u = new Array(size + 1).fill(0);
+        const v = new Array(size + 1).fill(0);
+        const p = new Array(size + 1).fill(0);
+        const way = new Array(size + 1).fill(0);
 
-      // Hungarian algorithm untuk maksimasi bobot total
-      const maxVal = 100;
-      const u = new Array(size + 1).fill(0);
-      const v = new Array(size + 1).fill(0);
-      const p = new Array(size + 1).fill(0);
-      const way = new Array(size + 1).fill(0);
+        for (let i = 1; i <= size; i++) {
+          p[0] = i;
+          let j0 = 0;
+          const minv = new Array(size + 1).fill(Infinity);
+          const used = new Array(size + 1).fill(false);
+          do {
+            used[j0] = true;
+            const i0 = p[j0];
+            let delta = Infinity;
+            let j1 = 0;
+            for (let j = 1; j <= size; j++) {
+              if (used[j]) continue;
+              const w = (i0 <= nRows && j <= nCols) ? scoreGrid[i0 - 1][j - 1] : 0;
+              const cur = (maxVal - w) - u[i0] - v[j];
+              if (cur < minv[j]) {
+                minv[j] = cur;
+                way[j] = j0;
+              }
+              if (minv[j] < delta) {
+                delta = minv[j];
+                j1 = j;
+              }
+            }
+            for (let j = 0; j <= size; j++) {
+              if (used[j]) {
+                u[p[j]] += delta;
+                v[j] -= delta;
+              } else {
+                minv[j] -= delta;
+              }
+            }
+            j0 = j1;
+          } while (p[j0] !== 0);
 
-      for (let i = 1; i <= size; i++) {
-        p[0] = i;
-        let j0 = 0;
-        const minv = new Array(size + 1).fill(Infinity);
-        const used = new Array(size + 1).fill(false);
-        do {
-          used[j0] = true;
-          const i0 = p[j0];
-          let delta = Infinity;
-          let j1 = 0;
-          for (let j = 1; j <= size; j++) {
-            if (used[j]) continue;
-            const w = (i0 <= nRows && j <= nCols) ? scoreGrid[i0 - 1][j - 1] : 0;
-            const cur = (maxVal - w) - u[i0] - v[j];
-            if (cur < minv[j]) {
-              minv[j] = cur;
-              way[j] = j0;
-            }
-            if (minv[j] < delta) {
-              delta = minv[j];
-              j1 = j;
-            }
+          do {
+            const j1 = way[j0];
+            p[j0] = p[j1];
+            j0 = j1;
+          } while (j0 !== 0);
+        }
+
+        for (let j = 1; j <= size; j++) {
+          const i = p[j];
+          if (i >= 1 && i <= nRows && j >= 1 && j <= nCols && scoreGrid[i - 1][j - 1] >= SCORE_MIN_SUGGEST * 1000) {
+            const chk = activeChkSlots[i - 1].chk;
+            const tr = trades[j - 1];
+            const ev = pairEvalMap.get(`${chk.id}__${tr.id}`);
+            if (ev) rawAssigned.push({ chk, tr, ev });
           }
-          for (let j = 0; j <= size; j++) {
-            if (used[j]) {
-              u[p[j]] += delta;
-              v[j] -= delta;
-            } else {
-              minv[j] -= delta;
-            }
-          }
-          j0 = j1;
-        } while (p[j0] !== 0);
-
-        do {
-          const j1 = way[j0];
-          p[j0] = p[j1];
-          j0 = j1;
-        } while (j0 !== 0);
-      }
-
-      const matched = [];
-      for (let j = 1; j <= size; j++) {
-        const i = p[j];
-        if (i >= 1 && i <= nRows && j >= 1 && j <= nCols && scoreGrid[i - 1][j - 1] >= 55) {
-          matched.push({ chk: chks[i - 1], tr: trades[j - 1], score: scoreGrid[i - 1][j - 1] });
         }
       }
-      return matched;
+
+      const reviewQueue = [];
+      let matches = [];
+      const seenTradeIds = new Set();
+      for (const item of rawAssigned) {
+        if (seenTradeIds.has(String(item.tr.id))) continue;
+        seenTradeIds.add(String(item.tr.id));
+        if (item.ev.score >= SCORE_MIN_CANDIDATE) {
+          matches.push({ chk: item.chk, tr: item.tr, score: item.ev.score, method: item.ev.method || "hungarian", reasons: item.ev.reasons || [] });
+        } else {
+          reviewQueue.push({ chk: item.chk, tr: item.tr, score: item.ev.score, reason: "low_confidence" });
+        }
+      }
+
+      // Monotonic constraint: pisahkan hanya pasangan yang bersilangan (tidak membuang satu grup penuh)
+      const monoGroups = new Map();
+      for (const m of matches) {
+        const cfg = getChecklistLayerConfig(m.chk);
+        const key = `${m.chk.account_id || ""}|${normalizeBrokerSymbol(m.chk.symbol || "")}|${String(m.chk.side || "").toUpperCase()}|${cfg.mode}`;
+        if (!monoGroups.has(key)) monoGroups.set(key, []);
+        monoGroups.get(key).push(m);
+      }
+      const monoValid = [];
+      for (const list of monoGroups.values()) {
+        list.sort((a, b) => getChecklistCreatedMs(a.chk) - getChecklistCreatedMs(b.chk));
+        let lastOpen = -Infinity;
+        let prevChkId = null;
+        for (const m of list) {
+          const openMs = getTradeOpenMs(m.tr);
+          if (String(m.chk.id) === prevChkId || openMs >= lastOpen) {
+            monoValid.push(m);
+            if (openMs > lastOpen) lastOpen = openMs;
+            prevChkId = String(m.chk.id);
+          } else {
+            reviewQueue.push({ chk: m.chk, tr: m.tr, score: m.score, reason: "monotonic_conflict" });
+          }
+        }
+      }
+
+      // Layer span constraint + layer_index numbering
+      const byChk = new Map();
+      for (const m of monoValid) {
+        const cid = String(m.chk.id);
+        if (!byChk.has(cid)) byChk.set(cid, []);
+        byChk.get(cid).push(m);
+      }
+      const finalMatches = [];
+      for (const [cid, list] of byChk.entries()) {
+        const cfg = getChecklistLayerConfig(list[0].chk);
+        const existing = linkedTradesByChk.get(cid) || [];
+        list.sort((a, b) => getTradeOpenMs(a.tr) - getTradeOpenMs(b.tr));
+        let firstOpen = list.length ? getTradeOpenMs(list[0].tr) : Infinity;
+        for (const ex of existing) {
+          const exOpen = getTradeOpenMs(ex);
+          if (exOpen > 0 && exOpen < firstOpen) firstOpen = exOpen;
+        }
+        let layerCounter = existing.length;
+        for (const m of list) {
+          const openMs = getTradeOpenMs(m.tr);
+          if (Number.isFinite(firstOpen) && firstOpen > 0 && ((openMs - firstOpen) / 60000) > cfg.maxLayerSpanMin) {
+            reviewQueue.push({ chk: m.chk, tr: m.tr, score: m.score, reason: "layer_span_exceeded" });
+            continue;
+          }
+          layerCounter++;
+          m.layerIndex = layerCounter;
+          finalMatches.push(m);
+        }
+      }
+
+      return { matches: finalMatches, reviewQueue };
     };
 
-    const optimalPairs = solveOptimalChecklistMatching(pendingList, tradesRows);
+    const { matches: optimalPairs, reviewQueue } = solveOptimalChecklistMatching(pendingList, sortedTradesRows);
     let matchedCount = 0;
 
     for (const pair of optimalPairs) {
-
+      const cid = String(pair.chk.id);
+      const layerCfg = getChecklistLayerConfig(pair.chk);
       const tradeKey = String(pair.tr.external_ticket || pair.tr.id);
       const summary = computeChecklistSummary(pair.chk.checklist_items);
       const mappedStatus = summary.status === "empty" ? "not_filled" : summary.status;
 
-      const { error: trdErr } = await db
-        .from("trades")
-        .update({
-          checklist_id: pair.chk.id,
-          checklist_status: mappedStatus
-        })
-        .eq("id", pair.tr.id);
-      if (trdErr) {
-        console.warn("Skip sync trade update:", pair.tr.id, trdErr);
-        continue;
-      }
+      let appliedViaRpc = false;
+      try {
+        const { data: rpcRes, error: rpcErr } = await db.rpc("apply_trade_checklist_match", {
+          p_checklist_id: pair.chk.id,
+          p_trade_id: pair.tr.id,
+          p_checklist_status: mappedStatus,
+          p_trade_key: tradeKey,
+          p_layer_index: pair.layerIndex || 1,
+          p_match_method: pair.method || "hungarian",
+          p_match_score: pair.score || 0,
+          p_tie_broken: false,
+          p_reason: (pair.reasons || []).join(", ")
+        });
+        if (!rpcErr && rpcRes && rpcRes.ok) {
+          appliedViaRpc = true;
+          linkedCountByChk.set(cid, Number(rpcRes.linked_count || ((linkedCountByChk.get(cid) || 0) + 1)));
+          matchedCount++;
+        } else if (!rpcErr && rpcRes && !rpcRes.ok) {
+          continue; // Sudah di-lock / penuh oleh proses lain
+        }
+      } catch (_) {}
 
-      const { error: chkErr } = await db
-        .from("pre_entry_checklists")
-        .update({
-          match_status: "matched",
-          matched_trade_key: tradeKey,
-          matched_at: new Date().toISOString()
-        })
-        .eq("id", pair.chk.id);
-      if (chkErr) {
-        console.warn("Rollback trade link karena update checklist gagal:", pair.chk.id, chkErr);
-        await db
+      if (!appliedViaRpc) {
+        const { error: trdErr } = await db
           .from("trades")
-          .update({ checklist_id: null, checklist_status: "not_filled" })
+          .update({
+            checklist_id: pair.chk.id,
+            checklist_status: mappedStatus
+          })
           .eq("id", pair.tr.id);
-        continue;
-      }
+        if (trdErr) {
+          console.warn("Skip sync trade update:", pair.tr.id, trdErr);
+          continue;
+        }
 
-      matchedCount++;
+        const nextCount = (linkedCountByChk.get(cid) || 0) + 1;
+        const nextStatus = nextCount >= layerCfg.maxLayers ? "matched" : "pending";
+        const { error: chkErr } = await db
+          .from("pre_entry_checklists")
+          .update({
+            match_status: nextStatus,
+            matched_trade_key: tradeKey,
+            matched_at: new Date().toISOString()
+          })
+          .eq("id", pair.chk.id);
+        if (chkErr) {
+          console.warn("Rollback trade link karena update checklist gagal:", pair.chk.id, chkErr);
+          await db
+            .from("trades")
+            .update({ checklist_id: null, checklist_status: "not_filled" })
+            .eq("id", pair.tr.id);
+          continue;
+        }
+
+        linkedCountByChk.set(cid, nextCount);
+        matchedCount++;
+      }
+    }
+
+    if (reviewQueue.length > 0) {
+      for (const rq of reviewQueue) {
+        try {
+          await db.from("trade_checklist_matches").upsert({
+            user_id: currentUser?.id || null,
+            checklist_id: rq.chk.id,
+            trade_id: rq.tr.id,
+            layer_index: 0,
+            match_method: "suggested",
+            match_score: rq.score,
+            review_status: "pending_review",
+            reason: rq.reason || "needs_review"
+          }, { onConflict: "checklist_id,trade_id" });
+        } catch (_) {}
+      }
     }
 
     await loadRecentChecklists();
@@ -2106,9 +2449,17 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
     ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold num-mono ${row.side === "BUY" ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}">${escapeHtml(row.side)}</span>`
     : "";
 
+  const layerCfg = getChecklistLayerConfig(row);
+  const linkedTradesForRow = availableTradesCache.filter(tr => String(tr.checklist_id) === String(row.id));
   const plannedEntryVal = extractPlannedEntryFromChecklist(row);
-  const entryBadge = plannedEntryVal !== null
-    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold num-mono bg-sky-500/15 text-sky-300 border border-sky-500/30">@${escapeHtml(String(plannedEntryVal))}</span>`
+  const entryBadgeText = (layerCfg.rangeMin !== null && layerCfg.rangeMax !== null)
+    ? `@${layerCfg.rangeMin}–${layerCfg.rangeMax}`
+    : (plannedEntryVal !== null ? `@${plannedEntryVal}` : "");
+  const entryBadge = entryBadgeText
+    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold num-mono bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(entryBadgeText)}</span>`
+    : "";
+  const layerBadge = layerCfg.maxLayers > 1
+    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold num-mono bg-violet-500/15 text-violet-300 border border-violet-500/30">${linkedTradesForRow.length}/${layerCfg.maxLayers} Layer</span>`
     : "";
 
   let manualLinkHtml = "";
@@ -2218,6 +2569,7 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
             <span class="font-bold text-white num-mono">${escapeHtml(row.symbol || "ANY PAIR")}</span>
             ${sideBadge}
             ${entryBadge}
+            ${layerBadge}
             ${statusBadge}
             <span class="num-mono text-[11px] font-semibold text-cyan-300">${sum.pct}% (${sum.checked}/${sum.total})</span>
           </div>

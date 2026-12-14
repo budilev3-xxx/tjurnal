@@ -3412,38 +3412,449 @@ function extractPlannedEntryFromChecklist(chk) {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
-function evaluateChecklistTradeMatch(chk, tr) {
-  let score = 0;
+const MATCH_MODE_CONFIG = {
+  scalp:    { behindMin: 10, aheadMin: 60,    expiryMin: 180,   layerSpanMin: 30    },
+  intraday: { behindMin: 180, aheadMin: 1440, expiryMin: 2880,  layerSpanMin: 240   },
+  swing:    { behindMin: 60, aheadMin: 1440,  expiryMin: 4320,  layerSpanMin: 1440  },
+  position: { behindMin: 60, aheadMin: 10080, expiryMin: 20160, layerSpanMin: 20160 }
+};
+const SCORE_MIN_CANDIDATE = 58;
+const SCORE_MIN_SUGGEST   = 45;
+const MATCH_WEIGHTS = { price: 40, sl: 15, tp: 15, time: 30 };
+
+function getTradeOpenMs(tr) {
+  const om = Number(tr?.open_ms);
+  if (Number.isFinite(om) && om > 0) return om;
+  const raw = tr?.opened_at || tr?.closed_at || tr?.created_at;
+  const ms = raw ? new Date(raw).getTime() : NaN;
+  return Number.isFinite(ms) && ms > 0 ? ms : 0;
+}
+
+function getChecklistCreatedMs(chk) {
+  const cm = Number(chk?.created_ms);
+  if (Number.isFinite(cm) && cm > 0) return cm;
+  const ms = chk?.created_at ? new Date(chk.created_at).getTime() : NaN;
+  return Number.isFinite(ms) && ms > 0 ? ms : 0;
+}
+
+function aggregateDealsToPositions(deals) {
+  if (!Array.isArray(deals) || !deals.length) return [];
+  const groups = new Map();
+  for (const d of deals) {
+    if (!d) continue;
+    const entry = String(d.entry || '').toUpperCase();
+    const status = String(d.status || 'FILLED').toUpperCase();
+    const dtype = String(d.type || '').toLowerCase();
+    if (entry && entry !== 'DEAL_ENTRY_IN' && entry !== 'DEAL_ENTRY_INOUT') continue;
+    if (status && status !== 'FILLED') continue;
+    if (dtype === 'balance' || dtype === 'credit') continue;
+    const key = d.position_id ?? d.order_id ?? d.ticket;
+    if (key === undefined || key === null) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(d);
+  }
+  const positions = [];
+  for (const [positionId, list] of groups.entries()) {
+    list.sort((a, b) => Number(a.time || 0) - Number(b.time || 0));
+    const totalVol = list.reduce((s, d) => s + (Number(d.volume) || 0), 0);
+    const vwap = totalVol > 0
+      ? list.reduce((s, d) => s + (Number(d.price) || 0) * (Number(d.volume) || 0), 0) / totalVol
+      : (Number(list[0].price) || 0);
+    const openMs = Math.min(...list.map(d => Number(d.time) || 0));
+    const closeMs = Math.max(...list.map(d => Number(d.time) || 0));
+    positions.push({
+      position_id: positionId,
+      account_id: list[0].account_id || '',
+      symbol: normalizeBrokerSymbol(list[0].symbol || ''),
+      side: String(list[0].type || list[0].side || '').toUpperCase() === 'BUY' ? 'BUY' : 'SELL',
+      lot_size: Number(totalVol.toFixed(4)),
+      entry_price: Number(vwap.toFixed(5)),
+      open_ms: openMs,
+      close_ms: closeMs,
+      sl: list[list.length - 1].sl ?? null,
+      tp: list[list.length - 1].tp ?? null,
+      comment: list[0].comment ?? '',
+      deal_count: list.length
+    });
+  }
+  return positions;
+}
+
+function getChecklistLayerConfig(chk) {
+  let m = chk?.meta;
+  if (typeof m === 'string') {
+    try { m = JSON.parse(m); } catch (_) { m = {}; }
+  }
+  if (!m || typeof m !== 'object') m = {};
+  const maxLayers = Math.max(1, Math.min(20, Math.round(Number(m.max_layers) || 1)));
+  const mode = MATCH_MODE_CONFIG[m.mode] ? m.mode : 'intraday';
+  const modeDefaults = MATCH_MODE_CONFIG[mode];
+  const rMinRaw = Number(m.entry_range_min);
+  const rMaxRaw = Number(m.entry_range_max);
+  let rangeMin = (Number.isFinite(rMinRaw) && rMinRaw > 0) ? rMinRaw : null;
+  let rangeMax = (Number.isFinite(rMaxRaw) && rMaxRaw > 0) ? rMaxRaw : null;
+  if (rangeMin !== null && rangeMax !== null && rangeMin > rangeMax) {
+    const tmp = rangeMin;
+    rangeMin = rangeMax;
+    rangeMax = tmp;
+  }
+  return {
+    maxLayers,
+    mode,
+    maxBehindMin: Number(m.max_behind_min) || modeDefaults.behindMin,
+    maxAheadMin: Number(m.max_ahead_min) || modeDefaults.aheadMin,
+    maxExpiryMin: Number(m.max_expiry_min) || modeDefaults.expiryMin,
+    maxLayerSpanMin: Number(m.max_layer_span_min) || modeDefaults.layerSpanMin,
+    rangeMin,
+    rangeMax,
+    entryRangeMarginPct: Number.isFinite(Number(m.entry_range_margin_pct)) ? Number(m.entry_range_margin_pct) : 0.05,
+    correlationToken: String(m.correlation_token || chk?.correlation_token || '').trim()
+  };
+}
+
+function evaluateChecklistTradeMatchDetailed(chk, tr) {
+  const cfg = getChecklistLayerConfig(chk);
+
+  const chkAcc = String(chk?.account_id || '').trim();
+  const trAcc = String(tr?.account_id || '').trim();
+  if (chkAcc && trAcc && chkAcc !== trAcc) {
+    return { score: -1, method: 'rejected', rejectReason: 'account_mismatch' };
+  }
+
   const chkSym = chk?.symbol ? normalizeBrokerSymbol(chk.symbol) : '';
   const trSym = tr?.symbol ? normalizeBrokerSymbol(tr.symbol) : '';
-  if (chkSym && trSym && chkSym !== trSym) return -1;
+  if (chkSym && trSym && chkSym !== trSym) {
+    return { score: -1, method: 'rejected', rejectReason: 'symbol_mismatch' };
+  }
 
   const chkSide = String(chk?.side || '').toUpperCase();
   const trSide = String(tr?.side || '').toUpperCase();
-  if ((chkSide === 'BUY' || chkSide === 'SELL') && (trSide === 'BUY' || trSide === 'SELL') && chkSide !== trSide) return -1;
-
-  score += (chkSym && trSym && chkSym === trSym) ? 25 : (!chkSym ? 10 : 0);
-  score += ((chkSide === 'BUY' || chkSide === 'SELL') && chkSide === trSide) ? 15 : (!chkSide ? 6 : 0);
-
-  const plannedEntry = extractPlannedEntryFromChecklist(chk);
-  const actualEntry = Number(tr?.entry_price);
-  if (plannedEntry && Number.isFinite(actualEntry) && actualEntry > 0) {
-    const relDiffPct = (Math.abs(actualEntry - plannedEntry) / actualEntry) * 100;
-    score += relDiffPct <= 0.05 ? 35 : (relDiffPct <= 0.20 ? 26 : (relDiffPct <= 0.60 ? 15 : -10));
+  if ((chkSide === 'BUY' || chkSide === 'SELL') && (trSide === 'BUY' || trSide === 'SELL') && chkSide !== trSide) {
+    return { score: -1, method: 'rejected', rejectReason: 'direction_mismatch' };
   }
 
-  const chkMs = new Date(chk?.created_at || 0).getTime();
-  const openMs = new Date(tr?.opened_at || tr?.closed_at || 0).getTime();
-  if (Number.isFinite(chkMs) && Number.isFinite(openMs) && openMs > 0) {
-    const diffMin = (openMs - chkMs) / 60000;
-    if (diffMin >= -60 && diffMin <= 1440) {
-      const absMin = Math.abs(diffMin);
-      score += absMin <= 20 ? 20 : (absMin <= 90 ? 14 : 7);
-    } else {
-      score -= 15;
+  const chkMs = getChecklistCreatedMs(chk);
+  const openMs = getTradeOpenMs(tr);
+  let diffMin = 0;
+  if (chkMs > 0 && openMs > 0) {
+    diffMin = (openMs - chkMs) / 60000;
+    if (diffMin < -cfg.maxBehindMin) return { score: -1, method: 'rejected', rejectReason: 'too_early' };
+    if (diffMin > cfg.maxAheadMin) return { score: -1, method: 'rejected', rejectReason: 'too_late' };
+  }
+
+  const actualEntry = Number(tr?.entry_price);
+  if (cfg.rangeMin !== null && cfg.rangeMax !== null && Number.isFinite(actualEntry) && actualEntry > 0) {
+    const margin = cfg.entryRangeMarginPct / 100;
+    const lo = cfg.rangeMin * (1 - margin);
+    const hi = cfg.rangeMax * (1 + margin);
+    const floorActual = Math.floor(actualEntry);
+    const inFloorRange = Number.isInteger(cfg.rangeMin) && Number.isInteger(cfg.rangeMax) && floorActual >= cfg.rangeMin && floorActual <= cfg.rangeMax;
+    if (!inFloorRange && (actualEntry < lo || actualEntry > hi)) {
+      return { score: -1, method: 'rejected', rejectReason: 'outside_range' };
     }
   }
-  return Math.max(0, Math.min(100, score));
+
+  const trComment = String(tr?.comment || '').trim();
+  if (cfg.correlationToken && trComment && trComment.includes(cfg.correlationToken)) {
+    return { score: 100, method: 'correlation_id', breakdown: { price: 0, sl: 0, tp: 0, time: 0 } };
+  }
+
+  const isFloorMatchFn = (planned, actual) => {
+    if (!Number.isInteger(planned) || Math.floor(actual) !== planned) return false;
+    const rawPct = (Math.abs(actual - planned) / actual) * 100;
+    return rawPct <= 0.25;
+  };
+
+  let pPenalty = 0;
+  const plannedEntry = extractPlannedEntryFromChecklist(chk);
+  if (cfg.rangeMin !== null && cfg.rangeMax !== null) {
+    pPenalty = 0;
+  } else if (plannedEntry && Number.isFinite(actualEntry) && actualEntry > 0) {
+    if (isFloorMatchFn(plannedEntry, actualEntry)) {
+      pPenalty = 0.05;
+    } else {
+      const rawPct = (Math.abs(actualEntry - plannedEntry) / actualEntry) * 100;
+      pPenalty = rawPct <= 0.05 ? rawPct * 20 : Math.min(1, rawPct) * MATCH_WEIGHTS.price;
+    }
+  } else if (!plannedEntry) {
+    pPenalty = MATCH_WEIGHTS.price * 0.25;
+  }
+
+  let chkMeta = chk?.meta;
+  if (typeof chkMeta === 'string') {
+    try { chkMeta = JSON.parse(chkMeta); } catch (_) { chkMeta = {}; }
+  }
+  let trNotesObj = {};
+  const rawTrNotes = String(tr?.notes || '').trim();
+  if (rawTrNotes.startsWith('{')) {
+    try { trNotesObj = JSON.parse(rawTrNotes) || {}; } catch (_) { trNotesObj = {}; }
+  } else if (rawTrNotes) {
+    const mSl = rawTrNotes.match(/\bSL\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)/i);
+    const mTp = rawTrNotes.match(/\bTP\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)/i);
+    if (mSl) trNotesObj.sl = Number(mSl[1]);
+    if (mTp) trNotesObj.tp = Number(mTp[1]);
+  }
+  const pickPosNum = (...vals) => {
+    for (const v of vals) {
+      const n = Number(v);
+      if (Number.isFinite(n) && n > 0) return n;
+    }
+    return 0;
+  };
+
+  let sPenalty = 0;
+  const plannedSl = pickPosNum(chkMeta?.planned_sl, chk?.planned_sl);
+  const actualSl = pickPosNum(tr?.sl, trNotesObj.sl, trNotesObj.stop_loss, trNotesObj.stopLoss, trNotesObj.SL);
+  if (plannedSl > 0 && actualSl > 0) {
+    if (isFloorMatchFn(plannedSl, actualSl)) {
+      sPenalty = 0.05;
+    } else {
+      const slPct = (Math.abs(actualSl - plannedSl) / actualSl) * 100;
+      sPenalty = slPct <= 0.05 ? 0 : Math.min(1, slPct / 0.5) * MATCH_WEIGHTS.sl;
+    }
+  }
+
+  let tPenalty = 0;
+  const plannedTp = pickPosNum(chkMeta?.planned_tp, chk?.planned_tp);
+  const actualTp = pickPosNum(tr?.tp, trNotesObj.tp, trNotesObj.take_profit, trNotesObj.takeProfit, trNotesObj.TP);
+  if (cfg.maxLayers > 1) {
+    if (plannedTp > 0 && actualTp > 0) {
+      const tpPct = isFloorMatchFn(plannedTp, actualTp) ? 0 : (Math.abs(actualTp - plannedTp) / actualTp) * 100;
+      tPenalty = Math.min(2, tpPct * 5);
+    }
+  } else if (plannedTp > 0 && actualTp > 0) {
+    if (isFloorMatchFn(plannedTp, actualTp)) {
+      tPenalty = 0.05;
+    } else {
+      const tpPct = (Math.abs(actualTp - plannedTp) / actualTp) * 100;
+      tPenalty = tpPct <= 0.05 ? 0 : Math.min(1, tpPct / 0.5) * MATCH_WEIGHTS.tp;
+    }
+  }
+
+  let wPenalty = 0;
+  if (chkMs > 0 && openMs > 0) {
+    const windowMin = diffMin < 0 ? cfg.maxBehindMin : cfg.maxAheadMin;
+    const ratio = windowMin > 0 ? Math.min(1, Math.abs(diffMin) / windowMin) : 1;
+    wPenalty = (0.3 * ratio + 0.7 * ratio * ratio) * MATCH_WEIGHTS.time;
+    if (diffMin < 0) wPenalty += 5;
+    wPenalty = Math.min(MATCH_WEIGHTS.time + 5, wPenalty);
+  }
+
+  const totalPenalty = pPenalty + sPenalty + tPenalty + wPenalty;
+  const score = Math.max(-5, Math.min(100, Number((100 - totalPenalty).toFixed(4))));
+  return {
+    score,
+    method: 'hungarian',
+    breakdown: {
+      price: Number(pPenalty.toFixed(3)),
+      sl: Number(sPenalty.toFixed(3)),
+      tp: Number(tPenalty.toFixed(3)),
+      time: Number(wPenalty.toFixed(3))
+    }
+  };
+}
+
+function evaluateChecklistTradeMatch(chk, tr) {
+  return evaluateChecklistTradeMatchDetailed(chk, tr).score;
+}
+
+function solveOptimalChecklistMatchingJournal(allChks, allTrades, linkedCountByChk = new Map(), linkedTradesByChk = new Map(), nowMs = Date.now()) {
+  const activeChkSlots = [];
+  const activeTradeSet = new Set();
+  const pairEvalMap = new Map();
+
+  for (const chk of allChks) {
+    const layerCfg = getChecklistLayerConfig(chk);
+    const createdMs = getChecklistCreatedMs(chk);
+    const existingCnt = linkedCountByChk.get(String(chk.id)) || 0;
+    const remainingSlots = Math.max(0, layerCfg.maxLayers - existingCnt);
+    if (remainingSlots <= 0) continue;
+
+    let hasCandidate = false;
+    for (const tr of allTrades) {
+      const openMs = getTradeOpenMs(tr);
+      const isExpiredAndTooLate = createdMs > 0 && (nowMs - createdMs) > (layerCfg.maxExpiryMin * 60000) && (openMs - createdMs) > (layerCfg.maxAheadMin * 60000);
+      if (isExpiredAndTooLate) continue;
+
+      const ev = evaluateChecklistTradeMatchDetailed(chk, tr);
+      if (ev.score >= SCORE_MIN_SUGGEST) {
+        hasCandidate = true;
+        activeTradeSet.add(tr);
+        pairEvalMap.set(`${chk.id}__${tr.id}`, ev);
+      }
+    }
+    if (hasCandidate) {
+      for (let slot = 0; slot < remainingSlots; slot++) {
+        activeChkSlots.push({ chk, slot });
+      }
+    }
+  }
+
+  const trades = Array.from(activeTradeSet);
+  if (!activeChkSlots.length || !trades.length) return { matches: [], reviewQueue: [] };
+
+  const nRows = activeChkSlots.length;
+  const nCols = trades.length;
+  const size = Math.max(nRows, nCols);
+  const rawAssigned = [];
+
+  if (nRows * nCols > 250000 || size > 500) {
+    const pairs = [];
+    const uniqueChks = Array.from(new Set(activeChkSlots.map((s) => s.chk)));
+    for (const c of uniqueChks) {
+      for (const t of trades) {
+        const ev = pairEvalMap.get(`${c.id}__${t.id}`);
+        if (ev && ev.score >= SCORE_MIN_SUGGEST) pairs.push({ chk: c, tr: t, ev });
+      }
+    }
+    pairs.sort((a, b) => b.ev.score - a.ev.score);
+    const usedCntC = new Map();
+    const usedT = new Set();
+    for (const p of pairs) {
+      const cid = String(p.chk.id);
+      const layerCfg = getChecklistLayerConfig(p.chk);
+      const cap = Math.max(0, layerCfg.maxLayers - (linkedCountByChk.get(cid) || 0));
+      const cur = usedCntC.get(cid) || 0;
+      if (cur >= cap || usedT.has(p.tr.id)) continue;
+      usedCntC.set(cid, cur + 1);
+      usedT.add(p.tr.id);
+      rawAssigned.push(p);
+    }
+  } else {
+    const scoreGrid = Array.from({ length: nRows }, (_, i) =>
+      Array.from({ length: nCols }, (_, j) => {
+        const ev = pairEvalMap.get(`${activeChkSlots[i].chk.id}__${trades[j].id}`);
+        return ev ? Math.round(ev.score * 1000) : 0;
+      })
+    );
+
+    const maxVal = 100000;
+    const u = new Array(size + 1).fill(0);
+    const v = new Array(size + 1).fill(0);
+    const p = new Array(size + 1).fill(0);
+    const way = new Array(size + 1).fill(0);
+
+    for (let i = 1; i <= size; i++) {
+      p[0] = i;
+      let j0 = 0;
+      const minv = new Array(size + 1).fill(Infinity);
+      const used = new Array(size + 1).fill(false);
+      do {
+        used[j0] = true;
+        const i0 = p[j0];
+        let delta = Infinity;
+        let j1 = 0;
+        for (let j = 1; j <= size; j++) {
+          if (used[j]) continue;
+          const w = (i0 <= nRows && j <= nCols) ? scoreGrid[i0 - 1][j - 1] : 0;
+          const cur = (maxVal - w) - u[i0] - v[j];
+          if (cur < minv[j]) {
+            minv[j] = cur;
+            way[j] = j0;
+          }
+          if (minv[j] < delta) {
+            delta = minv[j];
+            j1 = j;
+          }
+        }
+        for (let j = 0; j <= size; j++) {
+          if (used[j]) {
+            u[p[j]] += delta;
+            v[j] -= delta;
+          } else {
+            minv[j] -= delta;
+          }
+        }
+        j0 = j1;
+      } while (p[j0] !== 0);
+
+      do {
+        const j1 = way[j0];
+        p[j0] = p[j1];
+        j0 = j1;
+      } while (j0 !== 0);
+    }
+
+    for (let j = 1; j <= size; j++) {
+      const i = p[j];
+      if (i >= 1 && i <= nRows && j >= 1 && j <= nCols && scoreGrid[i - 1][j - 1] >= SCORE_MIN_SUGGEST * 1000) {
+        const chk = activeChkSlots[i - 1].chk;
+        const tr = trades[j - 1];
+        const ev = pairEvalMap.get(`${chk.id}__${tr.id}`);
+        if (ev) rawAssigned.push({ chk, tr, ev });
+      }
+    }
+  }
+
+  const reviewQueue = [];
+  const matches = [];
+  const seenTradeIds = new Set();
+  for (const item of rawAssigned) {
+    if (seenTradeIds.has(String(item.tr.id))) continue;
+    seenTradeIds.add(String(item.tr.id));
+    if (item.ev.score >= SCORE_MIN_CANDIDATE) {
+      matches.push({ chk: item.chk, tr: item.tr, score: item.ev.score, method: item.ev.method || 'hungarian' });
+    } else {
+      reviewQueue.push({ chk: item.chk, tr: item.tr, score: item.ev.score, reason: 'low_confidence' });
+    }
+  }
+
+  // Monotonic constraint
+  const monoGroups = new Map();
+  for (const m of matches) {
+    const cfg = getChecklistLayerConfig(m.chk);
+    const key = `${m.chk.account_id || ''}|${normalizeBrokerSymbol(m.chk.symbol || '')}|${String(m.chk.side || '').toUpperCase()}|${cfg.mode}`;
+    if (!monoGroups.has(key)) monoGroups.set(key, []);
+    monoGroups.get(key).push(m);
+  }
+  const monoValid = [];
+  for (const list of monoGroups.values()) {
+    list.sort((a, b) => getChecklistCreatedMs(a.chk) - getChecklistCreatedMs(b.chk));
+    let lastOpen = -Infinity;
+    let prevChkId = null;
+    for (const m of list) {
+      const openMs = getTradeOpenMs(m.tr);
+      if (String(m.chk.id) === prevChkId || openMs >= lastOpen) {
+        monoValid.push(m);
+        if (openMs > lastOpen) lastOpen = openMs;
+        prevChkId = String(m.chk.id);
+      } else {
+        reviewQueue.push({ chk: m.chk, tr: m.tr, score: m.score, reason: 'monotonic_conflict' });
+      }
+    }
+  }
+
+  // Layer span constraint + layer_index numbering
+  const byChk = new Map();
+  for (const m of monoValid) {
+    const cid = String(m.chk.id);
+    if (!byChk.has(cid)) byChk.set(cid, []);
+    byChk.get(cid).push(m);
+  }
+  const finalMatches = [];
+  for (const [cid, list] of byChk.entries()) {
+    const cfg = getChecklistLayerConfig(list[0].chk);
+    const existing = linkedTradesByChk.get(cid) || [];
+    list.sort((a, b) => getTradeOpenMs(a.tr) - getTradeOpenMs(b.tr));
+    let firstOpen = list.length ? getTradeOpenMs(list[0].tr) : Infinity;
+    for (const ex of existing) {
+      const exOpen = getTradeOpenMs(ex);
+      if (exOpen > 0 && exOpen < firstOpen) firstOpen = exOpen;
+    }
+    let layerCounter = existing.length;
+    for (const m of list) {
+      const openMs = getTradeOpenMs(m.tr);
+      if (Number.isFinite(firstOpen) && firstOpen > 0 && ((openMs - firstOpen) / 60000) > cfg.maxLayerSpanMin) {
+        reviewQueue.push({ chk: m.chk, tr: m.tr, score: m.score, reason: 'layer_span_exceeded' });
+        continue;
+      }
+      layerCounter++;
+      m.layerIndex = layerCounter;
+      finalMatches.push(m);
+    }
+  }
+
+  return { matches: finalMatches, reviewQueue };
 }
 
 async function autoMatchPendingChecklistsWithTrades(tradeRows) {
@@ -3452,66 +3863,123 @@ async function autoMatchPendingChecklistsWithTrades(tradeRows) {
   if (!pendingChecklists.length) return;
 
   const ignoredSet = getIgnoredTradeIdsSet();
-  const unmatchedTrades = tradeRows.filter((tr) => tr && !tr.checklist_id && !ignoredSet.has(String(tr.id)));
+  const unmatchedTrades = tradeRows
+    .filter((tr) => tr && !tr.checklist_id && !ignoredSet.has(String(tr.id)))
+    .sort((a, b) => getTradeOpenMs(a) - getTradeOpenMs(b));
   if (!unmatchedTrades.length) return;
 
-  const candidatePairs = [];
-  for (const chk of pendingChecklists) {
-    for (const tr of unmatchedTrades) {
-      const sc = evaluateChecklistTradeMatch(chk, tr);
-      if (sc >= 55) candidatePairs.push({ chk, tr, score: sc });
+  const linkedCountByChk = new Map();
+  const linkedTradesByChk = new Map();
+  for (const t of tradeRows) {
+    if (t && t.checklist_id) {
+      const cid = String(t.checklist_id);
+      linkedCountByChk.set(cid, (linkedCountByChk.get(cid) || 0) + 1);
+      if (!linkedTradesByChk.has(cid)) linkedTradesByChk.set(cid, []);
+      linkedTradesByChk.get(cid).push(t);
     }
   }
-  if (!candidatePairs.length) return;
 
-  candidatePairs.sort((a, b) => b.score - a.score);
-  const usedChk = new Set();
-  const usedTr = new Set();
+  const { matches: optimalPairs, reviewQueue } = solveOptimalChecklistMatchingJournal(
+    pendingChecklists,
+    unmatchedTrades,
+    linkedCountByChk,
+    linkedTradesByChk,
+    Date.now()
+  );
+  if (!optimalPairs.length && !reviewQueue.length) return;
 
-  for (const pair of candidatePairs) {
-    const cId = String(pair.chk.id);
-    const tId = String(pair.tr.id);
-    if (usedChk.has(cId) || usedTr.has(tId)) continue;
-    usedChk.add(cId);
-    usedTr.add(tId);
-
+  for (const pair of optimalPairs) {
+    const cid = String(pair.chk.id);
+    const layerCfg = getChecklistLayerConfig(pair.chk);
     const items = normalizeChecklistItemsArray(pair.chk.checklist_items);
     const checkedCount = items.filter((i) => Boolean(i.checked)).length;
     const mappedStatus = items.length > 0 && checkedCount === items.length ? 'complete' : (checkedCount > 0 ? 'partial' : 'not_filled');
     const tradeKey = String(pair.tr.external_ticket || pair.tr.id);
 
+    let appliedViaRpc = false;
     try {
-      const { error: trErr } = await sbClient
-        .from(TRADES_TABLE)
-        .update({ checklist_id: pair.chk.id, checklist_status: mappedStatus })
-        .eq('id', pair.tr.id);
-      if (trErr) {
-        console.warn('autoMatch: gagal update trade', trErr);
+      const { data: rpcRes, error: rpcErr } = await sbClient.rpc('apply_trade_checklist_match', {
+        p_checklist_id: pair.chk.id,
+        p_trade_id: pair.tr.id,
+        p_checklist_status: mappedStatus,
+        p_trade_key: tradeKey,
+        p_layer_index: pair.layerIndex || 1,
+        p_match_method: pair.method || 'hungarian',
+        p_match_score: pair.score || 0,
+        p_tie_broken: false,
+        p_reason: null
+      });
+      if (!rpcErr && rpcRes && rpcRes.ok) {
+        appliedViaRpc = true;
+        const nextCount = Number(rpcRes.linked_count || ((linkedCountByChk.get(cid) || 0) + 1));
+        const nextStatus = rpcRes.match_status || (nextCount >= layerCfg.maxLayers ? 'matched' : 'pending');
+        linkedCountByChk.set(cid, nextCount);
+        pair.chk.linked_count = nextCount;
+        pair.chk.match_status = nextStatus;
+        pair.chk.matched_trade_key = tradeKey;
+        pair.chk.matched_at = new Date().toISOString();
+        pair.tr.checklist_id = pair.chk.id;
+        pair.tr.checklist_status = mappedStatus;
+      } else if (!rpcErr && rpcRes && !rpcRes.ok) {
         continue;
       }
+    } catch (_) {}
 
-      const matchedAt = new Date().toISOString();
-      const { error: chkErr } = await sbClient
-        .from('pre_entry_checklists')
-        .update({ match_status: 'matched', matched_trade_key: tradeKey, matched_at: matchedAt })
-        .eq('id', pair.chk.id);
-      if (chkErr) {
-        console.warn('autoMatch: gagal update checklist, rollback trade...', chkErr);
-        const { error: rbErr } = await sbClient
+    if (!appliedViaRpc) {
+      try {
+        const { error: trErr } = await sbClient
           .from(TRADES_TABLE)
-          .update({ checklist_id: null, checklist_status: null })
+          .update({ checklist_id: pair.chk.id, checklist_status: mappedStatus })
           .eq('id', pair.tr.id);
-        if (rbErr) console.warn('autoMatch: rollback trade gagal', rbErr);
-        continue;
-      }
+        if (trErr) {
+          console.warn('autoMatch: gagal update trade', trErr);
+          continue;
+        }
 
-      pair.chk.match_status = 'matched';
-      pair.chk.matched_trade_key = tradeKey;
-      pair.chk.matched_at = matchedAt;
-      pair.tr.checklist_id = pair.chk.id;
-      pair.tr.checklist_status = mappedStatus;
-    } catch (e) {}
+        const nextCount = (linkedCountByChk.get(cid) || 0) + 1;
+        const nextStatus = nextCount >= layerCfg.maxLayers ? 'matched' : 'pending';
+        const matchedAt = new Date().toISOString();
+        const { error: chkErr } = await sbClient
+          .from('pre_entry_checklists')
+          .update({ match_status: nextStatus, matched_trade_key: tradeKey, matched_at: matchedAt })
+          .eq('id', pair.chk.id);
+        if (chkErr) {
+          console.warn('autoMatch: gagal update checklist, rollback trade...', chkErr);
+          const { error: rbErr } = await sbClient
+            .from(TRADES_TABLE)
+            .update({ checklist_id: null, checklist_status: null })
+            .eq('id', pair.tr.id);
+          if (rbErr) console.warn('autoMatch: rollback trade gagal', rbErr);
+          continue;
+        }
+
+        linkedCountByChk.set(cid, nextCount);
+        pair.chk.match_status = nextStatus;
+        pair.chk.matched_trade_key = tradeKey;
+        pair.chk.matched_at = matchedAt;
+        pair.tr.checklist_id = pair.chk.id;
+        pair.tr.checklist_status = mappedStatus;
+      } catch (e) {}
+    }
   }
+
+  if (reviewQueue.length > 0) {
+    for (const rq of reviewQueue) {
+      try {
+        await sbClient.from('trade_checklist_matches').upsert({
+          user_id: currentUser?.id || null,
+          checklist_id: rq.chk.id,
+          trade_id: rq.tr.id,
+          layer_index: 0,
+          match_method: 'suggested',
+          match_score: rq.score,
+          review_status: 'pending_review',
+          reason: rq.reason || 'needs_review'
+        }, { onConflict: 'checklist_id,trade_id' });
+      } catch (_) {}
+    }
+  }
+
   invalidateChecklistMatchCache();
 }
 
