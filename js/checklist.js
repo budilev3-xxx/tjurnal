@@ -234,16 +234,16 @@ function renderChecklistStrategyPickers(pruneChildren = false) {
   setupBox.innerHTML = STRATEGY_FRAMEWORK_CATALOG.map(item => {
     const active = selectedSetupsLower.includes(item.method.toLowerCase());
     const cls = active
-      ? "px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-500/25 text-emerald-300 border border-teal-400/60 transition"
-      : "px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition";
+      ? "px-2 py-0.5 rounded-md text-xs font-bold bg-teal-500/25 text-emerald-300 border border-teal-400/60 transition"
+      : "px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition";
     return `<button type="button" data-chk-target="inputSetupTag" data-chk-val="${escapeHtml(item.method)}" class="${cls}">${active ? "✓ " : ""}${escapeHtml(item.method)}</button>`;
   }).join("");
 
   const matched = getMatchedStrategyCatalogItems(setupEl?.value);
 
   if (!matched.length) {
-    refBox.innerHTML = '<span class="text-[10px] text-slate-400 italic">Pilih Metode di atas...</span>';
-    confBox.innerHTML = '<span class="text-[10px] text-slate-400 italic">Pilih Metode di atas...</span>';
+    refBox.innerHTML = '<span class="text-xs text-slate-400 italic">Pilih Metode di atas...</span>';
+    confBox.innerHTML = '<span class="text-xs text-slate-400 italic">Pilih Metode di atas...</span>';
     return;
   }
 
@@ -258,15 +258,15 @@ function renderChecklistStrategyPickers(pruneChildren = false) {
         const isAct = activeLower.includes(k);
         const cls = isAct
           ? activeCls
-          : "px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition";
+          : "px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition";
         out.push(`<button type="button" data-chk-target="${targetId}" data-chk-val="${escapeHtml(lbl)}" class="${cls}">${isAct ? "✓ " : ""}${escapeHtml(lbl)}</button>`);
       });
     });
     return out.join("");
   };
 
-  refBox.innerHTML = buildChips("refinements", "inputRefinement", selectedRefsLower, "px-2 py-0.5 rounded-md text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 transition");
-  confBox.innerHTML = buildChips("confirmations", "inputConfirmation", selectedConfsLower, "px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-500/25 text-emerald-300 border border-teal-400/60 transition");
+  refBox.innerHTML = buildChips("refinements", "inputRefinement", selectedRefsLower, "px-2 py-0.5 rounded-md text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 transition");
+  confBox.innerHTML = buildChips("confirmations", "inputConfirmation", selectedConfsLower, "px-2 py-0.5 rounded-md text-xs font-bold bg-teal-500/25 text-emerald-300 border border-teal-400/60 transition");
 }
 
 function mapSymbolToTradingView(rawSym) {
@@ -564,10 +564,10 @@ function renderIgnoredTradesModalTable() {
     const isHidden = ignoredModalDraftSet.has(id);
     const sideUpper = String(tr.side || "").toUpperCase();
     const sideBadge = sideUpper === "BUY"
-      ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">BUY</span>'
+      ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-xs">BUY</span>'
       : sideUpper === "SELL"
-        ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold text-[10px]">SELL</span>'
-        : '<span class="text-slate-400 text-[10px]">-</span>';
+        ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold text-xs">SELL</span>'
+        : '<span class="text-slate-400 text-xs">-</span>';
 
     const pnlRaw = Number(tr.pnl);
     const pnlVal = Number.isFinite(pnlRaw) ? (Math.abs(pnlRaw) < 0.005 ? 0 : pnlRaw) : null;
@@ -584,8 +584,8 @@ function renderIgnoredTradesModalTable() {
       ? new Date(rawDt).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
       : "-";
     const statusBadge = isHidden
-      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35">Disembunyikan</span>'
-      : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Aktif</span>';
+      ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35">Disembunyikan</span>'
+      : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Aktif</span>';
 
     return `
       <tr class="hover:bg-slate-800/40 cursor-pointer transition ${isHidden ? "bg-amber-500/5" : ""}" onclick="if(event.target.type!=='checkbox') toggleIgnoredModalRow('${escapeHtml(id)}')">
@@ -812,7 +812,7 @@ function renderSymbolSuggestions() {
   const chips = document.getElementById("recentSymbolChips");
   if (chips) {
     chips.innerHTML = merged.slice(0, 7).map(s => `
-      <button type="button" onclick="pickQuickSymbol('${escapeHtml(s)}')" class="px-2 py-0.5 rounded-md bg-slate-800/80 hover:bg-slate-700 text-[10px] font-bold num-mono text-slate-300 border border-slate-700/60 transition">
+      <button type="button" onclick="pickQuickSymbol('${escapeHtml(s)}')" class="px-2 py-0.5 rounded-md bg-slate-800/80 hover:bg-slate-700 text-xs font-bold num-mono text-slate-300 border border-slate-700/60 transition">
         ${escapeHtml(s)}
       </button>
     `).join("");
@@ -1007,13 +1007,13 @@ function updateChecklistLivePlanRR() {
   const rr = computeChecklistPlannedRR();
   if (rr === null) {
     badge.textContent = "R:R -";
-    badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold num-mono bg-slate-800/80 text-slate-400 border border-slate-700/60";
+    badge.className = "px-2 py-0.5 rounded-full text-xs font-bold num-mono bg-slate-800/80 text-slate-400 border border-slate-700/60";
     return;
   }
   badge.textContent = `R:R 1:${rr.toFixed(2)}`;
   badge.className = rr >= 2
-    ? "px-2 py-0.5 rounded-full text-[10px] font-bold num-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
-    : "px-2 py-0.5 rounded-full text-[10px] font-bold num-mono bg-amber-500/15 text-amber-300 border border-amber-500/35";
+    ? "px-2 py-0.5 rounded-full text-xs font-bold num-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+    : "px-2 py-0.5 rounded-full text-xs font-bold num-mono bg-amber-500/15 text-amber-300 border border-amber-500/35";
 }
 
 function resetPsychologyBannerClass(box) {
@@ -1079,13 +1079,13 @@ function renderReadinessScore() {
 
   if (badgeEl) {
     if (sum.status === "complete") {
-      badgeEl.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+      badgeEl.className = "px-2.5 py-1 rounded-full text-[13px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
       badgeEl.textContent = "Complete (100% Siap Entry)";
     } else if (sum.status === "partial") {
-      badgeEl.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+      badgeEl.className = "px-2.5 py-1 rounded-full text-[13px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
       badgeEl.textContent = `Partial (${sum.pct}% Terpenuhi)`;
     } else {
-      badgeEl.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700";
+      badgeEl.className = "px-2.5 py-1 rounded-full text-[13px] font-bold bg-slate-800 text-slate-300 border border-slate-700";
       badgeEl.textContent = "Empty (Belum Diisi)";
     }
   }
@@ -1136,13 +1136,13 @@ function renderChecklistGroups() {
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <i data-lucide="${meta.icon}" class="w-4 h-4 ${meta.accent} shrink-0"></i>
-              <span class="text-xs font-bold truncate ${allDone ? "text-emerald-300" : "text-white"}">${escapeHtml(cat)}</span>
+              <span class="text-sm font-bold truncate ${allDone ? "text-emerald-300" : "text-white"}">${escapeHtml(cat)}</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-chk-cat="${escapeHtml(cat)}" class="text-[10px] font-semibold text-slate-400 hover:text-cyan-300 transition">
+              <button type="button" data-chk-cat="${escapeHtml(cat)}" class="text-xs font-semibold text-slate-400 hover:text-cyan-300 transition">
                 ${allDone ? "Batal" : "Semua"}
               </button>
-              <span class="text-[11px] num-mono font-bold px-2 py-0.5 rounded-full ${
+              <span class="text-[13px] num-mono font-bold px-2 py-0.5 rounded-full ${
                 allDone
                   ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
                   : "bg-slate-800 text-slate-300 border border-slate-700/70"
@@ -1168,8 +1168,8 @@ function renderChecklistGroups() {
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </span>
               <div class="flex-1 min-w-0 leading-snug">
-                <span class="text-[10px] num-mono font-bold mr-1 ${item.checked ? "text-emerald-300" : "text-slate-500"}">${String(idx + 1).padStart(2, "0")}</span>
-                <span class="text-xs">${escapeHtml(item.label)}</span>
+                <span class="text-xs num-mono font-bold mr-1 ${item.checked ? "text-emerald-300" : "text-slate-500"}">${String(idx + 1).padStart(2, "0")}</span>
+                <span class="text-sm leading-snug">${escapeHtml(item.label)}</span>
               </div>
               ${item.custom ? `<button type="button" onclick="event.stopPropagation(); removeCustomChecklistItem(${idx});" title="Hapus item kustom" class="text-slate-500 hover:text-rose-400 text-xs px-1">✕</button>` : ""}
             </div>
@@ -2573,16 +2573,16 @@ function renderRecentStats() {
 
   statsEl.innerHTML = `
     <div class="glass-sub rounded-xl py-2 px-2">
-      <div class="text-[10px] text-slate-400">Pending</div>
-      <div class="text-sm font-extrabold text-amber-300">${pendingCount}</div>
+      <div class="text-xs text-slate-400">Pending</div>
+      <div class="text-base font-extrabold text-amber-300">${pendingCount}</div>
     </div>
     <div class="glass-sub rounded-xl py-2 px-2">
-      <div class="text-[10px] text-slate-400">Matched</div>
-      <div class="text-sm font-extrabold text-emerald-300">${matchedCount}</div>
+      <div class="text-xs text-slate-400">Matched</div>
+      <div class="text-base font-extrabold text-emerald-300">${matchedCount}</div>
     </div>
     <div class="glass-sub rounded-xl py-2 px-2">
-      <div class="text-[10px] text-slate-400">Rata-rata Skor</div>
-      <div class="text-sm font-extrabold text-cyan-300">${avgScore}%</div>
+      <div class="text-xs text-slate-400">Rata-rata Skor</div>
+      <div class="text-base font-extrabold text-cyan-300">${avgScore}%</div>
     </div>
   `;
 }
@@ -2594,11 +2594,11 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
     : "-";
 
   const statusBadge = isMatchedView
-    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Matched</span>`
-    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Pending</span>`;
+    ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Matched</span>`
+    : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Pending</span>`;
 
   const sideBadge = row.side
-    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold num-mono ${row.side === "BUY" ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}">${escapeHtml(row.side)}</span>`
+    ? `<span class="px-1.5 py-0.5 rounded text-xs font-bold num-mono ${row.side === "BUY" ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}">${escapeHtml(row.side)}</span>`
     : "";
 
   const layerCfg = getChecklistLayerConfig(row);
@@ -2608,10 +2608,10 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
     ? `@${layerCfg.rangeMin}–${layerCfg.rangeMax}`
     : (plannedEntryVal !== null ? `@${plannedEntryVal}` : "");
   const entryBadge = entryBadgeText
-    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold num-mono bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(entryBadgeText)}</span>`
+    ? `<span class="px-1.5 py-0.5 rounded text-xs font-semibold num-mono bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(entryBadgeText)}</span>`
     : "";
   const layerBadge = layerCfg.maxLayers > 1
-    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold num-mono bg-violet-500/15 text-violet-300 border border-violet-500/30">${linkedTradesForRow.length}/${layerCfg.maxLayers} Layer</span>`
+    ? `<span class="px-1.5 py-0.5 rounded text-xs font-semibold num-mono bg-violet-500/15 text-violet-300 border border-violet-500/30">${linkedTradesForRow.length}/${layerCfg.maxLayers} Layer</span>`
     : "";
 
   const formatLinkedChip = (tr, idx) => {
@@ -2621,9 +2621,9 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
     const lpText = `${lpSign}$${lpAbs.toFixed(2)}`;
     const prefix = layerCfg.maxLayers > 1 ? `L${idx + 1}: ` : "";
     return `
-      <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-emerald-950/35 border border-emerald-500/25 text-[11px]">
+      <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-emerald-950/35 border border-emerald-500/25 text-[13px]">
         <span class="text-emerald-300/95 truncate num-mono">${escapeHtml(prefix)}${escapeHtml(tr.symbol || "-")} ${escapeHtml(tr.side || "")} @${escapeHtml(String(tr.entry_price ?? "-"))} (${escapeHtml(lpText)})</span>
-        <button type="button" data-chk-action="unmatch-trade" data-chk-id="${escapeHtml(row.id)}" data-trade-id="${escapeHtml(tr.id)}" class="px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 text-[10px] font-semibold shrink-0 transition">
+        <button type="button" data-chk-action="unmatch-trade" data-chk-id="${escapeHtml(row.id)}" data-trade-id="${escapeHtml(tr.id)}" class="px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 text-xs font-semibold shrink-0 transition">
           Lepas
         </button>
       </div>
@@ -2650,27 +2650,27 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
           topList.map((item, idx) => {
             const autoCheck = idx < remainingSlots && item.evalRes.score >= SCORE_MIN_CANDIDATE ? " checked" : "";
             return `
-              <label class="flex items-center gap-2 px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-800 hover:border-cyan-500/40 cursor-pointer text-[11px]">
+              <label class="flex items-center gap-2 px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-800 hover:border-cyan-500/40 cursor-pointer text-[13px]">
                 <input type="checkbox" name="multiTrade_${escapeHtml(row.id)}" value="${escapeHtml(item.tr.id)}"${autoCheck} class="rounded border-slate-600 bg-slate-950 text-teal-500 focus:ring-0" />
                 <span class="truncate text-slate-200 num-mono">${escapeHtml(formatTradeOptionLabel(item.tr, item.evalRes))}</span>
               </label>
             `;
           }).join("") + `</div>`
-        : `<div class="text-[11px] text-slate-400 italic">Tidak ada trade baru tanpa checklist.</div>`;
+        : `<div class="text-[13px] text-slate-400 italic">Tidak ada trade baru tanpa checklist.</div>`;
 
       manualLinkHtml = `
         ${linkedListHtml}
         <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5">
-          <div class="flex items-center justify-between text-[10px] text-cyan-300 font-semibold">
+          <div class="flex items-center justify-between text-xs text-cyan-300 font-semibold">
             <span>Pilih hingga ${remainingSlots} layer lagi:</span>
             <span class="text-slate-400">${scoredTrades.length} tersedia</span>
           </div>
           ${checkboxesHtml}
           <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <button type="button" data-chk-action="link-multi" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[11px] font-semibold shrink-0 transition">
+            <button type="button" data-chk-action="link-multi" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[13px] font-semibold shrink-0 transition">
               Pasangkan Terpilih
             </button>
-            <button type="button" data-chk-action="ignore" data-chk-id="${escapeHtml(row.id)}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700/70 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
+            <button type="button" data-chk-action="ignore" data-chk-id="${escapeHtml(row.id)}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700/70 text-[13px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
               <i data-lucide="eye-off" class="w-3 h-3"></i>
               <span>Abaikan Terpilih</span>
             </button>
@@ -2688,20 +2688,20 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
         : `<option value="">Tidak ada trade baru tanpa checklist</option>`;
 
       const hintHtml = bestSuggested
-        ? `<div class="text-[10px] text-emerald-300/90 mt-1">Saran terbaik (${Math.round(bestSuggested.evalRes.score)}%): ${escapeHtml(bestSuggested.evalRes.reasons.join(" • "))}</div>`
+        ? `<div class="text-xs text-emerald-300/90 mt-1">Saran terbaik (${Math.round(bestSuggested.evalRes.score)}%): ${escapeHtml(bestSuggested.evalRes.reasons.join(" • "))}</div>`
         : "";
 
       manualLinkHtml = `
         ${linkedListHtml}
         <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5">
           <div class="flex flex-wrap items-center gap-1.5">
-            <select id="tradeSelect_${escapeHtml(row.id)}" class="flex-1 min-w-[160px] bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-teal-400">
+            <select id="tradeSelect_${escapeHtml(row.id)}" class="flex-1 min-w-[160px] bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1 text-[13px] text-slate-200 focus:outline-none focus:border-teal-400">
               ${optionsHtml}
             </select>
-            <button type="button" data-chk-action="link" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[11px] font-semibold shrink-0 transition">
+            <button type="button" data-chk-action="link" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[13px] font-semibold shrink-0 transition">
               Pasangkan
             </button>
-            <button type="button" data-chk-action="ignore" data-chk-id="${escapeHtml(row.id)}" title="Tandai transaksi terpilih pada dropdown sebagai tanpa checklist agar tidak muncul lagi di pilihan sinkronisasi" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700/70 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
+            <button type="button" data-chk-action="ignore" data-chk-id="${escapeHtml(row.id)}" title="Tandai transaksi terpilih pada dropdown sebagai tanpa checklist agar tidak muncul lagi di pilihan sinkronisasi" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700/70 text-[13px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
               <i data-lucide="eye-off" class="w-3 h-3"></i>
               <span>Abaikan Trade</span>
             </button>
@@ -2735,17 +2735,17 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
 
       relinkDrawerHtml = `
         <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5">
-          <div class="text-[10px] text-amber-300 font-semibold">${layerCfg.maxLayers > 1 ? "Lepas per layer di atas, atau lepas semua sekaligus:" : "Ganti pasangan transaksi atau lepas sinkronisasi:"}</div>
+          <div class="text-xs text-amber-300 font-semibold">${layerCfg.maxLayers > 1 ? "Lepas per layer di atas, atau lepas semua sekaligus:" : "Ganti pasangan transaksi atau lepas sinkronisasi:"}</div>
           <div class="flex flex-wrap items-center gap-1.5">
             ${layerCfg.maxLayers <= 1 ? `
-              <select id="tradeSelect_${escapeHtml(row.id)}" class="flex-1 min-w-[160px] bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-teal-400">
+              <select id="tradeSelect_${escapeHtml(row.id)}" class="flex-1 min-w-[160px] bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1 text-[13px] text-slate-200 focus:outline-none focus:border-teal-400">
                 ${relinkOptions}
               </select>
-              <button type="button" data-chk-action="link" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[11px] font-semibold shrink-0 transition">
+              <button type="button" data-chk-action="link" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[13px] font-semibold shrink-0 transition">
                 Simpan Ganti
               </button>
             ` : ""}
-            <button type="button" data-chk-action="unmatch" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/35 text-[11px] font-semibold shrink-0 transition">
+            <button type="button" data-chk-action="unmatch" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/35 text-[13px] font-semibold shrink-0 transition">
               ${layerCfg.maxLayers > 1 ? "Lepas Semua Layer" : "Lepas Match"}
             </button>
           </div>
@@ -2755,13 +2755,13 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
 
     const fallbackBadge = !linkedTradesForRow.length
       ? `<span class="text-emerald-300/90 truncate num-mono">Terhubung: ${escapeHtml(row.matched_trade_key ? `Trade #${row.matched_trade_key}` : "Transaksi")}</span>`
-      : `<span class="text-emerald-300/90 text-[10px] font-semibold">${linkedTradesForRow.length} transaksi terhubung</span>`;
+      : `<span class="text-emerald-300/90 text-xs font-semibold">${linkedTradesForRow.length} transaksi terhubung</span>`;
 
     manualLinkHtml = `
       ${linkedListHtml}
-      <div class="mt-1.5 pt-1.5 border-t border-slate-800/70 flex items-center justify-between gap-2 text-[11px]">
+      <div class="mt-1.5 pt-1.5 border-t border-slate-800/70 flex items-center justify-between gap-2 text-[13px]">
         ${fallbackBadge}
-        <button type="button" data-chk-action="toggle-link" data-chk-id="${escapeHtml(row.id)}" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700/70 text-[10px] font-semibold shrink-0 transition">
+        <button type="button" data-chk-action="toggle-link" data-chk-id="${escapeHtml(row.id)}" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700/70 text-xs font-semibold shrink-0 transition">
           ${isEditingThisLink ? "Tutup" : "Ubah Match"}
         </button>
       </div>
@@ -2774,15 +2774,15 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
       <div class="flex items-center justify-between gap-2.5">
         <div class="min-w-0 space-y-1">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="font-bold text-white num-mono">${escapeHtml(row.symbol || "ANY PAIR")}</span>
+            <span class="text-sm sm:text-base font-bold text-white num-mono">${escapeHtml(row.symbol || "ANY PAIR")}</span>
             ${sideBadge}
             ${entryBadge}
             ${layerBadge}
             ${statusBadge}
-            <span class="num-mono text-[11px] font-semibold text-cyan-300">${sum.pct}% (${sum.checked}/${sum.total})</span>
+            <span class="num-mono text-[13px] font-semibold text-cyan-300">${sum.pct}% (${sum.checked}/${sum.total})</span>
           </div>
-          <p class="text-[11px] text-slate-300 truncate">${escapeHtml(row.plan_note || "Tanpa catatan rencana")}</p>
-          <div class="text-[10px] text-slate-500 num-mono">${escapeHtml(createdText)}${row.matched_trade_key ? ` • Trade #${escapeHtml(row.matched_trade_key)}` : ""}</div>
+          <p class="text-[13px] text-slate-300 truncate">${escapeHtml(row.plan_note || "Tanpa catatan rencana")}</p>
+          <div class="text-xs text-slate-500 num-mono">${escapeHtml(createdText)}${row.matched_trade_key ? ` • Trade #${escapeHtml(row.matched_trade_key)}` : ""}</div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <button type="button" data-chk-action="edit" data-chk-id="${escapeHtml(row.id)}" title="Edit isi checklist" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
