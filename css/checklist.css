@@ -289,3 +289,25 @@ body.theme-warm-light #feedbackMsg {
   color: #1f242c !important;
   border-width: 1.5px !important;
 }
+
+/* Cegah tombol waktu & tema jadi gelap saat sticky :hover/:focus di mobile (mode terang) */
+body.theme-warm-light #chkTzToggleBtn,
+body.theme-warm-light #chkTzToggleBtn:hover,
+body.theme-warm-light #chkTzToggleBtn:focus,
+body.theme-warm-light #chkTzToggleBtn:active,
+body.theme-warm-light #themeToggleBtn,
+body.theme-warm-light #themeToggleBtn:hover,
+body.theme-warm-light #themeToggleBtn:focus,
+body.theme-warm-light #themeToggleBtn:active {
+  background-color: #e6e0d4 !important;
+  border-color: rgba(87, 83, 78, 0.3) !important;
+  color: #1f242c !important;
+}
+
+body.theme-warm-light #chkTzToggleIcon.text-cyan-300 {
+  color: #0e7490 !important;
+}
+
+body.theme-warm-light #chkTzToggleIcon.text-amber-300 {
+  color: #b45309 !important;
+}

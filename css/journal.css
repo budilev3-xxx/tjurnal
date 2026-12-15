@@ -391,3 +391,35 @@ body.theme-warm-light #f-checklist-items-list div[class*="text-rose-300"] {
   color: #b91c1c !important;
   font-weight: 600 !important;
 }
+
+/* === PERBAIKAN TOMBOL ZONA WAKTU MOBILE (MODE TERANG) & UKURAN TEXTAREA OPERA MOBILE === */
+body.theme-warm-light #global-tz-toggle-btn,
+body.theme-warm-light #global-tz-toggle-btn:hover,
+body.theme-warm-light #global-tz-toggle-btn:focus,
+body.theme-warm-light #global-tz-toggle-btn:active {
+  background-color: transparent !important;
+  color: #1f242c !important;
+}
+
+body.theme-warm-light #global-tz-icon.text-cyan-300 {
+  color: #0e7490 !important;
+}
+
+body.theme-warm-light #global-tz-icon.text-amber-300 {
+  color: #b45309 !important;
+}
+
+#trade-form > div {
+  min-width: 0 !important;
+}
+
+#f-notes,
+#f-evaluation {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 112px !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  resize: vertical;
+}

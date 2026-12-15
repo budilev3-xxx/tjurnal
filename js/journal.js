@@ -187,16 +187,18 @@ function showToast(msg, isError = false) {
 const BASE_3CHAR_SYMBOLS_JOURNAL = new Set(['BTC', 'ETH', 'XAU', 'XAG', 'WTI', 'BCH', 'LTC', 'XRP', 'ADA', 'SOL', 'DOT', 'ZEC', 'EOS', 'XMR', 'TRX', 'BNB', 'TON', 'SUI', 'APT', 'UNI', 'ARB']);
 
 function normalizeBrokerSymbol(sym) {
-  return String(sym || '')
-    .toUpperCase()
-    .trim()
-    .replace(/[^A-Z0-9]/g, '')
-    .replace(/(MICRO|PRO|ECN|RAW|STD|CENT|M|C|I)$/, (m, suffix, offset, full) => {
+  let s = String(sym || '').toUpperCase().trim().replace(/[^A-Z0-9]/g, '');
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(/(MICRO|PRO|ECN|RAW|STD|CENT|M|C|I)$/, (m, suffix, offset, full) => {
       const base = full.slice(0, full.length - suffix.length);
       if (base.length >= 4) return '';
       if (BASE_3CHAR_SYMBOLS_JOURNAL.has(base) && /^[MCI]$/.test(suffix)) return '';
       return m;
     });
+  } while (s !== prev);
+  return s;
 }
 
 function splitTagList(rawVal) {
@@ -278,7 +280,11 @@ function syncChartTimezoneDropdowns() {
 function toggleGlobalTimezoneMode() {
   const next = chartTimezoneMode === 'UTC' ? 'LOCAL' : 'UTC';
   setChartTimezoneMode(next);
-  document.getElementById('global-tz-toggle-btn')?.blur();
+  const tzBtn = document.getElementById('global-tz-toggle-btn');
+  if (tzBtn) {
+    tzBtn.blur();
+    setTimeout(() => tzBtn.blur(), 0);
+  }
 }
 
 function setChartTimezoneMode(mode) {
@@ -557,10 +563,18 @@ function getTradeDurationMinutes(trade) {
   return (!openTs || !closeTs || closeTs < openTs) ? 0 : Math.round((closeTs - openTs) / 60000);
 }
 
+function getDisciplineScore(trade) {
+  const meta = parseTradeMeta(trade);
+  const raw = meta.discipline;
+  if (raw === '' || raw === null || raw === undefined) return 4;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : 4;
+}
+
 function getTradeRuleCompliance(trade) {
   const meta = parseTradeMeta(trade);
   const emo = String(trade.emotion_tag || '').trim().toLowerCase();
-  const isOffPlan = meta.ruleStatus === 'OFF_PLAN' || emo === 'fomo' || emo.includes('revenge') || Number(meta.discipline || 4) <= 2;
+  const isOffPlan = meta.ruleStatus === 'OFF_PLAN' || emo === 'fomo' || emo.includes('revenge') || getDisciplineScore(trade) <= 2;
   return { isOffPlan, label: isOffPlan ? 'Off-Plan' : 'On-Plan' };
 }
 
@@ -1034,9 +1048,10 @@ function updateReplayHud() {
   const cur = replayState.currentIndex;
   const slider = $('replay-bar-slider');
   if (slider) {
-    slider.min = 1;
+    slider.disabled = total === 0;
+    slider.min = total === 0 ? 0 : 1;
     slider.max = Math.max(1, total);
-    slider.value = cur;
+    slider.value = total === 0 ? 0 : cur;
   }
   setText('replay-bar-counter', `${cur} / ${total}`);
 }
@@ -1138,7 +1153,10 @@ function renderTradeChartIntoContainer(containerId, trade, tf = 'H1') {
   const container = $(containerId);
   if (!container) return;
   const isReplayMode = containerId === 'tv-replay-container';
-  if (isReplayMode) stopReplayTimer();
+  if (isReplayMode) {
+    stopReplayTimer();
+    syncReplayControlsVisibility();
+  }
 
   cleanupChartContainer(container);
   container.innerHTML = '';
@@ -1504,12 +1522,21 @@ const snapToNearestCandleTime = (targetTs) => {
   requestAnimationFrame(syncPinPositions);
 }
 
+function syncReplayControlsVisibility() {
+  const slider = $('replay-bar-slider');
+  const bar = slider?.closest('.flex.flex-wrap');
+  if (bar && (! $('replay-speed-select') || bar.contains($('replay-speed-select')))) {
+    bar.classList.toggle('hidden', useTvEmbedReplay);
+  }
+}
+
 function toggleTradingViewEmbed(target) {
   if (target === 'form') {
     useTvEmbedForm = !useTvEmbedForm;
     refreshFormChartNow();
   } else {
     useTvEmbedReplay = !useTvEmbedReplay;
+    syncReplayControlsVisibility();
     if (activeReplayTrade) renderTradeChartIntoContainer('tv-replay-container', activeReplayTrade, replayChartTf);
   }
 }
@@ -1779,7 +1806,17 @@ async function refreshSingleTradeChecklistFromCloud(trade) {
   return trade;
 }
 
+let isUserTouchedTradeForm = false;
+
 function openTradeModal(tradeId = null) {
+  isUserTouchedTradeForm = false;
+  const formEl = $('trade-form');
+  if (formEl && !formEl.dataset.touchBound) {
+    formEl.dataset.touchBound = '1';
+    const markTouched = () => { isUserTouchedTradeForm = true; };
+    formEl.addEventListener('input', markTouched);
+    formEl.addEventListener('change', markTouched);
+  }
   const modal = $('trade-modal');
   if (!modal) return;
   if (tradeId) setLastInteractedTrade(tradeId, true);
@@ -1839,7 +1876,7 @@ function openTradeModal(tradeId = null) {
     };
 
     setSelectSafe('f-session', existing.session_name, 'London');
-    $('f-discipline').value = String(meta.discipline || 4);
+    $('f-discipline').value = String(getDisciplineScore(existing));
     setSelectSafe('f-emotion', existing.emotion_tag, 'Tenang & Disiplin');
     $('f-rule-status').value = meta.ruleStatus || 'ON_PLAN';
     $('f-trend').value = meta.trendAlign || 'With Trend';
@@ -1856,7 +1893,7 @@ function openTradeModal(tradeId = null) {
     renderChecklistPanelInTradeModal(existing);
     refreshSingleTradeChecklistFromCloud(existing).then((updatedTrade) => {
       if (!$('trade-modal')?.classList.contains('hidden') && String($('f-id')?.value) === String(updatedTrade[TRADE_ID_FIELD])) {
-        applyChecklistMetaPrefill(updatedTrade);
+        if (!isUserTouchedTradeForm) applyChecklistMetaPrefill(updatedTrade);
         renderChecklistPanelInTradeModal(updatedTrade);
         if (!$('view-journal')?.classList.contains('hidden')) renderHistoryTable();
       }
@@ -1869,9 +1906,9 @@ function openTradeModal(tradeId = null) {
     $('f-lot').value = '0.10';
     $('f-opened').value = toLocalDatetimeInputValue(new Date(Date.now() - 3600 * 1000).toISOString());
     $('f-closed').value = toLocalDatetimeInputValue(new Date().toISOString());
-    $('f-setup').value = 'SMC';
+    $('f-setup').value = 'SMC Weak Trend';
     $('f-refinement').value = 'OB';
-    $('f-confirm-unified').value = 'CHoCH / MSS di Lower Timeframe (LTF)';
+    $('f-confirm-unified').value = 'CHoCH / MSS (LTF)';
     try {
       const savedDraft = JSON.parse(localStorage.getItem(KEYS.TRADE_DRAFT) || 'null');
       if (savedDraft && !savedDraft.id) {
@@ -1979,12 +2016,12 @@ async function saveTradeForm(ev) {
     evaluation: evaluationText,
     sl: newSlVal,
     tp: newTpVal,
-    initialSl: newSlVal,
-    initialTp: newTpVal,
+    initialSl: (prevMeta.initialSl !== undefined && prevMeta.initialSl !== null && prevMeta.initialSl !== '') ? prevMeta.initialSl : newSlVal,
+    initialTp: (prevMeta.initialTp !== undefined && prevMeta.initialTp !== null && prevMeta.initialTp !== '') ? prevMeta.initialTp : newTpVal,
     manualSlEdited: true,
     riskUsd: recalculatedRiskUsd,
     plannedRR: recalculatedPlannedRR,
-    discipline: Number($('f-discipline').value) || 4,
+    discipline: (Number.isFinite(Number($('f-discipline').value)) && $('f-discipline').value !== '') ? Number($('f-discipline').value) : 4,
     ruleStatus: $('f-rule-status').value,
     trendAlign: $('f-trend').value,
     newsImpact: $('f-news-impact').value,
@@ -2126,6 +2163,34 @@ async function deleteTradeById(tradeId) {
       console.warn('Error saat menghapus transaksi di Cloud:', e?.message || e);
     }
   }
+  if (cloudOk && sbClient && currentUser && target.checklist_id) {
+    try {
+      const cid = String(target.checklist_id);
+      const remLinked = allTrades.filter(t => String(t?.checklist_id || '') === cid);
+      const chkRow = checklistByIdMap.get(cid);
+      const maxL = chkRow ? getChecklistLayerConfig(chkRow).maxLayers : 1;
+      const nextStatus = remLinked.length >= maxL ? 'matched' : 'pending';
+      const nextKey = remLinked.length > 0 ? String(remLinked[0].external_ticket || remLinked[0].id) : null;
+      const chkUpdPayload = {
+        linked_count: remLinked.length,
+        match_status: nextStatus,
+        matched_trade_key: nextKey,
+        matched_at: remLinked.length > 0 ? (chkRow?.matched_at || new Date().toISOString()) : null
+      };
+      const { error: chkUpdErr } = await sbClient.from(CHECKLISTS_TABLE).update(chkUpdPayload).eq('id', cid);
+      if (chkUpdErr && /linked_count/i.test(String(chkUpdErr.message || ''))) {
+        delete chkUpdPayload.linked_count;
+        await sbClient.from(CHECKLISTS_TABLE).update(chkUpdPayload).eq('id', cid);
+      }
+      if (chkRow) {
+        chkRow.linked_count = remLinked.length;
+        chkRow.match_status = nextStatus;
+        chkRow.matched_trade_key = nextKey;
+      }
+      invalidateChecklistMatchCache();
+    } catch (_) {}
+  }
+
   showToast(
     cloudOk ? 'Transaksi telah dihapus.' : 'Terhapus di Lokal, tetapi gagal hapus di Cloud (akan muncul lagi saat sync).',
     !cloudOk
@@ -2157,6 +2222,7 @@ function openReplayModal(tradeId) {
   }
 
   syncChartTimezoneDropdowns();
+  syncReplayControlsVisibility();
   setReplayTimeframe(replayChartTf);
   refreshIcons();
 }
@@ -2242,7 +2308,8 @@ function filterTrades(trades, { period = 'ALL', symbol = 'ALL', setup = 'ALL', s
     if (trendAlign !== 'ALL' && String(meta.trendAlign || 'With Trend') !== trendAlign) return false;
 
     const closeDate = new Date(t.closed_at || t.opened_at || 0);
-    if (period !== 'ALL' && !isNaN(closeDate.getTime())) {
+    if (period !== 'ALL') {
+      if (isNaN(closeDate.getTime())) return false;
       if (period === 'TODAY') {
         const tk = getTradingDayKey(closeDate, dayStartHour);
         if (tk && tk !== todayKey) return false;
@@ -2254,7 +2321,7 @@ function filterTrades(trades, { period = 'ALL', symbol = 'ALL', setup = 'ALL', s
     }
 
     if (q) {
-      const hay = `${t.symbol} ${t.side} ${t.setup_tag} ${meta.refinement} ${meta.confirmationType} ${t.emotion_tag} ${meta.text}`.toLowerCase();
+      const hay = [t.symbol, t.side, t.setup_tag, meta.refinement, meta.confirmationType, t.emotion_tag, meta.text].filter(Boolean).join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
 
@@ -2485,7 +2552,7 @@ let beCount = 0;
 
     eqLabels.push(`#${idx + 1}`);
     eqValues.push(Number(bal.toFixed(2)));
-    discSum += Number(parseTradeMeta(t).discipline) || 4;
+    discSum += getDisciplineScore(t);
   });
 
   const wlDenom = winCount + lossCount;
@@ -2819,7 +2886,7 @@ function renderHistoryTable() {
           <div class="text-slate-200 font-medium">${escapeHtml(t.emotion_tag || '-')}</div>
           <div class="flex flex-wrap items-center gap-1 mt-0.5">
             <span class="px-1.5 py-0.5 rounded text-xs font-semibold ${comp.isOffPlan ? 'bg-rose-500/15 text-rose-300' : 'bg-teal-500/15 text-emerald-300'}">${comp.label}</span>
-            <span class="text-xs text-slate-400 num-mono">Disc ${meta.discipline || 4}/5</span>
+            <span class="text-xs text-slate-400 num-mono">Disc ${getDisciplineScore(t)}/5</span>
             ${chkPill}
           </div>
         </td>
@@ -2932,16 +2999,16 @@ function renderChecklistAnalyticsTables(trades) {
   let scoreSum = 0;
 
   const statusMap = new Map([
-    ['Complete (100%)', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }],
-    ['Partial (Sebagian)', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }],
-    ['Not Filled (Kosong)', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }]
+    ['Complete (100%)', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0, grossProfit: 0, grossLoss: 0 }],
+    ['Partial (Sebagian)', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0, grossProfit: 0, grossLoss: 0 }],
+    ['Not Filled (Kosong)', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0, grossProfit: 0, grossLoss: 0 }]
   ]);
 
   const scoreTierMap = new Map([
-    ['90% - 100%', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }],
-    ['60% - 89%', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }],
-    ['1% - 59%', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }],
-    ['0% (Tanpa Checklist)', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0 }]
+    ['90% - 100%', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0, grossProfit: 0, grossLoss: 0 }],
+    ['60% - 89%', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0, grossProfit: 0, grossLoss: 0 }],
+    ['1% - 59%', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0, grossProfit: 0, grossLoss: 0 }],
+    ['0% (Tanpa Checklist)', { count: 0, wins: 0, losses: 0, rSum: 0, pnl: 0, grossProfit: 0, grossLoss: 0 }]
   ]);
 
   const categoryMap = new Map();
@@ -2965,6 +3032,8 @@ function renderChecklistAnalyticsTables(trades) {
     else if (cls.outcome === 'LOSS') sObj.losses++;
     sObj.rSum += r;
     sObj.pnl += pnl;
+    if (pnl > 0) sObj.grossProfit += pnl;
+    else if (pnl < 0) sObj.grossLoss += Math.abs(pnl);
 
     const tierKey = chk.status === 'not_filled' ? '0% (Tanpa Checklist)' : (chk.pct >= 90 ? '90% - 100%' : (chk.pct >= 60 ? '60% - 89%' : '1% - 59%'));
     const tObj = scoreTierMap.get(tierKey);
@@ -2973,6 +3042,8 @@ function renderChecklistAnalyticsTables(trades) {
     else if (cls.outcome === 'LOSS') tObj.losses++;
     tObj.rSum += r;
     tObj.pnl += pnl;
+    if (pnl > 0) tObj.grossProfit += pnl;
+    else if (pnl < 0) tObj.grossLoss += Math.abs(pnl);
 
     if (chk.items.length > 0) {
       const perCat = new Map();
@@ -3251,7 +3322,7 @@ function renderEdgeLab() {
 
     rArr.push(r);
     realRSum += r;
-    discSum += Number(meta.discipline) || 4;
+    discSum += getDisciplineScore(t);
     if (!comp.isOffPlan) onPlanCount++;
     if (planR > 0) { planRSum += planR; realRWithPlanSum += r; planRCount++; }
     if (meta.maeR !== null && meta.maeR !== '' && meta.mfeR !== null && meta.mfeR !== '' && Number.isFinite(Number(meta.maeR)) && Number.isFinite(Number(meta.mfeR))) {
