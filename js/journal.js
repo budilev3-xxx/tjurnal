@@ -120,21 +120,30 @@ function formatLocalDateTime(isoStr) {
   if (!isoStr) return '-';
   const d = new Date(isoStr);
   if (isNaN(d.getTime())) return String(isoStr);
-  return d.toLocaleString('id-ID', {
+  const opts = {
     day: '2-digit',
     month: 'short',
     year: '2-digit',
     hour: '2-digit',
     minute: '2-digit'
-  });
+  };
+  if (chartTimezoneMode === 'UTC') opts.timeZone = 'UTC';
+  const txt = d.toLocaleString('id-ID', opts);
+  return chartTimezoneMode === 'UTC' ? `${txt} UTC` : txt;
 }
 
 function formatStackedDateTime(isoStr, sessionLabel = '') {
   if (!isoStr) return '<span class="text-slate-400">-</span>';
   const d = new Date(isoStr);
   if (isNaN(d.getTime())) return `<span>${escapeHtml(String(isoStr))}</span>`;
-  const datePart = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: '2-digit' });
-  const timePart = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const dOpts = { day: '2-digit', month: 'short', year: '2-digit' };
+  const tOpts = { hour: '2-digit', minute: '2-digit' };
+  if (chartTimezoneMode === 'UTC') {
+    dOpts.timeZone = 'UTC';
+    tOpts.timeZone = 'UTC';
+  }
+  const datePart = d.toLocaleDateString('id-ID', dOpts);
+  const timePart = d.toLocaleTimeString('id-ID', tOpts) + (chartTimezoneMode === 'UTC' ? ' UTC' : '');
   const sessionHtml = sessionLabel
     ? `<div class="mt-0.5"><span class="inline-block px-1.5 py-0 rounded bg-cyan-500/10 text-cyan-300/95 border border-cyan-500/20 text-[13px] font-semibold tracking-tight">${escapeHtml(sessionLabel)}</span></div>`
     : '';
@@ -244,6 +253,15 @@ function syncChartTimezoneDropdowns() {
   document.querySelectorAll('.chart-shift-select').forEach((sel) => {
     sel.value = String(chartHourShift);
   });
+  const globalLbl = document.getElementById('global-tz-label');
+  if (globalLbl) {
+    globalLbl.textContent = chartTimezoneMode === 'UTC' ? 'UTC+0' : (tzInfo.shortLabel.split(' ')[0] || 'Lokasi');
+  }
+}
+
+function toggleGlobalTimezoneMode() {
+  const next = chartTimezoneMode === 'UTC' ? 'LOCAL' : 'UTC';
+  setChartTimezoneMode(next);
 }
 
 function setChartTimezoneMode(mode) {
@@ -251,6 +269,7 @@ function setChartTimezoneMode(mode) {
   try { localStorage.setItem(KEYS.CHART_TZ, chartTimezoneMode); } catch (e) {}
   syncChartTimezoneDropdowns();
   rerenderOpenChartModals();
+  if (typeof renderHistoryTable === 'function') renderHistoryTable();
 }
 
 function setChartHourShift(hoursVal) {
@@ -264,6 +283,7 @@ function setChartHourShift(hoursVal) {
 function rerenderOpenChartModals() {
   if (!$('trade-modal')?.classList.contains('hidden')) refreshFormChartNow();
   if (!$('replay-modal')?.classList.contains('hidden') && activeReplayTrade) {
+    setText('replay-subtitle', `TF: ${replayChartTf} • Open: ${formatLocalDateTime(activeReplayTrade.opened_at)} • Close: ${formatLocalDateTime(activeReplayTrade.closed_at || activeReplayTrade.opened_at)}`);
     renderTradeChartIntoContainer('tv-replay-container', activeReplayTrade, replayChartTf);
   }
 }

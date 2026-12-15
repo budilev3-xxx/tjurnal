@@ -294,7 +294,7 @@ function renderChecklistTradingView(force = false) {
   const tvSymbol = mapSymbolToTradingView(rawSym);
   const interval = document.getElementById("tvChecklistInterval")?.value || "15";
   const theme = isWarmLightTheme ? "light" : "dark";
-  const key = `${tvSymbol}|${interval}|${theme}`;
+  const key = `${tvSymbol}|${interval}|${theme}|${checklistTimezoneMode}`;
 
   const badge = document.getElementById("tvChecklistSymbolBadge");
   if (badge) badge.textContent = tvSymbol;
@@ -325,7 +325,7 @@ function renderChecklistTradingView(force = false) {
     autosize: true,
     symbol: tvSymbol,
     interval: interval,
-    timezone: "Asia/Makassar",
+    timezone: checklistTimezoneMode === "UTC" ? "Etc/UTC" : (Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Makassar"),
     theme: theme,
     style: "1",
     locale: "id",
@@ -386,6 +386,50 @@ function applyPageTheme(themeName) {
   if (typeof renderChecklistTradingView === "function") {
     renderChecklistTradingView();
   }
+}
+
+const CHART_TZ_STORAGE_KEY = "trade_jurnal_chart_tz_v1";
+let checklistTimezoneMode = (function () {
+  try { return localStorage.getItem(CHART_TZ_STORAGE_KEY) === "UTC" ? "UTC" : "LOCAL"; } catch (_) { return "LOCAL"; }
+})();
+
+function getChecklistLocalTzShort() {
+  const offsetMin = -new Date().getTimezoneOffset();
+  if (offsetMin === 480) return "WITA";
+  if (offsetMin === 420) return "WIB";
+  if (offsetMin === 540) return "WIT";
+  const sign = offsetMin >= 0 ? "+" : "-";
+  const h = Math.floor(Math.abs(offsetMin) / 60);
+  return `UTC${sign}${h}`;
+}
+
+function syncChecklistTimezoneButton() {
+  const lbl = document.getElementById("chkTzToggleLabel");
+  if (lbl) {
+    lbl.textContent = checklistTimezoneMode === "UTC" ? "UTC+0" : getChecklistLocalTzShort();
+  }
+}
+
+function toggleChecklistTimezoneMode() {
+  checklistTimezoneMode = checklistTimezoneMode === "UTC" ? "LOCAL" : "UTC";
+  try { localStorage.setItem(CHART_TZ_STORAGE_KEY, checklistTimezoneMode); } catch (_) {}
+  syncChecklistTimezoneButton();
+  renderFilteredRecentList();
+  renderChecklistTradingView(true);
+  const modal = document.getElementById("ignoredTradesModal");
+  if (modal && !modal.classList.contains("hidden")) {
+    renderIgnoredTradesModalTable();
+  }
+}
+
+function formatChecklistDateTime(rawDt) {
+  if (!rawDt) return "-";
+  const d = new Date(rawDt);
+  if (isNaN(d.getTime())) return "-";
+  const opts = { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" };
+  if (checklistTimezoneMode === "UTC") opts.timeZone = "UTC";
+  const txt = d.toLocaleString("id-ID", opts);
+  return checklistTimezoneMode === "UTC" ? `${txt} UTC` : txt;
 }
 
 function togglePageTheme() {
@@ -580,9 +624,7 @@ function renderIgnoredTradesModalTable() {
           : '<span class="text-slate-300">$0.00</span>';
 
     const rawDt = tr.opened_at || tr.closed_at;
-    const dtText = rawDt
-      ? new Date(rawDt).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
-      : "-";
+    const dtText = formatChecklistDateTime(rawDt);
     const statusBadge = isHidden
       ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35">Disembunyikan</span>'
       : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Aktif</span>';
@@ -2589,9 +2631,7 @@ function renderRecentStats() {
 
 function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
   const sum = computeChecklistSummary(row.checklist_items);
-  const createdText = row.created_at
-    ? new Date(row.created_at).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
-    : "-";
+  const createdText = formatChecklistDateTime(row.created_at);
 
   const statusBadge = isMatchedView
     ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Matched</span>`
@@ -2950,6 +2990,7 @@ async function loadRecentChecklists() {
 
 // ==================== INISIALISASI HALAMAN ====================
 async function initChecklistPage() {
+  syncChecklistTimezoneButton();
   const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || "soft-dark";
   applyPageTheme(savedTheme);
   renderChecklistStrategyPickers();
