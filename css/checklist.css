@@ -245,10 +245,24 @@ body.theme-warm-light #checklistGroupsContainer div[onclick^="toggleChecklistIte
   color: inherit !important;
 }
 
-/* Tombol aksi utama tetap putih di mode terang */
-body.theme-warm-light #saveChecklistBtn,
+/* Tombol aksi utama tetap rapi & tidak mencolok di mode terang */
+body.theme-warm-light #saveChecklistBtn {
+  background: #0f766e !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.22) !important;
+}
+
+body.theme-warm-light #saveChecklistBtn:hover {
+  background: #115e59 !important;
+}
+
 body.theme-warm-light #saveChecklistBtn span,
-body.theme-warm-light #saveChecklistBtn svg,
+body.theme-warm-light #saveChecklistBtn svg {
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
 body.theme-warm-light button[onclick^="linkChecklistToSelectedTrade"],
 body.theme-warm-light button[data-chk-action="link"],
 body.theme-warm-light button[data-chk-action="link-multi"] {
@@ -261,8 +275,13 @@ body.theme-warm-light button[data-chk-action="link-multi"]:hover {
   background-color: #0d9488 !important;
 }
 
-body.theme-warm-light #saveChecklistBtn {
-  background-color: transparent !important;
+body.theme-warm-light button[data-chk-action="finish-partial"] {
+  background-color: #15803d !important;
+  color: #ffffff !important;
+}
+
+body.theme-warm-light button[data-chk-action="finish-partial"]:hover {
+  background-color: #166534 !important;
 }
 
 body.theme-warm-light #feedbackMsg {
