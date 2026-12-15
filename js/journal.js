@@ -136,12 +136,12 @@ function formatStackedDateTime(isoStr, sessionLabel = '') {
   const datePart = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: '2-digit' });
   const timePart = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   const sessionHtml = sessionLabel
-    ? `<div class="mt-0.5"><span class="inline-block px-1.5 py-0 rounded bg-cyan-500/10 text-cyan-300/95 border border-cyan-500/20 text-[9px] font-semibold tracking-tight">${escapeHtml(sessionLabel)}</span></div>`
+    ? `<div class="mt-0.5"><span class="inline-block px-1.5 py-0 rounded bg-cyan-500/10 text-cyan-300/95 border border-cyan-500/20 text-[13px] font-semibold tracking-tight">${escapeHtml(sessionLabel)}</span></div>`
     : '';
   return `
     <div class="leading-tight">
       <div class="text-slate-200 font-semibold num-mono">${escapeHtml(datePart)}</div>
-      <div class="text-[10px] text-slate-400 num-mono mt-0.5">${escapeHtml(timePart)}</div>
+      <div class="text-xs text-slate-400 num-mono mt-0.5">${escapeHtml(timePart)}</div>
       ${sessionHtml}
     </div>
   `;
@@ -622,15 +622,15 @@ function renderSetupRefinementConfirmPickers() {
   setupChipsEl.innerHTML = STRATEGY_FRAMEWORK_CATALOG.map((item) => {
     const isActive = selectedSetupsLower.includes(item.method.toLowerCase());
     const cls = isActive
-      ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/25 text-emerald-300 border border-teal-400/60 shadow-sm transition'
-      : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition';
+      ? 'px-2.5 py-1 rounded-lg text-[13px] font-bold bg-teal-500/25 text-emerald-300 border border-teal-400/60 shadow-sm transition'
+      : 'px-2.5 py-1 rounded-lg text-[13px] font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition';
     return `<button type="button" data-tag-target="f-setup" data-tag-value="${escapeHtml(item.method)}" class="${cls}">${isActive ? '✓ ' : ''}${escapeHtml(item.method)}</button>`;
   }).join('');
 
   const matchedGroups = getMatchedCatalogGroupsForSetups(selectedSetups);
   if (!matchedGroups.length) {
-    refChipsEl.innerHTML = '<span class="text-[11px] text-slate-400 italic">Pilih minimal satu Metode / Setup di atas untuk menampilkan pilihan Refinement.</span>';
-    confChipsEl.innerHTML = '<span class="text-[11px] text-slate-400 italic">Pilih minimal satu Metode / Setup di atas untuk menampilkan pilihan Konfirmasi Entry.</span>';
+    refChipsEl.innerHTML = '<span class="text-[13px] text-slate-400 italic">Pilih minimal satu Metode / Setup di atas untuk menampilkan pilihan Refinement.</span>';
+    confChipsEl.innerHTML = '<span class="text-[13px] text-slate-400 italic">Pilih minimal satu Metode / Setup di atas untuk menampilkan pilihan Konfirmasi Entry.</span>';
   } else {
     const buildSubChips = (fieldKey, targetInputId, activeLowerList, activeColorCls, exclude = []) => {
       const seen = new Set();
@@ -643,7 +643,7 @@ function renderSetupRefinementConfirmPickers() {
           const isActive = activeLowerList.includes(key);
           const cls = isActive
             ? activeColorCls
-            : 'px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800/75 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition';
+            : 'px-2 py-1 rounded-lg text-[13px] font-medium bg-slate-800/75 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition';
           const prefix = matchedGroups.length > 1 ? `<span class="opacity-65 mr-1">[${escapeHtml(grp.method)}]</span>` : '';
           const exAttr = exclude.length ? ` data-tag-exclude="${escapeHtml(JSON.stringify(exclude))}"` : '';
           html.push(`<button type="button" data-tag-target="${targetInputId}" data-tag-value="${escapeHtml(label)}"${exAttr} class="${cls}">${isActive ? '✓ ' : ''}${prefix}${escapeHtml(label)}</button>`);
@@ -656,13 +656,13 @@ function renderSetupRefinementConfirmPickers() {
       'refinements',
       'f-refinement',
       selectedRefsLower,
-      'px-2 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/60 transition'
+      'px-2 py-1 rounded-lg text-[13px] font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/60 transition'
     );
     confChipsEl.innerHTML = buildSubChips(
       'confirmations',
       'f-confirm-unified',
       selectedConfsLower,
-      'px-2 py-1 rounded-lg text-[11px] font-bold bg-teal-500/25 text-emerald-200 border border-teal-400/60 transition',
+      'px-2 py-1 rounded-lg text-[13px] font-bold bg-teal-500/25 text-emerald-200 border border-teal-400/60 transition',
       ['Tanpa Konfirmasi', 'No Confirmation']
     );
   }
@@ -1632,7 +1632,7 @@ function renderChecklistPanelInTradeModal(trade) {
   if (!badgeEl || !listEl) return;
 
   if (!trade) {
-    badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600/60';
+    badgeEl.className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-600/60';
     badgeEl.textContent = 'Belum Terisi (not_filled)';
     listEl.textContent = 'Transaksi baru — isi checklist terlebih dahulu di halaman Checklist jika diperlukan.';
     return;
@@ -1640,13 +1640,13 @@ function renderChecklistPanelInTradeModal(trade) {
 
   const sum = getTradeChecklistSummary(trade);
   if (sum.status === 'complete') {
-    badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+    badgeEl.className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
     badgeEl.textContent = `Complete (${sum.pct}%)`;
   } else if (sum.status === 'partial') {
-    badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+    badgeEl.className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
     badgeEl.textContent = `Partial (${sum.pct}%)`;
   } else {
-    badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600/60';
+    badgeEl.className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-600/60';
     badgeEl.textContent = 'Belum Terisi (not_filled)';
   }
 
@@ -1654,7 +1654,7 @@ function renderChecklistPanelInTradeModal(trade) {
     listEl.innerHTML = `
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-1">
         ${sum.items.map((it) => `
-          <div class="flex items-start gap-1.5 text-[11px] ${it.checked ? 'text-emerald-300' : 'text-rose-300/90'}">
+          <div class="flex items-start gap-1.5 text-[13px] ${it.checked ? 'text-emerald-300' : 'text-rose-300/90'}">
             <span class="font-bold">${it.checked ? '✓' : '✕'}</span>
             <span>${escapeHtml(it.label || '')}</span>
           </div>
@@ -2127,8 +2127,8 @@ function switchTab(tabName) {
   document.querySelectorAll('.nav-tab-mobile').forEach((btn) => {
     const active = btn.getAttribute('data-tab') === tabName;
     btn.className = active
-      ? 'nav-tab-mobile py-1.5 rounded-lg text-[11px] font-semibold bg-teal-500/15 text-emerald-300 flex items-center justify-center gap-1.5 transition'
-      : 'nav-tab-mobile py-1.5 rounded-lg text-[11px] font-medium text-slate-400 flex items-center justify-center gap-1.5 transition';
+      ? 'nav-tab-mobile py-1.5 rounded-lg text-[13px] font-semibold bg-teal-500/15 text-emerald-300 flex items-center justify-center gap-1.5 transition'
+      : 'nav-tab-mobile py-1.5 rounded-lg text-[13px] font-medium text-slate-400 flex items-center justify-center gap-1.5 transition';
   });
 
   if (tabName === 'journal' && dirtyTabs.journal) {
@@ -2461,8 +2461,8 @@ let beCount = 0;
   if (growthEl) {
     growthEl.textContent = `${growthPct >= 0 ? '+' : ''}${growthPct.toFixed(2)}%`;
     growthEl.className = growthPct >= 0
-      ? 'text-xs font-bold num-mono px-2.5 py-1 rounded-lg bg-teal-500/15 text-emerald-300 border border-teal-500/30'
-      : 'text-xs font-bold num-mono px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30';
+      ? 'text-[13px] font-bold num-mono px-2.5 py-1 rounded-lg bg-teal-500/15 text-emerald-300 border border-teal-500/30'
+      : 'text-[13px] font-bold num-mono px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30';
   }
 
   evaluateRiskGuardrail();
@@ -2604,13 +2604,13 @@ function renderPnlCalendar(trades) {
     const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     const st = dayStats.get(key);
     if (!st) {
-      cells.push(`<div class="h-12 rounded-lg bg-slate-900/45 border border-slate-800/60 p-1 flex flex-col justify-between"><span class="text-[10px] text-slate-500 num-mono">${d}</span></div>`);
+      cells.push(`<div class="h-12 rounded-lg bg-slate-900/45 border border-slate-800/60 p-1 flex flex-col justify-between"><span class="text-xs text-slate-500 num-mono">${d}</span></div>`);
     } else {
       const bgCls = st.pnl >= 0 ? 'bg-teal-500/15 border-teal-500/35 text-emerald-300' : 'bg-rose-500/15 border-rose-500/35 text-rose-300';
       cells.push(`
         <div class="heatmap-cell h-12 rounded-lg border p-1 flex flex-col justify-between ${bgCls}" title="${key}: ${formatMoney(st.pnl)} (${st.count} trade)">
-          <div class="flex items-center justify-between text-[9px] opacity-80 num-mono"><span>${d}</span><span>${st.count}x</span></div>
-          <div class="text-[10px] font-bold num-mono truncate">${st.pnl >= 0 ? '+' : ''}${st.pnl.toFixed(0)}</div>
+          <div class="flex items-center justify-between text-[13px] opacity-80 num-mono"><span>${d}</span><span>${st.count}x</span></div>
+          <div class="text-xs font-bold num-mono truncate">${st.pnl >= 0 ? '+' : ''}${st.pnl.toFixed(0)}</div>
         </div>
       `);
     }
@@ -2647,15 +2647,15 @@ function renderEdgeInsightsCards(trades, avgDisc) {
   const bestSetup = Array.from(setupMap.entries()).sort((a, b) => b[1].pnl - a[1].pnl)[0];
   box.innerHTML = `
     <div class="p-3 rounded-xl bg-slate-900/55 border border-slate-700/50 space-y-1">
-      <div class="text-[11px] font-bold text-emerald-300">Setup Paling Menguntungkan</div>
+      <div class="text-sm font-bold text-emerald-300">Setup Paling Menguntungkan</div>
       <p class="text-slate-300">${bestSetup ? `<strong>${escapeHtml(bestSetup[0])}</strong> menghasilkan ${formatMoney(bestSetup[1].pnl)} dari ${bestSetup[1].count} transaksi.` : '-'}</p>
     </div>
     <div class="p-3 rounded-xl bg-slate-900/55 border border-slate-700/50 space-y-1">
-      <div class="text-[11px] font-bold text-rose-300">Dampak Pelanggaran Rules (Off-Plan)</div>
+      <div class="text-sm font-bold text-rose-300">Dampak Pelanggaran Rules (Off-Plan)</div>
       <p class="text-slate-300">${offPlanCount > 0 ? `${offPlanCount} transaksi Off-Plan menyumbang kerugian sebesar ${formatMoney(offPlanLoss)}.` : '0 pelanggaran Off-Plan terdeteksi pada periode ini.'}</p>
     </div>
     <div class="p-3 rounded-xl bg-slate-900/55 border border-slate-700/50 space-y-1">
-      <div class="text-[11px] font-bold text-cyan-300">Kualitas Eksekusi & Disiplin</div>
+      <div class="text-sm font-bold text-cyan-300">Kualitas Eksekusi & Disiplin</div>
       <p class="text-slate-300">Rata-rata skor disiplin berada di angka <strong>${avgDisc.toFixed(1)} / 5.0</strong> dari ${trades.length} transaksi.</p>
     </div>
   `;
@@ -2702,30 +2702,30 @@ function renderHistoryTable() {
     const isLastActive = lastInteractedTradeId !== null && String(t[TRADE_ID_FIELD]) === String(lastInteractedTradeId);
 
     const chkPill = chk.status === 'complete'
-      ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px]">Chk 100%</span>'
+      ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs">Chk 100%</span>'
       : (chk.status === 'partial'
-        ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px]">Chk ${chk.pct}%</span>`
-        : '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px]">No Chk</span>');
+        ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs">Chk ${chk.pct}%</span>`
+        : '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-xs">No Chk</span>');
 
     const methodTags = splitTagList(t.setup_tag);
     const isGenericSync = methodTags.length === 1 && ['mt5 auto-sync', 'csv import', 'backup import'].includes(methodTags[0].toLowerCase());
     const methodHtml = methodTags.length
-      ? `<div class="text-xs leading-snug ${isGenericSync ? 'text-slate-400 font-medium' : 'text-emerald-400 font-bold'}">${escapeHtml(methodTags.join(', '))}</div>`
-      : '<span class="text-slate-500 text-[11px]">-</span>';
+      ? `<div class="text-sm leading-snug ${isGenericSync ? 'text-slate-400 font-medium' : 'text-emerald-400 font-bold'}">${escapeHtml(methodTags.join(', '))}</div>`
+      : '<span class="text-slate-500 text-[13px]">-</span>';
 
     const refTags = splitTagList(meta.refinement);
     const confTags = splitTagList(meta.confirmationType);
     const detailParts = [];
-    if (refTags.length) detailParts.push(`<span class="text-[11px] font-semibold text-cyan-300">${escapeHtml(refTags.join(', '))}</span>`);
+    if (refTags.length) detailParts.push(`<span class="text-[13px] font-semibold text-cyan-300">${escapeHtml(refTags.join(', '))}</span>`);
     if (confTags.length) {
       detailParts.push(confTags.map((tag) => {
         const cls = ['tanpa konfirmasi', 'no confirmation'].includes(tag.toLowerCase()) ? 'text-slate-400 italic' : 'text-amber-300 font-medium';
-        return `<span class="text-[11px] ${cls}">${escapeHtml(tag)}</span>`;
+        return `<span class="text-[13px] ${cls}">${escapeHtml(tag)}</span>`;
       }).join('<span class="text-slate-600 mx-1">,</span>'));
     }
 
     const detailSub = (showConfirmationColumn && detailParts.length)
-      ? `<div class="text-[11px] leading-snug mt-0.5 max-w-[270px]">${detailParts.join('<span class="text-slate-500 mx-1.5">•</span>')}</div>`
+      ? `<div class="text-[13px] leading-snug mt-0.5 max-w-[270px]">${detailParts.join('<span class="text-slate-500 mx-1.5">•</span>')}</div>`
       : '';
 
     return `
@@ -2736,18 +2736,18 @@ function renderHistoryTable() {
         <td class="py-2.5 px-3 whitespace-nowrap">
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-white num-mono">${escapeHtml(t.symbol || '-')}</span>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isBuy ? 'bg-teal-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${isBuy ? 'BUY' : 'SELL'}</span>
+            <span class="px-1.5 py-0.5 rounded text-xs font-bold ${isBuy ? 'bg-teal-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${isBuy ? 'BUY' : 'SELL'}</span>
           </div>
-          <div class="text-[10px] text-slate-400 num-mono mt-0.5">${Number(t.lot_size || 0).toFixed(2)} lot</div>
+          <div class="text-xs text-slate-400 num-mono mt-0.5">${Number(t.lot_size || 0).toFixed(2)} lot</div>
         </td>
         <td class="py-2.5 px-3 text-center num-mono whitespace-nowrap">
           <div class="inline-flex flex-col items-stretch gap-1 min-w-[104px] bg-slate-900/55 border border-slate-700/45 rounded-lg px-2 py-1 leading-none">
-            <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-200">
-              <span class="px-1 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[9px] font-bold tracking-wider">IN</span>
+            <div class="flex items-center justify-between gap-2 text-[13px] font-semibold text-slate-200">
+              <span class="px-1 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[13px] font-bold tracking-wider">IN</span>
               <span>${t.entry_price ?? '-'}</span>
             </div>
-            <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-200 border-t border-slate-700/40 pt-1">
-              <span class="px-1 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[9px] font-bold tracking-wider">OUT</span>
+            <div class="flex items-center justify-between gap-2 text-[13px] font-semibold text-slate-200 border-t border-slate-700/40 pt-1">
+              <span class="px-1 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[13px] font-bold tracking-wider">OUT</span>
               <span>${t.exit_price ?? '-'}</span>
             </div>
           </div>
@@ -2759,15 +2759,15 @@ function renderHistoryTable() {
         <td class="py-2.5 px-3">
           <div class="text-slate-200 font-medium">${escapeHtml(t.emotion_tag || '-')}</div>
           <div class="flex flex-wrap items-center gap-1 mt-0.5">
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${comp.isOffPlan ? 'bg-rose-500/15 text-rose-300' : 'bg-teal-500/15 text-emerald-300'}">${comp.label}</span>
-            <span class="text-[10px] text-slate-400 num-mono">Disc ${meta.discipline || 4}/5</span>
+            <span class="px-1.5 py-0.5 rounded text-xs font-semibold ${comp.isOffPlan ? 'bg-rose-500/15 text-rose-300' : 'bg-teal-500/15 text-emerald-300'}">${comp.label}</span>
+            <span class="text-xs text-slate-400 num-mono">Disc ${meta.discipline || 4}/5</span>
             ${chkPill}
           </div>
         </td>
         <td class="py-2.5 px-3 text-center num-mono whitespace-nowrap">
           <div class="inline-flex flex-col items-center justify-center leading-tight">
-            <span class="text-xs font-extrabold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}</span>
-            <span class="mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-semibold ${rVal >= 0 ? 'bg-teal-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'}">${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R</span>
+            <span class="text-sm font-extrabold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}</span>
+            <span class="mt-0.5 px-1.5 py-0.2 rounded text-xs font-semibold ${rVal >= 0 ? 'bg-teal-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'}">${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R</span>
           </div>
         </td>
         <td class="py-2.5 px-3 text-center whitespace-nowrap">
@@ -2826,7 +2826,7 @@ function formatPipsSubHtml(pipsSum, pipsCount) {
   if (!pipsCount) return '';
   const avgP = pipsSum / pipsCount;
   const pCls = avgP >= 0 ? 'text-emerald-700 dark:text-emerald-300 font-semibold' : 'text-rose-700 dark:text-rose-300 font-semibold';
-  return `<div class="text-[11px] ${pCls} mt-0.5">${avgP >= 0 ? '+' : ''}${avgP.toFixed(1)}p <span class="text-slate-600 dark:text-slate-400 font-normal">(${pipsSum >= 0 ? '+' : ''}${pipsSum.toFixed(0)}p)</span></div>`;
+  return `<div class="text-[13px] ${pCls} mt-0.5">${avgP >= 0 ? '+' : ''}${avgP.toFixed(1)}p <span class="text-slate-600 dark:text-slate-400 font-normal">(${pipsSum >= 0 ? '+' : ''}${pipsSum.toFixed(0)}p)</span></div>`;
 }
 
 function renderBreakdownRows(tbodyId, rowsMap, mode = 'avgR', showPips = false) {
@@ -3040,7 +3040,7 @@ function renderMultiMethodPointsSection(trades) {
       <tr>
         <td class="py-2.5 pl-1 pr-2.5 font-semibold text-white">${escapeHtml(r.method)}</td>
         <td class="py-2.5 px-2 text-right num-mono text-slate-300 whitespace-nowrap">${r.trades}</td>
-        <td class="py-2.5 px-2.5 text-right num-mono text-xs whitespace-nowrap"><span class="text-emerald-300">${r.wins}W</span> / <span class="text-slate-300">${r.bep}BE</span> / <span class="text-rose-300">${r.losses}L</span></td>
+        <td class="py-2.5 px-2.5 text-right num-mono text-[13px] whitespace-nowrap"><span class="text-emerald-300">${r.wins}W</span> / <span class="text-slate-300">${r.bep}BE</span> / <span class="text-rose-300">${r.losses}L</span></td>
         <td class="py-2.5 px-2.5 text-right num-mono text-sky-700 dark:text-cyan-300 font-semibold whitespace-nowrap">${denom > 0 ? wr + '%' : '-'}${formatPipsSubHtml(r.pipsSum, r.pipsCount)}</td>
         <td class="py-2.5 pl-2.5 pr-3 text-right num-mono whitespace-nowrap ${ptCls}">${r.points > 0 ? '+' : ''}${r.points}</td>
       </tr>
@@ -3104,12 +3104,12 @@ function renderComboMatrixRows() {
     const avgR = st.count > 0 ? st.rSum / st.count : 0;
     const expUsd = st.count > 0 ? st.pnl / st.count : 0;
     const sampleBadge = st.count >= 10
-      ? '<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 mt-0.5">Teruji</div>'
+      ? '<div class="text-[13px] font-semibold text-emerald-700 dark:text-emerald-300 mt-0.5">Teruji</div>'
       : (st.count >= 5
-        ? '<div class="text-[11px] font-semibold text-sky-700 dark:text-cyan-300 mt-0.5">Awal</div>'
-        : '<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Sampel &lt;5</div>');
+        ? '<div class="text-[13px] font-semibold text-sky-700 dark:text-cyan-300 mt-0.5">Awal</div>'
+        : '<div class="text-[13px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Sampel &lt;5</div>');
     const maeSub = st.maeCount > 0
-      ? `<div class="text-[11px] font-normal text-slate-600 dark:text-slate-400 mt-0.5">MAE ${(st.maeSum / st.maeCount).toFixed(2)}R</div>`
+      ? `<div class="text-[13px] font-normal text-slate-600 dark:text-slate-400 mt-0.5">MAE ${(st.maeSum / st.maeCount).toFixed(2)}R</div>`
       : '';
     return `
       <tr>
@@ -3118,8 +3118,8 @@ function renderComboMatrixRows() {
         <td class="py-2.5 px-2.5 text-slate-700 dark:text-slate-300">${escapeHtml(c)}</td>
         <td class="py-2.5 px-2.5 text-right num-mono whitespace-nowrap">${st.count}${sampleBadge}</td>
         <td class="py-2.5 px-2.5 text-right num-mono font-bold whitespace-nowrap">${wr.toFixed(1)}%${maeSub}</td>
-        <td class="py-2.5 px-2.5 text-right num-mono whitespace-nowrap">${avgR >= 0 ? '+' : ''}${avgR.toFixed(2)}R${st.pipsCount > 0 ? `<div class="text-[11px] font-semibold ${st.pipsSum >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'} mt-0.5">${(st.pipsSum / st.pipsCount) >= 0 ? '+' : ''}${(st.pipsSum / st.pipsCount).toFixed(1)}p <span class="text-slate-600 dark:text-slate-400 font-normal">(${st.pipsSum >= 0 ? '+' : ''}${st.pipsSum.toFixed(0)}p)</span></div>` : ''}</td>
-        <td class="py-2.5 pl-2.5 pr-3 text-right num-mono font-bold whitespace-nowrap ${st.pnl >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${formatMoney(st.pnl)}<div class="text-[11px] font-medium text-slate-600 dark:text-slate-400 mt-0.5">Exp ${expUsd >= 0 ? '+' : ''}${formatMoney(expUsd)}</div></td>
+        <td class="py-2.5 px-2.5 text-right num-mono whitespace-nowrap">${avgR >= 0 ? '+' : ''}${avgR.toFixed(2)}R${st.pipsCount > 0 ? `<div class="text-[13px] font-semibold ${st.pipsSum >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'} mt-0.5">${(st.pipsSum / st.pipsCount) >= 0 ? '+' : ''}${(st.pipsSum / st.pipsCount).toFixed(1)}p <span class="text-slate-600 dark:text-slate-400 font-normal">(${st.pipsSum >= 0 ? '+' : ''}${st.pipsSum.toFixed(0)}p)</span></div>` : ''}</td>
+        <td class="py-2.5 pl-2.5 pr-3 text-right num-mono font-bold whitespace-nowrap ${st.pnl >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${formatMoney(st.pnl)}<div class="text-[13px] font-medium text-slate-600 dark:text-slate-400 mt-0.5">Exp ${expUsd >= 0 ? '+' : ''}${formatMoney(expUsd)}</div></td>
       </tr>
     `;
   }).join('');
