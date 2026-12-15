@@ -119,7 +119,7 @@ function formatMoney(val) {
 function formatLocalDateTime(isoStr) {
   if (!isoStr) return '-';
   const d = new Date(isoStr);
-  if (isNaN(d.getTime())) return String(isoStr);
+  if (isNaN(d.getTime())) return '-';
   const opts = {
     day: '2-digit',
     month: 'short',
@@ -135,7 +135,7 @@ function formatLocalDateTime(isoStr) {
 function formatStackedDateTime(isoStr, sessionLabel = '') {
   if (!isoStr) return '<span class="text-slate-400">-</span>';
   const d = new Date(isoStr);
-  if (isNaN(d.getTime())) return `<span>${escapeHtml(String(isoStr))}</span>`;
+  if (isNaN(d.getTime())) return '<span class="text-slate-400">-</span>';
   const dOpts = { day: '2-digit', month: 'short', year: '2-digit' };
   const tOpts = { hour: '2-digit', minute: '2-digit' };
   if (chartTimezoneMode === 'UTC') {
@@ -184,14 +184,19 @@ function showToast(msg, isError = false) {
   window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
 }
 
+const BASE_3CHAR_SYMBOLS_JOURNAL = new Set(['BTC', 'ETH', 'XAU', 'XAG', 'WTI', 'BCH', 'LTC', 'XRP', 'ADA', 'SOL', 'DOT', 'ZEC', 'EOS', 'XMR', 'TRX', 'BNB', 'TON', 'SUI', 'APT', 'UNI', 'ARB']);
+
 function normalizeBrokerSymbol(sym) {
   return String(sym || '')
     .toUpperCase()
     .trim()
     .replace(/[^A-Z0-9]/g, '')
-    .replace(/(MICRO|PRO|ECN|RAW|STD|CENT|M|C|I)$/i, (m, suffix, offset, full) =>
-      full.length - suffix.length >= 4 ? '' : m
-    );
+    .replace(/(MICRO|PRO|ECN|RAW|STD|CENT|M|C|I)$/, (m, suffix, offset, full) => {
+      const base = full.slice(0, full.length - suffix.length);
+      if (base.length >= 4) return '';
+      if (BASE_3CHAR_SYMBOLS_JOURNAL.has(base) && /^[MCI]$/.test(suffix)) return '';
+      return m;
+    });
 }
 
 function splitTagList(rawVal) {
@@ -254,14 +259,26 @@ function syncChartTimezoneDropdowns() {
     sel.value = String(chartHourShift);
   });
   const globalLbl = document.getElementById('global-tz-label');
+  const globalBtn = document.getElementById('global-tz-toggle-btn');
+  const globalIcon = document.getElementById('global-tz-icon');
+  const isUtc = chartTimezoneMode === 'UTC';
   if (globalLbl) {
-    globalLbl.textContent = chartTimezoneMode === 'UTC' ? 'UTC+0' : (tzInfo.shortLabel.split(' ')[0] || 'Lokasi');
+    globalLbl.textContent = isUtc ? 'UTC+0' : (tzInfo.shortLabel.split(' ')[0] || 'Lokasi');
+  }
+  if (globalBtn) {
+    globalBtn.classList.toggle('text-amber-300', isUtc);
+    globalBtn.classList.toggle('text-slate-100', !isUtc);
+  }
+  if (globalIcon) {
+    globalIcon.classList.toggle('text-amber-300', isUtc);
+    globalIcon.classList.toggle('text-cyan-300', !isUtc);
   }
 }
 
 function toggleGlobalTimezoneMode() {
   const next = chartTimezoneMode === 'UTC' ? 'LOCAL' : 'UTC';
   setChartTimezoneMode(next);
+  document.getElementById('global-tz-toggle-btn')?.blur();
 }
 
 function setChartTimezoneMode(mode) {
@@ -879,7 +896,14 @@ function buildSyntheticCandlesForTrade(trade, tf = 'H1') {
   const meta = parseTradeMeta(trade);
   const tfUpper = String(tf || 'H1').toUpperCase();
   const stepSec = getTfStepSeconds(tfUpper);
-  const entry = Number(trade.entry_price) || 2000;
+  const symClean = normalizeBrokerSymbol(trade.symbol || '');
+  const defaultEntryPrice =
+    (symClean.includes('XAU') || symClean.includes('GOLD')) ? 2000 :
+    symClean.includes('BTC') ? 50000 :
+    symClean.includes('ETH') ? 2500 :
+    symClean.includes('JPY') ? 150 :
+    /^(EUR|GBP|AUD|NZD|USD|CAD|CHF)/.test(symClean) ? 1.08 : 100;
+  const entry = Number(trade.entry_price) || defaultEntryPrice;
   const exit = Number(trade.exit_price) || entry * (String(trade.side).toUpperCase() === 'BUY' ? 1.003 : 0.997);
   const rawOpen = Math.floor(new Date(trade[OPEN_TIME_FIELD] || Date.now() - 12 * stepSec * 1000).getTime() / 1000);
 
@@ -1089,16 +1113,25 @@ function cleanupChartContainer(container) {
 }
 
 function buildTradingViewSymbol(rawSym) {
-  const clean = normalizeBrokerSymbol(rawSym || 'XAUUSD');
+  let clean = normalizeBrokerSymbol(rawSym || 'XAUUSD');
   if (!clean) return 'OANDA:XAUUSD';
   if (clean.includes('XAU') || clean.includes('GOLD')) return 'OANDA:XAUUSD';
   if (clean.includes('XAG')) return 'OANDA:XAGUSD';
-  if (clean.includes('BTC')) return 'BINANCE:BTCUSDT';
-  if (clean.includes('ETH')) return 'BINANCE:ETHUSDT';
   if (clean.includes('US30') || clean.includes('DJ30')) return 'CAPITALCOM:US30';
   if (clean.includes('NAS') || clean.includes('USTEC') || clean.includes('US100')) return 'CAPITALCOM:US100';
   if (clean.includes('US500') || clean.includes('SPX500') || clean.includes('SP500') || clean.includes('SPX')) return 'OANDA:SPX500USD';
-  return /^[A-Z]{6}$/.test(clean) ? `OANDA:${clean}` : clean;
+  if (clean.startsWith('BTC')) return 'BITSTAMP:BTCUSD';
+  if (clean.startsWith('ETH')) return 'BITSTAMP:ETHUSD';
+  if (clean.endsWith('USDC') && clean.length >= 7) clean = clean.slice(0, -1);
+  const cryptoBases = new Set(['SOL', 'XRP', 'ADA', 'BNB', 'LTC', 'BCH', 'DOT', 'ZEC', 'EOS', 'XMR', 'TRX', 'TON', 'SUI', 'APT', 'UNI', 'ARB', 'DOGE', 'AVAX', 'LINK', 'MATIC', 'POL', 'SHIB', 'PEPE', 'PEOPLE', 'WIF', 'BONK', 'FLOKI', 'NEAR', 'FET', 'INJ', 'OP', 'SEI', 'TIA', 'RUNE', 'AAVE', 'ATOM', 'FTM']);
+  if (clean.length === 6 && clean.endsWith('USD') && cryptoBases.has(clean.slice(0, 3))) {
+    return `BINANCE:${clean}T`;
+  }
+  if (clean.length > 6 && (clean.endsWith('USDT') || clean.endsWith('USD'))) {
+    const base = clean.endsWith('USDT') ? clean.slice(0, -4) : clean.slice(0, -3);
+    if (cryptoBases.has(base)) return `BINANCE:${base}USDT`;
+  }
+  return /^[A-Z]{6}$/.test(clean) ? `FX:${clean}` : clean;
 }
 
 function renderTradeChartIntoContainer(containerId, trade, tf = 'H1') {
@@ -1408,6 +1441,7 @@ const snapToNearestCandleTime = (targetTs) => {
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
     try { chart.unsubscribeCrosshairMove(onCrosshairMoveOsc); } catch (e) {}
+    try { chart.timeScale().unsubscribeVisibleLogicalRangeChange(syncPinPositions); } catch (e) {}
   };
 
   if (typeof ResizeObserver !== 'undefined') {
@@ -1610,7 +1644,10 @@ function findMatchingChecklistRecordForTrade(trade) {
   }
   if (_chkMatchedKeyMapVersion !== _chkMatchedKeyCacheVersion) {
     _chkMatchedKeyMap = new Map();
-    for (const row of checklistByIdMap.values()) {
+    const sortedChkRows = [...checklistByIdMap.values()].sort(
+      (a, b) => new Date(b?.created_at || 0).getTime() - new Date(a?.created_at || 0).getTime()
+    );
+    for (const row of sortedChkRows) {
       const mKey = String(row.matched_trade_key || '').trim();
       if (mKey && !_chkMatchedKeyMap.has(mKey)) _chkMatchedKeyMap.set(mKey, row);
     }
@@ -1641,9 +1678,10 @@ function getTradeChecklistSummary(trade) {
       planNote: chkObj.plan_note || ''
     };
   }
-  if (statusRaw === 'complete') return { status: 'complete', pct: 100, checked: 0, total: 0, items: [], planNote: '' };
-  if (statusRaw === 'partial') return { status: 'partial', pct: 50, checked: 0, total: 0, items: [], planNote: '' };
-  return { status: 'not_filled', pct: 0, checked: 0, total: 0, items: [], planNote: '' };
+  const fallbackPlanNote = chkObj?.plan_note || '';
+  if (statusRaw === 'complete') return { status: 'complete', pct: 100, checked: 0, total: 0, items: [], planNote: fallbackPlanNote };
+  if (statusRaw === 'partial') return { status: 'partial', pct: 50, checked: 0, total: 0, items: [], planNote: fallbackPlanNote };
+  return { status: 'not_filled', pct: 0, checked: 0, total: 0, items: [], planNote: fallbackPlanNote };
 }
 
 function renderChecklistPanelInTradeModal(trade) {
@@ -1955,7 +1993,7 @@ async function saveTradeForm(ev) {
     refinement: $('f-refinement').value.trim(),
     confirmationType: confVal || 'Tanpa Konfirmasi',
     hasConfirmation: Boolean(confVal) && !['tanpa konfirmasi', 'no confirmation'].includes(confVal.toLowerCase()),
-    manualEditCount: (Number(prevMeta.manualEditCount) || 0) + 1
+    manualEditCount: existing ? (Number(prevMeta.manualEditCount) || 0) + 1 : 0
   };
 
   const openedIso = safeToIsoString($('f-opened').value, new Date().toISOString());
@@ -2005,7 +2043,7 @@ async function saveTradeForm(ev) {
       if (currentUser) updateCloudAuthUi();
     }
     if (!currentUser) {
-      showToast('Tersimpan di Lokal saja (Belum login Cloud). Klik tombol Cloud untuk sinkron.', true);
+      showToast('Tersimpan di Lokal saja (Belum login Cloud). Klik tombol Cloud untuk sinkron.', false);
       return;
     }
 
@@ -2074,15 +2112,15 @@ async function deleteTradeById(tradeId) {
           .from(TRADES_TABLE).delete()
           .eq(TRADE_ID_FIELD, targetPrimaryId).eq('user_id', currentUser.id)
           .select('id');
-        if (!error && data?.length > 0) cloudOk = true;
+        if (!error) cloudOk = true;
       }
       if (!cloudOk && target.external_ticket) {
-        const { data, error } = await sbClient
+        const { error } = await sbClient
           .from(TRADES_TABLE).delete()
           .eq('external_ticket', target.external_ticket).eq('user_id', currentUser.id)
           .select('id');
-        if (!error && data?.length > 0) cloudOk = true;
-        else if (error) console.warn('Gagal menghapus di Cloud:', error.message || error);
+        if (!error) cloudOk = true;
+        else console.warn('Gagal menghapus di Cloud:', error.message || error);
       }
     } catch (e) {
       console.warn('Error saat menghapus transaksi di Cloud:', e?.message || e);
@@ -2206,7 +2244,8 @@ function filterTrades(trades, { period = 'ALL', symbol = 'ALL', setup = 'ALL', s
     const closeDate = new Date(t.closed_at || t.opened_at || 0);
     if (period !== 'ALL' && !isNaN(closeDate.getTime())) {
       if (period === 'TODAY') {
-        if (getTradingDayKey(closeDate, dayStartHour) !== todayKey) return false;
+        const tk = getTradingDayKey(closeDate, dayStartHour);
+        if (tk && tk !== todayKey) return false;
       } else if (period === 'YTD') {
         if (closeDate.getFullYear() !== now.getFullYear()) return false;
       } else if (periodDaysMap[period]) {

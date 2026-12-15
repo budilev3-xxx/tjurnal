@@ -77,8 +77,8 @@
       <!-- Kanan: Zona Waktu, Tema, Cloud, Import, Checklist & Tambah Trade -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div class="flex items-center gap-0.5 bg-[#1b2230] p-0.5 sm:p-1 rounded-xl border border-slate-700/45">
-          <button type="button" id="global-tz-toggle-btn" onclick="toggleGlobalTimezoneMode()" title="Ganti Zona Waktu Tampilan (Waktu Lokasi / UTC)" class="p-1.5 sm:px-2 sm:py-1.5 rounded-lg hover:bg-slate-800/80 text-cyan-300 text-xs font-semibold flex items-center gap-1 transition whitespace-nowrap">
-            <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+          <button type="button" id="global-tz-toggle-btn" onclick="toggleGlobalTimezoneMode()" title="Ganti Zona Waktu Tampilan (Waktu Lokasi / UTC)" style="-webkit-tap-highlight-color: transparent;" class="p-1.5 sm:px-2 sm:py-1.5 rounded-lg hover:bg-slate-800/80 focus:outline-none select-none text-slate-100 text-xs font-semibold flex items-center gap-1 transition whitespace-nowrap">
+            <i id="global-tz-icon" data-lucide="clock" class="w-3.5 h-3.5 text-cyan-300 shrink-0"></i>
             <span id="global-tz-label" class="hidden sm:inline">Lokasi</span>
           </button>
           <button type="button" onclick="toggleVisualTheme()" title="Ganti Tema (Mode Gelap / Mode Terang)" class="p-1.5 sm:px-2 sm:py-1.5 rounded-lg hover:bg-slate-800/80 text-slate-200 text-xs font-medium flex items-center gap-1 transition whitespace-nowrap">

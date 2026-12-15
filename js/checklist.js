@@ -63,10 +63,10 @@ function normalizeBrokerSymbol(sym) {
     .toUpperCase()
     .trim()
     .replace(/[^A-Z0-9]/g, "")
-    .replace(/(MICRO|PRO|ECN|RAW|STD|CENT|M|C|I)$/i, (m, suffix, offset, full) => {
+    .replace(/(MICRO|PRO|ECN|RAW|STD|CENT|M|C|I)$/, (m, suffix, offset, full) => {
       const base = full.slice(0, full.length - suffix.length);
       if (base.length >= 4) return "";
-      if (BASE_3CHAR_SYMBOLS.has(base) && /^[MCI]$/i.test(suffix)) return "";
+      if (BASE_3CHAR_SYMBOLS.has(base) && /^[MCI]$/.test(suffix)) return "";
       return m;
     });
 }
@@ -280,6 +280,14 @@ function mapSymbolToTradingView(rawSym) {
   if (clean.startsWith("BTC")) return "BITSTAMP:BTCUSD";
   if (clean.startsWith("ETH")) return "BITSTAMP:ETHUSD";
   if (clean.endsWith("USDC") && clean.length >= 7) clean = clean.slice(0, -1);
+  const cryptoBases = new Set(["SOL", "XRP", "ADA", "BNB", "LTC", "BCH", "DOT", "ZEC", "EOS", "XMR", "TRX", "TON", "SUI", "APT", "UNI", "ARB", "DOGE", "AVAX", "LINK", "MATIC", "POL", "SHIB", "PEPE", "PEOPLE", "WIF", "BONK", "FLOKI", "NEAR", "FET", "INJ", "OP", "SEI", "TIA", "RUNE", "AAVE", "ATOM", "FTM"]);
+  if (clean.length === 6 && clean.endsWith("USD") && cryptoBases.has(clean.slice(0, 3))) {
+    return `BINANCE:${clean}T`;
+  }
+  if (clean.length > 6 && (clean.endsWith("USDT") || clean.endsWith("USD"))) {
+    const base = clean.endsWith("USDT") ? clean.slice(0, -4) : clean.slice(0, -3);
+    if (cryptoBases.has(base)) return `BINANCE:${base}USDT`;
+  }
   if (clean.length === 6) return `FX:${clean}`;
   return clean;
 }
@@ -321,18 +329,34 @@ function renderChecklistTradingView(force = false) {
   tvChecklistWidgetInstance = null;
   container.innerHTML = "";
 
-  tvChecklistWidgetInstance = new window.TradingView.widget({
-    autosize: true,
-    symbol: tvSymbol,
-    interval: interval,
-    timezone: checklistTimezoneMode === "UTC" ? "Etc/UTC" : (Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Makassar"),
-    theme: theme,
-    style: "1",
-    locale: "id",
-    enable_publishing: false,
-    allow_symbol_change: true,
-    hide_side_toolbar: false,
-    container_id: "tvChecklistContainer"
+  const tvTz = (() => {
+    if (checklistTimezoneMode === "UTC") return "Etc/UTC";
+    const offsetMin = -new Date().getTimezoneOffset();
+    if (offsetMin === 480) return "Asia/Singapore";
+    if (offsetMin === 420) return "Asia/Jakarta";
+    if (offsetMin === 540) return "Asia/Tokyo";
+    try {
+      const iana = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (iana === "UTC") return "Etc/UTC";
+      if (iana) return iana;
+    } catch (_) {}
+    return "Etc/UTC";
+  })();
+
+  requestAnimationFrame(() => {
+    tvChecklistWidgetInstance = new window.TradingView.widget({
+      autosize: true,
+      symbol: tvSymbol,
+      interval: interval,
+      timezone: tvTz,
+      theme: theme,
+      style: "1",
+      locale: "id",
+      enable_publishing: false,
+      allow_symbol_change: true,
+      hide_side_toolbar: false,
+      container_id: "tvChecklistContainer"
+    });
   });
 }
 
@@ -405,8 +429,19 @@ function getChecklistLocalTzShort() {
 
 function syncChecklistTimezoneButton() {
   const lbl = document.getElementById("chkTzToggleLabel");
+  const btn = document.getElementById("chkTzToggleBtn");
+  const icon = document.getElementById("chkTzToggleIcon");
+  const isUtc = checklistTimezoneMode === "UTC";
   if (lbl) {
-    lbl.textContent = checklistTimezoneMode === "UTC" ? "UTC+0" : getChecklistLocalTzShort();
+    lbl.textContent = isUtc ? "UTC+0" : getChecklistLocalTzShort();
+  }
+  if (btn) {
+    btn.classList.toggle("text-amber-300", isUtc);
+    btn.classList.toggle("text-slate-100", !isUtc);
+  }
+  if (icon) {
+    icon.classList.toggle("text-amber-300", isUtc);
+    icon.classList.toggle("text-cyan-300", !isUtc);
   }
 }
 
@@ -414,6 +449,7 @@ function toggleChecklistTimezoneMode() {
   checklistTimezoneMode = checklistTimezoneMode === "UTC" ? "LOCAL" : "UTC";
   try { localStorage.setItem(CHART_TZ_STORAGE_KEY, checklistTimezoneMode); } catch (_) {}
   syncChecklistTimezoneButton();
+  document.getElementById("chkTzToggleBtn")?.blur();
   renderFilteredRecentList();
   renderChecklistTradingView(true);
   const modal = document.getElementById("ignoredTradesModal");
@@ -613,7 +649,8 @@ function renderIgnoredTradesModalTable() {
         ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold text-xs">SELL</span>'
         : '<span class="text-slate-400 text-xs">-</span>';
 
-    const pnlRaw = Number(tr.pnl);
+    const hasPnl = tr.pnl !== null && tr.pnl !== undefined && tr.pnl !== "";
+    const pnlRaw = hasPnl ? Number(tr.pnl) : NaN;
     const pnlVal = Number.isFinite(pnlRaw) ? (Math.abs(pnlRaw) < 0.005 ? 0 : pnlRaw) : null;
     const pnlHtml = pnlVal === null
       ? '<span class="text-slate-400">-</span>'
@@ -742,8 +779,10 @@ async function ignoreSelectedTradeForChecklist(checklistId) {
   const multiChecked = Array.from(document.querySelectorAll(`input[name="multiTrade_${checklistId}"]:checked`))
     .map(cb => String(cb.value || "").trim())
     .filter(Boolean);
-  const tradeId = (selectEl && selectEl.value) ? String(selectEl.value).trim() : (multiChecked[0] || "");
-  if (!tradeId) {
+  const tradeIds = (selectEl && selectEl.value)
+    ? [String(selectEl.value).trim()]
+    : Array.from(new Set(multiChecked));
+  if (!tradeIds.length) {
     setFeedback("Pilih atau centang dulu transaksi yang ingin disembunyikan dari daftar sinkronisasi.", "warning");
     return;
   }
@@ -754,18 +793,20 @@ async function ignoreSelectedTradeForChecklist(checklistId) {
       const { error } = await db
         .from("trades")
         .update({ checklist_status: "ignored" })
-        .eq("id", tradeId);
+        .in("id", tradeIds);
       if (!error) {
         savedToCloud = true;
-        const cached = availableTradesCache.find(t => String(t.id) === tradeId);
-        if (cached) cached.checklist_status = "ignored";
+        const idSet = new Set(tradeIds);
+        availableTradesCache.forEach(t => {
+          if (idSet.has(String(t.id))) t.checklist_status = "ignored";
+        });
       }
     } catch (_) {}
   }
 
   if (!savedToCloud) {
     const localSet = getLocalIgnoredTradeIdsSet();
-    localSet.add(tradeId);
+    tradeIds.forEach(id => localSet.add(id));
     saveIgnoredTradeIdsSet(localSet);
   } else {
     updateIgnoredTradesBanner();
@@ -774,8 +815,8 @@ async function ignoreSelectedTradeForChecklist(checklistId) {
   renderFilteredRecentList();
   setFeedback(
     savedToCloud
-      ? "Transaksi ditandai ignored di Supabase dan disembunyikan dari kandidat sinkronisasi."
-      : "Transaksi disembunyikan secara lokal dari kandidat sinkronisasi.",
+      ? `${tradeIds.length} transaksi ditandai ignored di Supabase dan disembunyikan dari kandidat sinkronisasi.`
+      : `${tradeIds.length} transaksi disembunyikan secara lokal dari kandidat sinkronisasi.`,
     "info"
   );
 }
@@ -1300,13 +1341,14 @@ function getChecklistLayerConfig(chk) {
     rangeMin = rangeMax;
     rangeMax = tmp;
   }
+  const numOrDef = (val, def) => (val !== null && val !== undefined && val !== "" && Number.isFinite(Number(val))) ? Number(val) : def;
   return {
     maxLayers,
     mode,
-    maxBehindMin: Number(m.max_behind_min) || modeDefaults.behindMin,
-    maxAheadMin: Number(m.max_ahead_min) || modeDefaults.aheadMin,
-    maxExpiryMin: Number(m.max_expiry_min) || modeDefaults.expiryMin,
-    maxLayerSpanMin: Number(m.max_layer_span_min) || modeDefaults.layerSpanMin,
+    maxBehindMin: numOrDef(m.max_behind_min, modeDefaults.behindMin),
+    maxAheadMin: numOrDef(m.max_ahead_min, modeDefaults.aheadMin),
+    maxExpiryMin: numOrDef(m.max_expiry_min, modeDefaults.expiryMin),
+    maxLayerSpanMin: numOrDef(m.max_layer_span_min, modeDefaults.layerSpanMin),
     rangeMin,
     rangeMax,
     entryRangeMarginPct: Number.isFinite(Number(m.entry_range_margin_pct)) ? Number(m.entry_range_margin_pct) : 0.05,
@@ -1508,8 +1550,10 @@ async function saveChecklist() {
         const missingMatch = errMsg.match(/Could not find the '([^']+)' column/i) ||
                              errMsg.match(/column "([^"]+)" of relation/i);
         const optionalCols = new Set(["planned_entry_price", "meta", "matched_trade_key", "side", "plan_note", "score_pct", "readiness_status", "status", "total_items", "checked_items", "user_id"]);
-        if (missingMatch && missingMatch[1] && optionalCols.has(missingMatch[1]) && Object.prototype.hasOwnProperty.call(candidate, missingMatch[1])) {
-          delete candidate[missingMatch[1]];
+        const missingColLower = missingMatch && missingMatch[1] ? String(missingMatch[1]).toLowerCase() : "";
+        const matchedCandidateKey = missingColLower ? Object.keys(candidate).find(k => k.toLowerCase() === missingColLower) : null;
+        if (missingColLower && optionalCols.has(missingColLower) && matchedCandidateKey) {
+          delete candidate[matchedCandidateKey];
           continue;
         }
         if (/violates check constraint/i.test(errMsg) && candidate.status === "empty") {
@@ -1522,9 +1566,17 @@ async function saveChecklist() {
     };
 
     if (editingChecklistId) {
+      const linkedForEdit = availableTradesCache.filter(t => String(t.checklist_id) === String(editingChecklistId));
+      const editMatchStatus = linkedForEdit.length >= maxLayers ? "matched" : "pending";
+      const editPayload = {
+        ...fullPayload,
+        match_status: editMatchStatus,
+        matched_at: linkedForEdit.length > 0 ? (existingRowForToken?.matched_at || new Date().toISOString()) : null,
+        matched_trade_key: linkedForEdit.length > 0 ? String(linkedForEdit[0].external_ticket || linkedForEdit[0].id) : null
+      };
       const { data: updatedRows, error } = await executeWriteWithColumnFallback(
         (payload) => db.from("pre_entry_checklists").update(payload).eq("id", editingChecklistId).select("id"),
-        fullPayload
+        editPayload
       );
       if (error) throw error;
       if (!updatedRows || updatedRows.length === 0) {
@@ -1572,7 +1624,7 @@ function startEditChecklist(checklistId) {
 
   const extractedEntry = extractPlannedEntryFromChecklist(row);
   const cleanedNote = String(row.plan_note || "")
-    .replace(/\s*@[0-9]+(?:\.[0-9]+)?\s*$/, "")
+    .replace(/(?:\s*@[0-9]+(?:\.[0-9]+)?)+\s*$/g, "")
     .trim();
 
   const symEl = document.getElementById("inputSymbol");
@@ -1750,6 +1802,50 @@ async function unmatchSingleTradeFromChecklist(checklistId, tradeId) {
     setFeedback(`1 layer trade dilepas (${remCount}/${layerCfg.maxLayers} tersisa).`, "info");
   } catch (err) {
     setFeedback("Gagal melepas layer trade: " + (err && err.message ? err.message : err), "error");
+  }
+}
+
+async function finishPartialChecklistMatch(checklistId) {
+  if (!db || !checklistId) return;
+  const chk = recentRowsCache.find(r => String(r.id) === String(checklistId));
+  if (!chk) return;
+  const linked = availableTradesCache.filter(tr => String(tr.checklist_id) === String(chk.id));
+  if (!linked.length) {
+    setFeedback("Belum ada transaksi yang terpasang pada checklist ini.", "warning");
+    return;
+  }
+
+  try {
+    let m = chk.meta;
+    if (typeof m === "string") {
+      try { m = JSON.parse(m); } catch (_) { m = {}; }
+    }
+    if (!m || typeof m !== "object") m = {};
+
+    const finalLayers = linked.length;
+    const nextMeta = {
+      ...m,
+      max_layers: finalLayers,
+      entry_range_min: finalLayers > 1 ? (m.entry_range_min ?? null) : null,
+      entry_range_max: finalLayers > 1 ? (m.entry_range_max ?? null) : null
+    };
+    const tradeKey = String(linked[0].external_ticket || linked[0].id);
+
+    const { error } = await db
+      .from("pre_entry_checklists")
+      .update({
+        meta: nextMeta,
+        match_status: "matched",
+        matched_trade_key: chk.matched_trade_key || tradeKey,
+        matched_at: chk.matched_at || new Date().toISOString()
+      })
+      .eq("id", chk.id);
+    if (error) throw error;
+
+    await loadRecentChecklists();
+    setFeedback(`Checklist ditandai matched dengan ${finalLayers} transaksi.`, "success");
+  } catch (err) {
+    setFeedback("Gagal menyelesaikan match checklist: " + (err && err.message ? err.message : err), "error");
   }
 }
 
@@ -2073,9 +2169,7 @@ async function fetchCandidateTrades() {
 
 function formatTradeOptionLabel(tr, matchEval) {
   const dt = tr.opened_at || tr.closed_at;
-  const dtText = dt
-    ? new Date(dt).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
-    : "-";
+  const dtText = formatChecklistDateTime(dt);
   const pnlNum = Number(tr.pnl) || 0;
   const pnlAbs = Math.abs(pnlNum);
   const pnlSign = pnlAbs < 0.005 ? "" : (pnlNum < 0 ? "-" : "+");
@@ -2132,29 +2226,6 @@ async function linkChecklistToSelectedTrade(checklistId) {
       if (clrOldTrdErr) throw clrOldTrdErr;
     }
 
-    if (tr.checklist_id && String(tr.checklist_id) !== String(chk.id)) {
-      const { error: clrPrevChkErr } = await db
-        .from("pre_entry_checklists")
-        .update({
-          match_status: "pending",
-          matched_trade_key: null,
-          matched_at: null
-        })
-        .eq("id", tr.checklist_id);
-      if (clrPrevChkErr) throw clrPrevChkErr;
-    }
-
-    const { error: clrDupKeyErr } = await db
-      .from("pre_entry_checklists")
-      .update({
-        match_status: "pending",
-        matched_trade_key: null,
-        matched_at: null
-      })
-      .eq("matched_trade_key", tradeKey)
-      .neq("id", chk.id);
-    if (clrDupKeyErr) throw clrDupKeyErr;
-
     const prevChecklistId = tr.checklist_id ? String(tr.checklist_id) : null;
     const prevChecklistStatus = tr.checklist_status || "not_filled";
     const prevChecklistRow = prevChecklistId
@@ -2162,6 +2233,27 @@ async function linkChecklistToSelectedTrade(checklistId) {
       : null;
     const prevMatchedAt = prevChecklistRow?.matched_at || new Date().toISOString();
     const chkOriginalMatchedAt = chk.matched_at || new Date().toISOString();
+    const chkOriginalMatchStatus = chk.match_status || "matched";
+
+    const restoreOldLinkedTrade = async () => {
+      if (!oldLinkedTrade) return;
+      const oldKey = String(oldLinkedTrade.external_ticket || oldLinkedTrade.id);
+      await db
+        .from("trades")
+        .update({
+          checklist_id: chk.id,
+          checklist_status: oldLinkedTrade.checklist_status || mappedStatus
+        })
+        .eq("id", oldLinkedTrade.id);
+      await db
+        .from("pre_entry_checklists")
+        .update({
+          match_status: chkOriginalMatchStatus,
+          matched_trade_key: oldKey,
+          matched_at: chkOriginalMatchedAt
+        })
+        .eq("id", chk.id);
+    };
 
     const { error: trdErr } = await db
       .from("trades")
@@ -2170,7 +2262,49 @@ async function linkChecklistToSelectedTrade(checklistId) {
         checklist_status: mappedStatus
       })
       .eq("id", tr.id);
-    if (trdErr) throw trdErr;
+    if (trdErr) {
+      await restoreOldLinkedTrade().catch(() => {});
+      throw trdErr;
+    }
+
+    if (prevChecklistId && prevChecklistId !== String(chk.id)) {
+      const remPrevTrades = availableTradesCache.filter(
+        t => String(t.checklist_id) === prevChecklistId && String(t.id) !== String(tr.id)
+      );
+      const prevCfg = prevChecklistRow ? getChecklistLayerConfig(prevChecklistRow) : { maxLayers: 1 };
+      const prevNextStatus = remPrevTrades.length >= prevCfg.maxLayers ? "matched" : "pending";
+      const prevNextKey = remPrevTrades.length > 0 ? String(remPrevTrades[0].external_ticket || remPrevTrades[0].id) : null;
+      const { error: clrPrevChkErr } = await db
+        .from("pre_entry_checklists")
+        .update({
+          match_status: prevNextStatus,
+          matched_trade_key: prevNextKey,
+          matched_at: remPrevTrades.length > 0 ? prevMatchedAt : null
+        })
+        .eq("id", prevChecklistId);
+      if (clrPrevChkErr) throw clrPrevChkErr;
+    }
+
+    const dupKeyChecklists = recentRowsCache.filter(
+      r => String(r.matched_trade_key || "") === tradeKey && String(r.id) !== String(chk.id)
+    );
+    for (const dupRow of dupKeyChecklists) {
+      const remDupTrades = availableTradesCache.filter(
+        t => String(t.checklist_id) === String(dupRow.id) && String(t.id) !== String(tr.id)
+      );
+      const dupCfg = getChecklistLayerConfig(dupRow);
+      const dupNextStatus = remDupTrades.length >= dupCfg.maxLayers ? "matched" : "pending";
+      const dupNextKey = remDupTrades.length > 0 ? String(remDupTrades[0].external_ticket || remDupTrades[0].id) : null;
+      const { error: clrDupKeyErr } = await db
+        .from("pre_entry_checklists")
+        .update({
+          match_status: dupNextStatus,
+          matched_trade_key: dupNextKey,
+          matched_at: remDupTrades.length > 0 ? (dupRow.matched_at || new Date().toISOString()) : null
+        })
+        .eq("id", dupRow.id);
+      if (clrDupKeyErr) throw clrDupKeyErr;
+    }
 
     const newTotalForChk = (isReplacingSingle ? 0 : existingLinkedForChk.length) + 1;
     const nextMatchStatus = newTotalForChk >= layerCfg.maxLayers ? "matched" : "pending";
@@ -2341,7 +2475,7 @@ async function syncChecklistsManually() {
 
       if (nRows * nCols > 250000 || size > 500) {
         const pairs = [];
-        const uniqueChks = Array.from(new Set(activeChkSlots.map(s => s.chk)));
+        const uniqueChks = Array.from(new Map(activeChkSlots.map(s => [String(s.chk.id), s.chk])).values());
         for (const c of uniqueChks) {
           for (const t of trades) {
             const ev = pairEvalMap.get(`${c.id}__${t.id}`);
@@ -2605,7 +2739,10 @@ function renderRecentStats() {
   const pendingCount = exactPendingTotal !== null ? exactPendingTotal : recentRowsCache.filter(r => r.match_status === "pending").length;
   const matchedCount = exactMatchedTotal !== null ? exactMatchedTotal : recentRowsCache.filter(r => r.match_status === "matched").length;
   const avgScore = total > 0
-    ? Math.round(recentRowsCache.reduce((acc, r) => acc + (Number(r.score_pct) || computeChecklistSummary(r.checklist_items).pct), 0) / total)
+    ? Math.round(recentRowsCache.reduce((acc, r) => {
+        const hasScore = r.score_pct !== null && r.score_pct !== undefined && r.score_pct !== "" && Number.isFinite(Number(r.score_pct));
+        return acc + (hasScore ? Number(r.score_pct) : computeChecklistSummary(r.checklist_items).pct);
+      }, 0) / total)
     : 0;
 
   const pBadge = document.getElementById("countPendingBadge");
@@ -2710,6 +2847,11 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
             <button type="button" data-chk-action="link-multi" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[13px] font-semibold shrink-0 transition">
               Pasangkan Terpilih
             </button>
+            ${linkedTradesForRow.length > 0 ? `
+              <button type="button" data-chk-action="finish-partial" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600/85 hover:bg-emerald-500 text-white text-[13px] font-semibold shrink-0 transition">
+                Cukup ${linkedTradesForRow.length} Layer (Selesai)
+              </button>
+            ` : ""}
             <button type="button" data-chk-action="ignore" data-chk-id="${escapeHtml(row.id)}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700/70 text-[13px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
               <i data-lucide="eye-off" class="w-3 h-3"></i>
               <span>Abaikan Terpilih</span>
@@ -2741,6 +2883,11 @@ function buildChecklistHistoryCardHtml(row, isMatchedView, ignoredSet) {
             <button type="button" data-chk-action="link" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600/85 hover:bg-teal-500 text-white text-[13px] font-semibold shrink-0 transition">
               Pasangkan
             </button>
+            ${linkedTradesForRow.length > 0 ? `
+              <button type="button" data-chk-action="finish-partial" data-chk-id="${escapeHtml(row.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600/85 hover:bg-emerald-500 text-white text-[13px] font-semibold shrink-0 transition">
+                Tandai Matched
+              </button>
+            ` : ""}
             <button type="button" data-chk-action="ignore" data-chk-id="${escapeHtml(row.id)}" title="Tandai transaksi terpilih pada dropdown sebagai tanpa checklist agar tidak muncul lagi di pilihan sinkronisasi" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700/70 text-[13px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
               <i data-lucide="eye-off" class="w-3 h-3"></i>
               <span>Abaikan Trade</span>
@@ -2902,7 +3049,7 @@ function renderFilteredRecentList() {
   if (recentCurrentPage < 1) recentCurrentPage = 1;
   const startIdx = (recentCurrentPage - 1) * recentPageSize;
   const pagedRows = filtered.slice(startIdx, startIdx + recentPageSize);
-  if (pagerBar) pagerBar.classList.toggle("hidden", filtered.length <= 5);
+  if (pagerBar) pagerBar.classList.toggle("hidden", filtered.length <= recentPageSize);
   if (pageInfo) pageInfo.textContent = `Hal ${recentCurrentPage} / ${totalPages} (${filtered.length} data)`;
   if (prevBtn) prevBtn.disabled = recentCurrentPage <= 1;
   if (nextBtn) nextBtn.disabled = recentCurrentPage >= totalPages;
@@ -3056,10 +3203,11 @@ async function initChecklistPage() {
       if (!btn) return;
       const action = btn.dataset.chkAction || "";
       const id = btn.dataset.chkId || "";
-      const allowedActions = new Set(["link", "link-multi", "ignore", "unmatch", "unmatch-trade", "toggle-link", "edit", "delete"]);
+      const allowedActions = new Set(["link", "link-multi", "finish-partial", "ignore", "unmatch", "unmatch-trade", "toggle-link", "edit", "delete"]);
       if (!id || !allowedActions.has(action)) return;
       if (action === "link") linkChecklistToSelectedTrade(id);
       else if (action === "link-multi") linkMultiSelectedTradesToChecklist(id);
+      else if (action === "finish-partial") finishPartialChecklistMatch(id);
       else if (action === "ignore") ignoreSelectedTradeForChecklist(id);
       else if (action === "unmatch") unmatchChecklist(id);
       else if (action === "unmatch-trade") unmatchSingleTradeFromChecklist(id, btn.dataset.tradeId || "");
